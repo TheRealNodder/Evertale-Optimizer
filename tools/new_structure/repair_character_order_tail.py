@@ -50,6 +50,14 @@ def write_json(path: Path, data):
 def main() -> int:
     repo = find_repo_root(Path(__file__).resolve())
     canonical_path = repo / CANONICAL_REL
+    # The character order now follows apkfiles/Monster.json (top oldest,
+    # bottom newest) in sync_category_order_canonical.py. This hardcoded tail
+    # dates from when Beauty & Beast was the newest release; forcing it now
+    # would push newer characters out of place. Only run without the source.
+    if (repo / "apkfiles" / "Monster.json").exists():
+        write_json(repo / REPORT_REL, {"generatedAt": int(time.time()), "status": "skipped", "reason": "character order follows apkfiles/Monster.json"})
+        print(json.dumps({"status": "skipped", "reason": "character order follows apkfiles/Monster.json"}, indent=2))
+        return 0
     rows = []
     seen = set()
     removed = []

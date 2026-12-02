@@ -29,6 +29,44 @@ CATEGORY_CONFIG = {
 }
 
 
+# Chronological authority: the record order of the game's own JSON files in
+# apkfiles/ (top = oldest, bottom = newest). Characters rank by the first
+# record of each family; accessories and bosses by record name. Weapons use the
+# file-handle prefix, which already follows Weapon.json.
+SOURCE_ORDER = {
+    "characters": {"file": "apkfiles/Monster.json", "list": "Monster"},
+    "accessories": {"file": "apkfiles/Equipment.json", "list": "Equipment"},
+    "bosses": {"file": "apkfiles/Boss.json", "list": "Monster"},
+}
+
+
+def load_source_ranks(repo: Path, category: str) -> Dict[str, int]:
+    spec = SOURCE_ORDER.get(category)
+    if not spec:
+        return {}
+    data = load_json(repo / spec["file"], None)
+    records = data.get(spec["list"]) if isinstance(data, dict) else None
+    if not isinstance(records, list):
+        return {}
+    ranks: Dict[str, int] = {}
+    for position, record in enumerate(records):
+        if not isinstance(record, dict):
+            continue
+        for value in (record.get("family"), record.get("name")):
+            if value:
+                ranks.setdefault(norm(value), position)
+    return ranks
+
+
+def source_rank(row: Dict[str, Any], config: Dict[str, Any], ranks: Dict[str, int]) -> Optional[int]:
+    identity = [row_key(row, config), row.get("sourceId"), row.get("family"),
+                strip_file_handle(row.get("file")) if row.get("file") else ""]
+    for value in identity:
+        if value and norm(value) in ranks:
+            return ranks[norm(value)]
+    return None
+
+
 def read_text(path: Path) -> str:
     return path.read_text(encoding="utf-8-sig", errors="replace")
 
@@ -174,6 +212,17 @@ def build_index_maps(index: Dict[str, Any], config: Dict[str, Any]) -> Tuple[Dic
         row_copy["_sourceId"] = row_source_id(row_copy, config, key)
         row_copy["_displayName"] = row_display(row_copy, config, key)
         rows.append(row_copy)
+    # Identity keys (key, sourceId, family, file) must win over display names.
+    # Otherwise a unit whose display name equals another unit's key (for
+    # example BabyDarkDragon, shown as "Crescent") steals that key, and the
+    # real unit is re-appended at the end of the order on every run.
+    for row_copy in rows:
+        identity = [row_key(row_copy, config), row_copy.get("sourceId"), row_copy.get("family"),
+                    strip_file_handle(row_copy.get("file")) if row_copy.get("file") else ""]
+        for possible_key in identity:
+            if possible_key:
+                by_norm.setdefault(norm(possible_key), row_copy)
+    for row_copy in rows:
         for possible_key in row_keys(row_copy, config):
             by_norm.setdefault(norm(possible_key), row_copy)
     return by_norm, rows, excluded
@@ -281,6 +330,18 @@ def sync_category(repo: Path, category: str, dry_run: bool) -> Dict[str, Any]:
         ordered.append({"key": key, "sourceId": row_id, "displayName": display, "file": row.get("file"), "matchedBy": "appended-new-entry", "indexRow": row})
 
     new_canonical = canonical + appended
+    ranks = load_source_ranks(repo, category)
+    order_authority = f"append-only canonical {category} order"
+    if ranks:
+        # Re-sort everything present in the index by the source JSON order.
+        # Entries the source does not list keep their relative order after it.
+        decorated = []
+        for position, row in enumerate(ordered):
+            rank = source_rank(row["indexRow"], config, ranks)
+            decorated.append(((0, rank, position) if rank is not None else (1, 0, position), row))
+        ordered = [row for _, row in sorted(decorated, key=lambda item: item[0])]
+        new_canonical = [{"key": row["key"], "displayName": row["displayName"]} for row in ordered] + missing_canonical
+        order_authority = f"source record order: {SOURCE_ORDER[category]['file']} (top oldest, bottom newest)"
     order_rows = []
     rewritten_entries = []
     for order, row in enumerate(ordered, start=1):
@@ -299,11 +360,11 @@ def sync_category(repo: Path, category: str, dry_run: bool) -> Dict[str, Any]:
     new_index["orderLocked"] = order_locked
     new_index["orderGeneratedAt"] = int(time.time())
 
-    report = {"schemaVersion": 2, "generatedAt": int(time.time()), "dryRun": dry_run, "category": category, "orderLocked": order_locked, "seededCanonicalFromCurrentIndex": seeded, "canonicalFile": display_path(canonical_path), "indexFile": display_path(index_path), "orderMap": display_path(order_map_path), "canonicalExistingCount": len(canonical), "indexEntryCount": len(index_rows), "excludedIndexRows": len(excluded_rows), "orderedCount": len(ordered), "appendedNewEntries": len(appended), "blockedAppends": len(blocked_append), "missingCanonicalEntries": len(missing_canonical), "appended": appended, "blockedAppendRows": blocked_append, "missingCanonical": missing_canonical}
+    report = {"schemaVersion": 2, "generatedAt": int(time.time()), "dryRun": dry_run, "category": category, "orderLocked": order_locked, "seededCanonicalFromCurrentIndex": seeded, "canonicalFile": display_path(canonical_path), "indexFile": display_path(index_path), "orderMap": display_path(order_map_path), "canonicalExistingCount": len(canonical), "indexEntryCount": len(index_rows), "excludedIndexRows": len(excluded_rows), "orderedCount": len(ordered), "appendedNewEntries": len(appended), "blockedAppends": len(blocked_append), "missingCanonicalEntries": len(missing_canonical), "appended": appended, "blockedAppendRows": blocked_append, "missingCanonical": missing_canonical, "orderAuthority": order_authority}
 
     if not dry_run:
         write_text(canonical_path, "\n".join(format_order_line(r["key"], r["displayName"]) for r in new_canonical) + "\n")
-        write_json(order_map_path, {"schemaVersion": 2, "source": f"locked canonical {category} order" if order_locked else f"append-only canonical {category} order", "generatedAt": int(time.time()), "category": category, "count": len(order_rows), "order": order_rows})
+        write_json(order_map_path, {"schemaVersion": 2, "source": f"locked canonical {category} order" if order_locked else order_authority, "generatedAt": int(time.time()), "category": category, "count": len(order_rows), "order": order_rows})
         write_json(index_path, new_index)
         write_json(report_path, report)
     return report

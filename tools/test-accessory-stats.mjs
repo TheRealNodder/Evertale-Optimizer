@@ -12,7 +12,8 @@ for (const file of ['optimizer.js', 'runtime-stat-engine.js']) vm.runInContext(r
 const json = value => JSON.parse(JSON.stringify(value));
 
 test('every runtime accessory exposes exact raw flat stats without changing roster math', () => {
-  assert.equal(accessories.length, 111);
+  // Every accessory in the game's Equipment.json reaches the runtime (grows with new content).
+  assert.equal(accessories.length, JSON.parse(read('apkfiles/Equipment.json').replace(/^﻿/, '')).Equipment.length);
   for (const entry of accessories) {
     const { flatAttack: atk, flatMaxHp: hp, flatSpeed: spd } = entry.raw;
     assert.deepEqual(entry.stats, { atk, hp, spd, cost: entry.raw.cost ?? null }, entry.sourceId);

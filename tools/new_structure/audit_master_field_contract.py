@@ -255,8 +255,15 @@ def audit_display_sources(repo: Path) -> Tuple[List[Dict[str, Any]], List[str]]:
             if category != "characters" and (raw.get("stars") is not None or raw.get("accessoryStars") is not None):
                 stars = raw.get("stars") if raw.get("stars") is not None else raw.get("accessoryStars")
                 expected = raw.get("rarity") or stars_to_rarity(int(stars))
+                contract = "raw-star"
+                if not raw.get("rarity") and category == "weapons" and raw.get("evolvedStars") is not None:
+                    # Weapon rarity is the maximum evolution tier (builder 9-weapon-evolved-rarity,
+                    # data-loader weaponRarity), independent of current stars.
+                    maximum = int(raw["evolvedStars"])
+                    expected = "SSR" if maximum >= 6 else "SR" if maximum == 5 else "R" if maximum >= 3 else "N"
+                    contract = "weapon max-evolution"
                 if row.get("rarity") != expected:
-                    errors.append(f"[{category}] {source_id}: generated rarity differs from existing frontend raw-star display contract")
+                    errors.append(f"[{category}] {source_id}: generated rarity differs from existing frontend {contract} display contract")
             for field in VISIBLE_FIELDS[category]:
                 if not is_missing(row.get(field)):
                     continue
