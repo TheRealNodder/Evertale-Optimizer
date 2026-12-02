@@ -43,7 +43,7 @@
     if (!workerPromise) {
       workerPromise = loadScript(`${BASE}tesseract.min.js?v=7.0.0`).then(() => global.Tesseract.createWorker("eng", 1, {
         workerPath: `${BASE}worker.min.js`,
-        corePath: `${BASE}tesseract-core-simd-lstm.wasm.js`,
+        corePath: `${BASE}tesseract-core-simd-lstm.js`,
         langPath: BASE.replace(/\/$/, ""),
         gzip: true,
         workerBlobURL: false

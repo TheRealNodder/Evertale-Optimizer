@@ -150,7 +150,7 @@ test('the parser handles the real screen layout (title above name, n/4, Lv. cur/
 test('the OCR adapter loads only same-origin vendored files', () => {
   const source = read('roster-screenshot-ocr.js');
   assert.ok(!/https?:\/\/|XMLHttpRequest|sendBeacon|WebSocket|fetch\(/.test(source), 'no network calls of its own');
-  for (const path of ['tesseract.min.js', 'worker.min.js', 'tesseract-core-simd-lstm.wasm.js', 'eng.traineddata.gz']) {
+  for (const path of ['tesseract.min.js', 'worker.min.js', 'tesseract-core-simd-lstm.js', 'tesseract-core-simd-lstm.wasm', 'eng.traineddata.gz']) {
     assert.ok(readFileSync(new URL(`vendor/tesseract/${path}`, root)).length > 1000, `${path} is vendored`);
   }
   assert.ok(source.includes('"./vendor/tesseract/"'));
