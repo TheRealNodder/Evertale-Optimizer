@@ -239,7 +239,12 @@
     for(const selected of beam.teams.slice(0,finalistLimit)){abortIfNeeded(searchOptions);const placed=optimizePlacement(selected,searchOptions);if(placed)complete.push(placed);}
     complete.sort((a,b)=>b.evaluation.score-a.evaluation.score||stateToken(a.ordered).localeCompare(stateToken(b.ordered)));
     const distinct=[];for(const candidate of complete){const ids=new Set(candidate.ordered.map(uid));if(distinct.every(other=>other.ordered.filter(unit=>ids.has(uid(unit))).length<=6))distinct.push(candidate);if(distinct.length>=P.search.alternatives)break;}
-    return{best:complete[0]||null,alternatives:distinct.slice(1),diagnostics:{...beam.diagnostics,plan,format,durationMs:Date.now()-started,evaluatedTeams:complete.length,placementFinalists:finalistLimit,placementCombinations:placementLimit}};
+    const best = complete[0] || null;
+    const curatedBest = root.curatedSynergy?.pickFinalist(complete, searchOptions);
+    // Keep the baseline winner for mono, rainbow and Auto tournaments.
+    // The engine may use this alternative after the winning search is chosen.
+    if (best && curatedBest && curatedBest !== best) best.curatedAlternative = curatedBest;
+    return{best,alternatives:distinct.slice(1),diagnostics:{...beam.diagnostics,plan,format,durationMs:Date.now()-started,evaluatedTeams:complete.length,placementFinalists:finalistLimit,placementCombinations:placementLimit}};
   }
 
   function bestMono(units,options={}){

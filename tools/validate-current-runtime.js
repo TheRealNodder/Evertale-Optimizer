@@ -224,7 +224,7 @@ const optimizerControlIds = [
   'optimizerAdvancedControls', 'optimizerAdvancedSummary', 'primaryArchetypeSelect',
   'secondaryArchetypeSelect', 'searchIntelligenceSelect', 'metaWeightSelect',
   'optimizerMetaTools', 'refreshLatestUnitCache', 'useAdvisoryMetaPrior', 'localMetaStatus',
-  'researchStrategies', 'useInternetResearchPrior', 'researchStatus', 'researchFindings',
+  'useCuratedStoryPairs', 'curatedPairStatus', 'optimizerReasoningCuratedPairs',
   'optimizerMoreActions', 'buildExample', 'clearTeams', 'lockFilledStory', 'unlockAllLocks',
 ];
 for (const control of optimizerControlIds) {
@@ -243,7 +243,7 @@ for (const accessibilityContract of ['aria-pressed', 'aria-live="polite"', 'aria
 for (const behaviorContract of ['updateAdvancedControlsSummary', 'updateOwnedBuildAvailability', 'syncModeButtons']) {
   if (!optimizerSource.includes(behaviorContract)) errors.push(`Optimizer sidebar behavior is missing: ${behaviorContract}`);
 }
-if (!optimizerHtml.includes('optimizer-v6-loader.js?v=12') || !v6LoaderSource.includes('optimizer-v6-local-meta.js') || !v6LoaderSource.includes('optimizer-v6-skill-model.js')) {
+if (!optimizerHtml.includes('optimizer-v6-loader.js?v=13') || !v6LoaderSource.includes('optimizer-v6-local-meta.js') || !v6LoaderSource.includes('optimizer-v6-skill-model.js')) {
   errors.push('Optimizer V6 local-meta module is not in the current public loader chain');
 }
 for (const level of ['standard', 'deep', 'ultra']) {
@@ -258,10 +258,17 @@ if (!optimizerSource.includes('recordAdvisoryComparison') || !optimizerSource.in
 if (!v6PolicySource.includes("defaultLevel:'deep'") || !read('optimizer-v6/optimizer-v6-engine.js').includes("probeLevel=useProbe?'probe'")) {
   errors.push('Optimizer must retain the balanced default and two-pass complete-team tournament');
 }
-for (const contract of ['evertale_optimizer_local_meta_snapshot_v1', 'generated-release-order', 'dataVersion', 'scoresByIdentity']) {
+for (const contract of ['evertale_optimizer_local_meta_snapshot_v1', 'generated-release-order', 'dataVersion', 'engineOptions']) {
   if (!researchSource.includes(contract)) errors.push(`Local meta cache contract is missing: ${contract}`);
 }
-if (!researchSource.includes('expiresAt')) errors.push('Public advisory cache does not enforce source expiry');
+if (['researchStrategies', 'useInternetResearchPrior', 'researchStatus', 'researchFindings'].some(id => optimizerHtml.includes('id="' + id + '"')) ||
+    /EVERTALE_RESEARCH_API_BASE|evertale_optimizer_public_research_v2/.test(researchSource)) {
+  errors.push('Optimizer still exposes the retired public research runtime');
+}
+if (!v6LoaderSource.includes('optimizer-v6-curated-synergy.js') ||
+    !researchSource.includes('data/character_synergy.json') || !optimizerSource.includes('options.curatedSynergy')) {
+  errors.push('Optimizer curated pairings are missing from the runtime chain');
+}
 if (/document\.cookie/i.test(researchSource)) {
   errors.push('Local optimizer meta should use localStorage, not request-transmitted cookies');
 }

@@ -795,6 +795,7 @@ async function buildExampleTeam() {
     advisoryKey.dataVersion || "",
     advisoryKey.source || "",
     advisoryKey.cachedAt || 0,
+    window.OptimizerCuratedSynergy?.getEngineOptions?.()?.revision || "",
     window.OptimizerV6?.policy?.version || "",
     window.EVERTALE_LIVE_CONFIG?.dataVersion || window.EVERTALE_LIVE_CONFIG?.version || "",
     poolSig
@@ -812,6 +813,7 @@ async function buildExampleTeam() {
 
   const makeExampleOptions = (presetKey = "") => {
     const options = buildEngineOptions();
+    if (options.curatedSynergy) options.curatedSynergy = {...options.curatedSynergy, enabled: false};
     options.currentLayout = structuredCloneSafe({
       storyMain: Array(STORY_MAIN).fill(""),
       storyBack: Array(STORY_BACK).fill(""),
@@ -1005,12 +1007,49 @@ function renderOptimizerReasoning(result) {
 
   renderList("optimizerReasoningStrengths", "Strengths", reasoning.strengths || []);
   renderList("optimizerReasoningWarnings", "Warnings", reasoning.warnings || []);
+  renderCuratedPairings(reasoning);
   renderList("optimizerReasoningOpening", "Evidence-backed opening", (reasoning.openingSequence || []).map((action, index) => {
     const tu = action.tuCost == null ? "TU unknown" : `${action.tuCost} TU`;
     const spirit = `Spirit +${action.spiritGain || 0}/-${action.spiritCost || 0}`;
     const condition = action.conditional ? `, conditional: ${action.useCondition || "yes"}` : "";
     return `${index + 1}. ${action.unitId}: ${action.skillName || action.skillId} (${tu}, ${spirit}${condition}) — ${action.reason}`;
   }));
+}
+
+function renderCuratedPairings(reasoning) {
+  const target = el("optimizerReasoningCuratedPairs");
+  if (!target) return;
+  target.replaceChildren();
+  if (!Array.isArray(reasoning.curatedPairings) || !reasoning.curatedPairings.length) return;
+  const heading = document.createElement("div");
+  heading.className = "teamSubTitle";
+  heading.textContent = "Curated pairings";
+  target.appendChild(heading);
+  if (reasoning.curatedRankingAdjustment > 0) {
+    const receipt = document.createElement("p");
+    receipt.className = "muted";
+    receipt.textContent = "+" + reasoning.curatedRankingAdjustment.toFixed(2) + " for Story finalist ranking.";
+    target.appendChild(receipt);
+  }
+  const list = document.createElement("ul");
+  list.className = "muted";
+  for (const pair of reasoning.curatedPairings) {
+    const item = document.createElement("li");
+    const text = pair.names.join(" + ") + ": " + pair.note;
+    item.textContent = pair.conditions ? text + " " + pair.conditions : text;
+    for (const [index, source] of pair.sources.entries()) {
+      const url = window.OptimizerV6?.curatedSynergy?.publicSource(source);
+      if (!url) continue;
+      const link = document.createElement("a");
+      link.href = url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Source " + (index + 1);
+      item.append(" ", link);
+    }
+    list.appendChild(item);
+  }
+  target.appendChild(list);
 }
 
 function applyEngineResult(result) {
@@ -1128,6 +1167,8 @@ function buildEngineOptions() {
   options.metaWeight = metaWeight;
   options.searchIntelligence = searchIntelligence;
   options.advisoryMeta = window.OptimizerMetaAdvisory?.getEngineOptions?.() || { enabled: false };
+  const curated = window.OptimizerCuratedSynergy?.getEngineOptions?.();
+  if (curated) options.curatedSynergy = curated;
   options.archetypes = [primaryArchetype, secondaryArchetype].filter((v, i, arr) => v && arr.indexOf(v) === i);
 
   // Pass current layout + locks so engine can treat locked units as forced picks.

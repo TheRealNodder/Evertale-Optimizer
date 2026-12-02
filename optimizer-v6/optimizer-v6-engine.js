@@ -143,10 +143,12 @@
       const prepared=prepare(units,options);if(prepared.length<P.story.total)throw new Error(`Insufficient owned roster: ${prepared.length}/${P.story.total}`);
       const storyPool=storyEligible(prepared,options);if(storyPool.length<P.story.total)throw new Error(`Insufficient Story roster after platoon reservations: ${storyPool.length}/${P.story.total}`);
       const contest=tournament(storyPool,options),winner=contest.selected;if(!winner)throw new Error('No legal V6 Story team was found');
-      const story={main:winner.best.story.main.map(uid),back:winner.best.story.back.map(uid)};
+      const best = options.buildScope === 'story' ? winner.best.curatedAlternative || winner.best : winner.best;
+      const storyScore = best.evaluation.score;
+      const story={main:best.story.main.map(uid),back:best.story.back.map(uid)};
       let platoons=[],platoonDiagnostics=null;
       if(options.buildScope!=='story'){
-        const storyUnits=winner.best.ordered,remaining=prepared.filter(unit=>!storyUnits.some(selected=>P.identityConflicts(unit,selected)));
+        const storyUnits=best.ordered,remaining=prepared.filter(unit=>!storyUnits.some(selected=>P.identityConflicts(unit,selected)));
         if(typeof options.onProgress==='function')options.onProgress({type:'progress',stage:'platoon-generation',completed:0,total:1,percent:0,message:'Generating platoon rows'});
         const generated=root.platoonGenerator?.generate(remaining,options);if(!generated)throw new Error('Optimizer V6 platoon generator is unavailable');
         if(typeof options.onProgress==='function')options.onProgress({type:'progress',stage:'platoon-allocation',completed:0,total:1,percent:0,message:'Allocating scarce units'});
@@ -154,13 +156,13 @@
         platoons=allocation.platoons;platoonDiagnostics=allocation.diagnostics;
       }
       const diagnostics={
-        selectedFormat:winner.format,selectedPlan:winner.plan,selectedElement:winner.element,score:winner.score,
+        selectedFormat:winner.format,selectedPlan:winner.plan,selectedElement:winner.element,score:storyScore,
         alternatives:contest.alternatives.map(row=>({format:row.format,plan:row.plan,element:row.element,score:row.score})),
-        scoreComponents:winner.best.evaluation.components,penalties:winner.best.evaluation.penalties,leader:winner.best.evaluation.leader,
-        elementStrategy:winner.best.evaluation.element,unmetNeeds:winner.best.evaluation.unmetNeeds,
-        contributionLedger:winner.best.evaluation.contributionLedger,archetypeContract:winner.best.evaluation.archetypes,
-        relaxations:winner.best.evaluation.relaxations,planContract:winner.result.diagnostics?.planContract||winner.best.searchDiagnostics?.planContract||null,
-        storySearch:winner.result.diagnostics||winner.best.searchDiagnostics||{},preparedUnits:prepared.length,storyEligibleUnits:storyPool.length,reservedPlatoonUnits:prepared.length-storyPool.length,metaWeighting:winner.best.evaluation.metaWeighting,
+        scoreComponents:best.evaluation.components,penalties:best.evaluation.penalties,leader:best.evaluation.leader,
+        elementStrategy:best.evaluation.element,unmetNeeds:best.evaluation.unmetNeeds,
+        contributionLedger:best.evaluation.contributionLedger,archetypeContract:best.evaluation.archetypes,
+        relaxations:best.evaluation.relaxations,planContract:winner.result.diagnostics?.planContract||winner.best.searchDiagnostics?.planContract||null,
+        storySearch:winner.result.diagnostics||winner.best.searchDiagnostics||{},preparedUnits:prepared.length,storyEligibleUnits:storyPool.length,reservedPlatoonUnits:prepared.length-storyPool.length,metaWeighting:best.evaluation.metaWeighting,
         advisoryMeta:options?.advisoryMeta?.enabled?{
           enabled:true,source:options.advisoryMeta.source,dataVersion:options.advisoryMeta.dataVersion,
           confidence:options.advisoryMeta.confidence,maxOrder:options.advisoryMeta.maxOrder
@@ -169,10 +171,15 @@
         searchStrategy:contest.diagnostics,
         platoons:platoonDiagnostics,durationMs:Date.now()-started,usedFallback:false,policyVersion:P.version,selectedEngine:winner.plan
       };
-      const explanation=X.explain(winner.best.ordered,winner.best.evaluation,{format:winner.format,plan:winner.plan});
+      const curated = root.curatedSynergy;
+      const curatedPairings = curated?.match(best.ordered, options.curatedSynergy) || [];
+      const curatedRankingAdjustment = curated?.adjustment(best, options, curatedPairings) || 0;
+      const explanation=X.explain(best.ordered,best.evaluation,{
+        format:winner.format,plan:winner.plan,curatedPairings,curatedRankingAdjustment
+      });
       diagnostics.reasoning=explanation;
       const platoonScore=platoonDiagnostics?.objective?.total||0;
-      return{story,platoons,totalScore:winner.score+platoonScore,score:winner.score,plan:winner.plan,format:winner.format,alternatives:diagnostics.alternatives,explanation,engineVersion:'optimizerEngineV6-live',diagnostics};
+      return{story,platoons,totalScore:storyScore+platoonScore,score:storyScore,plan:winner.plan,format:winner.format,alternatives:diagnostics.alternatives,explanation,engineVersion:'optimizerEngineV6-live',diagnostics};
     }catch(error){console.error('[Optimizer V6] failed without fallback.',error);return emptyResult(error);}
   }
 

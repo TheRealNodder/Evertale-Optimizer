@@ -2,17 +2,18 @@
 self.window=self;
 
 importScripts(
-  './optimizer-v6-policy.js?v=12',
-  './optimizer-v6-evidence.js?v=12',
-  './optimizer-v6-skill-model.js?v=12',
-  './optimizer-v6-resource-reasoner.js?v=12',
-  './optimizer-v6-feature-model.js?v=12',
-  './optimizer-v6-team-evaluator.js?v=12',
-  './optimizer-v6-explanations.js?v=12',
-  './optimizer-v6-story-search.js?v=12',
-  './optimizer-v6-platoon-generator.js?v=12',
-  './optimizer-v6-platoon-allocator.js?v=12',
-  './optimizer-v6-engine.js?v=12'
+  './optimizer-v6-policy.js?v=13',
+  './optimizer-v6-curated-synergy.js?v=13',
+  './optimizer-v6-evidence.js?v=13',
+  './optimizer-v6-skill-model.js?v=13',
+  './optimizer-v6-resource-reasoner.js?v=13',
+  './optimizer-v6-feature-model.js?v=13',
+  './optimizer-v6-team-evaluator.js?v=13',
+  './optimizer-v6-explanations.js?v=13',
+  './optimizer-v6-story-search.js?v=13',
+  './optimizer-v6-platoon-generator.js?v=13',
+  './optimizer-v6-platoon-allocator.js?v=13',
+  './optimizer-v6-engine.js?v=13'
 );
 
 self.onmessage=function(event){

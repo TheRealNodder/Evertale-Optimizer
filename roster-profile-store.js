@@ -56,13 +56,13 @@
     };
   }
 
-  function saveState(state) {
+  function saveState(state, detail) {
     localStorage.setItem(PROFILE_KEY, JSON.stringify({
       version: 1,
       account: { ...ACCOUNT_DEFAULTS, ...(state.account || {}) },
       profiles: state.profiles || {}
     }));
-    window.dispatchEvent(new CustomEvent("evertaleRosterProfilesChanged"));
+    window.dispatchEvent(new CustomEvent("evertaleRosterProfilesChanged", { detail }));
   }
 
   function getAccount() {
@@ -87,6 +87,7 @@
 
   function smartAscended(profile) {
     const p = { ...defaultProfile(), ...(profile || {}) };
+    if (typeof p.ascensionOverride === "boolean") return p.ascensionOverride;
     return !!p.ascended || (Number(p.level) > 100 && Number(p.awakening) >= 4);
   }
 
@@ -104,7 +105,10 @@
     next.boost = Math.round(clamp(next.boost, 0, 300));
     next.mastery = Math.round(clamp(next.mastery, 0, 40));
     next.bonus = Math.round(clamp(next.bonus, 0, 9999999));
-    next.ascended = !!next.ascended || (next.level > 100 && next.awakening >= 4);
+    if (typeof prev.ascensionOverride === "boolean" && typeof patch?.ascended === "boolean") {
+      next.ascensionOverride = patch.ascended;
+    }
+    next.ascended = smartAscended(next);
     next.updatedAt = nowIso();
 
     s.profiles[unitId] = next;
@@ -288,6 +292,62 @@
     return next;
   }
 
+  // Reviewed screenshot import: explicit-field semantics, all-or-nothing.
+  // Only fields present in each row are written. Nothing is inferred (no
+  // level -> awakening/ascension rule), and stateIndex (form selection) is
+  // never touched. Invalid input throws before anything is saved.
+  const IMPORT_FIELDS = {
+    level: { min: 1, max: 200, integer: true },
+    awakening: { min: 0, max: 4, integer: true },
+    potential: { min: 0, max: 100, integer: false },
+    boost: { min: 0, max: 300, integer: true },
+    mastery: { min: 0, max: 40, integer: true }
+  };
+
+  function applyReviewedImport(rows) {
+    if (!Array.isArray(rows) || !rows.length) throw new Error("No reviewed rows to import.");
+    const s = loadState();
+    const cap = Number(s.account && s.account.playerLevel) || ACCOUNT_DEFAULTS.playerLevel;
+    const seen = new Set();
+    const patches = rows.map((row, index) => {
+      const id = normId(row && row.id);
+      if (!id) throw new Error(`Row ${index + 1}: missing character id.`);
+      if (seen.has(id)) throw new Error(`Row ${index + 1}: ${id} appears twice.`);
+      seen.add(id);
+      const fields = (row && row.fields) || {};
+      const patch = {};
+      for (const [key, value] of Object.entries(fields)) {
+        if (key === "ascended") {
+          if (typeof value !== "boolean") throw new Error(`Row ${index + 1}: ascended must be true or false.`);
+          patch.ascended = value;
+          continue;
+        }
+        const rule = IMPORT_FIELDS[key];
+        if (!rule) throw new Error(`Row ${index + 1}: ${key} cannot be imported.`);
+        if (typeof value !== "number" || !Number.isFinite(value) || value < rule.min || value > rule.max || (rule.integer && !Number.isInteger(value))) {
+          throw new Error(`Row ${index + 1}: ${key} ${value} is out of range.`);
+        }
+        patch[key] = value;
+      }
+      if ("boost" in patch && patch.boost > cap) throw new Error(`Row ${index + 1}: boost ${patch.boost} exceeds player level ${cap}.`);
+      if (!Object.keys(patch).length) throw new Error(`Row ${index + 1}: no reviewed fields.`);
+      return [id, patch];
+    });
+    const stamp = nowIso();
+    for (const [id, patch] of patches) {
+      const previous = { ...defaultProfile(), ...s.profiles[id] };
+      const next = { ...previous, ...patch, updatedAt: stamp };
+      // A blank ascension cell preserves the pre-import result, even when
+      // reviewed level or awakening changes would trigger the legacy rule.
+      if ("ascended" in patch || "level" in patch || "awakening" in patch) {
+        next.ascensionOverride = patch.ascended ?? smartAscended(previous);
+      }
+      s.profiles[id] = next;
+    }
+    saveState(s, { importedProfileIds: patches.map(([id]) => id) });
+    return { updated: patches.length };
+  }
+
   global.EvertaleRosterProfiles = {
     key: PROFILE_KEY,
     loadState,
@@ -303,6 +363,7 @@
     applyToUnit,
     exportText,
     importText,
+    applyReviewedImport,
     limitBreakMultiplier,
     boostFlat,
     rankBp

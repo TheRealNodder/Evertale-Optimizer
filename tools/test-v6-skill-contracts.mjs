@@ -131,7 +131,7 @@ test('new scoring revision invalidates a persisted prior result and still reuses
   const legacy=controller('optimizer-v6-policy-10');
   const oldResult=await legacy.controller.run([],{buildScope:'story'});
   assert.equal(legacy.runs(),1);assert.ok(store.has(key));
-  const current=controller();assert.equal(current.version,'optimizer-v6-policy-12');
+  const current=controller();assert.equal(current.version,'optimizer-v6-policy-13');
   assert.notEqual(current.controller.cacheKey([],{buildScope:'story'}),legacy.controller.cacheKey([],{buildScope:'story'}));
   const fresh=await current.controller.run([],{buildScope:'story'});
   assert.equal(current.runs(),1);assert.notDeepEqual(json(fresh),json(oldResult));

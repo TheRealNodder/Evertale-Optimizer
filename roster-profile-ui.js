@@ -295,7 +295,7 @@
         </label>
         <label class="profileCheck profileAdvancedOnly">
           <input class="profileInput" data-field="ascended" type="checkbox" ${smartAsc ? "checked" : ""}>
-          <span>Ascended <small>(auto when level &gt;100 + 4/4)</small></span>
+          <span>Ascended ${typeof p.ascensionOverride === "boolean" ? "" : "<small>(auto when level &gt;100 + 4/4)</small>"}</span>
         </label>
       </div>
 
@@ -391,6 +391,15 @@
         enhanceCards();
       });
       observer.observe(grid, { childList: true, subtree: true });
+      global.addEventListener("evertaleRosterProfilesChanged", event => {
+        if (!event.detail?.importedProfileIds) return;
+        const ids = new Set(event.detail.importedProfileIds);
+        grid.querySelectorAll(".unitCard").forEach(card => {
+          if (!ids.has(card.dataset.unitId)) return;
+          card.querySelector(".rosterProfilePanel")?.remove();
+          renderEditor(card);
+        });
+      });
     }
   }
 

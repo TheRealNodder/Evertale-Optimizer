@@ -48,6 +48,8 @@
     return{
       schemaVersion:2,method:'deterministic-evidence-reasoning',summary,
       strengths:[...new Set(strengths)],warnings:[...new Set(warnings)],
+      curatedPairings:rows(context.curatedPairings),
+      curatedRankingAdjustment:Math.round(num(context.curatedRankingAdjustment)*100)/100,
       contributionLedger:evaluation?.contributionLedger||{plan:null,archetypes:[]},relaxations:rows(evaluation?.relaxations),
       openingSequence:rows(resource.openingSequence).map(action=>({
         unitId:action.unitId,skillId:action.skillId,skillName:action.skillName,tuCost:action.tuCost,
