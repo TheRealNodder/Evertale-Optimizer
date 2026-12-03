@@ -5,10 +5,10 @@
   function result(monsters,abilities,text){
     const reader=root.PortraitReader || require('./test-page-reader.js');
     const locale=reader.parseLocale(text); const model=reader.build(monsters,abilities,locale);
-    const primary=new Set(model.records.filter(x=>x.raw.visible===1&&x.raw.class==='Monster').map(x=>x.family));
+    // This test-only catalog shows every valid row in the selected raw snapshot.
     let out=[];
     for(const unit of model.records){
-      if(!primary.has(unit.family)||!isLabId(unit.id))continue;
+      if(!isLabId(unit.id))continue;
       const raw=unit.raw, id=unit.id, family=unit.family;
       const passives=Object.values(raw.passives||raw.passiveSkills||{}).filter(x=>typeof x==='string');
       const localized=s=>({localization:{name:label(locale,s,'NameKey')||s,description:label(locale,s,'DescriptionKey')}});
@@ -49,7 +49,7 @@
         const local=files?.[n];if(local){const t=await local.text();return n.endsWith('.json')?JSON.parse(t):t;}
         const r=await fetch(new URL(n,base),{credentials:'omit',signal:AbortSignal.timeout(50000)});if(!r.ok)throw new Error(n+' returned HTTP '+r.status);return n.endsWith('.json')?r.json():r.text();
       }));return {data,local:!!files};
-    }).then(({data,local})=>{const resultSet=result(...data);const e=document.getElementById('lab-status');if(e)e.textContent=(local?'Local raw snapshot':'Repository raw files')+' · '+resultSet.length+' character forms · no generated character entries';return resultSet;})
+    }).then(({data,local})=>{const resultSet=result(...data);const e=document.getElementById('lab-status');if(e)e.textContent=(local?'Local raw snapshot':'Repository raw files')+' · '+resultSet.length+' raw entries · visibility filter off · no generated character entries';return resultSet;})
         .catch(e=>{pending=undefined;const status=document.getElementById('lab-status');if(status)status.textContent='Raw test failed: '+e.message;throw e;});
     }return pending;
   }
