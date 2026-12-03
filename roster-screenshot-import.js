@@ -5,14 +5,24 @@
    - SHA-256 of the exact file bytes skips screenshots that were already imported.
    - Text is read by an optional same-origin OCR adapter (window.EvertaleScreenshotOCR).
      Without it, every field is entered by hand in the review table.
-   - Every row must be reviewed and approved before it is saved, through
-     EvertaleRosterProfiles.applyReviewedImport (explicit fields only; the form
-     selection is never changed and nothing is inferred from level).
+   - A screenshot is saved automatically when its name and title together
+     identify exactly one character with no competing match, reading confidence
+     is at least 70%, the awakening counter and dots agree, no other screenshot
+     in the batch is the same character, and at least one value was read. Saves
+     go through EvertaleRosterProfiles.applyReviewedImport (explicit fields
+     only, range checks apply; the form selection is never changed and nothing
+     is inferred from level). Blank values stay unchanged; 0 and "No" are values.
+   - Anything else stays in the table, with the reason, to be fixed and saved by
+     hand. Readable rows in the same batch are still saved.
+   - "Undo Last Import" reverts only the profiles that import wrote, and only
+     while they still hold the imported values; later edits and account settings
+     are kept. Those screenshots can then be imported again.
 */
 (function (global) {
   "use strict";
 
   const HASH_KEY = "evertale_screenshot_hashes_v1";
+  const UNDO_KEY = "evertale_screenshot_undo_v1";
   const FIELDS = ["level", "awakening", "potential", "boost", "mastery"];
   const LABELS = { level: "Level", awakening: "Awakenings", potential: "Potential %", boost: "Boost", mastery: "Mastery" };
 
@@ -97,12 +107,13 @@
     const unique = set => (set && set.size === 1 ? [...set][0] : null);
     function resolve(text) {
       const lines = String(text || "").split(/\r?\n/).map(norm).filter(Boolean);
-      let pairHit = null;
+      const pairHits = new Set();
       const titleHits = new Set();
       const nameHits = new Set();
       for (let i = 0; i < lines.length; i++) {
         for (let j = Math.max(0, i - 2); j <= Math.min(lines.length - 1, i + 2); j++) {
-          if (i !== j) { const hit = unique(byPair.get(`${lines[i]}|${lines[j]}`)); if (hit) pairHit = pairHit || hit; }
+          if (i === j) continue;
+          for (const hit of byPair.get(`${lines[i]}|${lines[j]}`) || []) pairHits.add(hit);
         }
         // A line that is also a name shared by several families (e.g. "Ludmilla",
         // which is both a basic unit's title and many units' name) is not a title hit.
@@ -110,7 +121,12 @@
         const t = sharedName ? null : unique(byTitle.get(lines[i])); if (t) titleHits.add(t);
         const n = unique(byName.get(lines[i])); if (n) nameHits.add(n);
       }
-      if (pairHit) return { family: pairHit, how: "name + title" };
+      if (pairHits.size > 1) return { family: null, how: "unresolved", competing: true };
+      const pairHit = unique(pairHits);
+      if (pairHit) {
+        const others = [...titleHits, ...nameHits].filter(f => f !== pairHit);
+        return { family: pairHit, how: "name + title", competing: others.length > 0 };
+      }
       if (titleHits.size === 1) return { family: [...titleHits][0], how: "title" };
       if (nameHits.size === 1) return { family: [...nameHits][0], how: "name" };
       // OCR often misreads a letter or two. Accept the closest catalog title only
@@ -154,6 +170,75 @@
       if (row.fields.ascended === "no") fields.ascended = false;
       return { id: row.family, fields };
     });
+  }
+
+  const AUTO_MIN_CONFIDENCE = 70;
+  const hasValue = v => v !== "" && v !== null && v !== undefined;
+
+  // Why a row cannot be saved automatically ("" when it can). `rows` is the
+  // whole batch, used to hold screenshots that name the same character.
+  function holdReason(row, rows = [row]) {
+    if (!row || row.duplicate) return "already imported";
+    if (row.ocrError) return "text reading failed";
+    if (row.competing) return "the text also matches another character";
+    if (!row.family) return "character not recognised";
+    if (row.how !== "name + title") return `character matched by ${row.how} only`;
+    if (!Number.isFinite(row.confidence) || row.confidence < AUTO_MIN_CONFIDENCE) return "low reading confidence";
+    if ((row.ocrNotes || []).some(note => /disagree/i.test(note))) return "awakening counter and dots disagree";
+    if (rows.some(other => other !== row && !other.duplicate && other.family === row.family)) return "another screenshot in this batch is the same character";
+    const f = row.fields || {};
+    if (!FIELDS.some(key => hasValue(f[key])) && f.ascended !== "yes" && f.ascended !== "no") return "no values were read";
+    return "";
+  }
+
+  const autoApprovable = (row, rows) => holdReason(row, rows) === "";
+
+  // Save rows (all-or-nothing first, then one at a time so a rejected value
+  // never blocks the others). Records exactly what each saved profile was
+  // before and after, for a targeted undo. Rejected rows get row.saveError.
+  function saveRows(candidates, store) {
+    if (!candidates.length) return { saved: [], changes: [] };
+    const ids = candidates.map(r => r.family);
+    const snapshot = () => { const p = store.loadState().profiles || {}; return Object.fromEntries(ids.map(id => [id, p[id] ? JSON.parse(JSON.stringify(p[id])) : null])); };
+    const before = snapshot();
+    let saved;
+    try {
+      store.applyReviewedImport(reviewedRows(candidates));
+      saved = candidates;
+    } catch (_) {
+      saved = [];
+      for (const row of candidates) {
+        try { store.applyReviewedImport(reviewedRows([row])); saved.push(row); }
+        catch (error) { row.approved = false; row.saveError = error && error.message ? error.message : "not saved"; }
+      }
+    }
+    const after = snapshot();
+    return { saved, changes: saved.map(r => ({ id: r.family, before: before[r.family], after: after[r.family] })) };
+  }
+
+  function autoSave(rows, store) {
+    const candidates = rows.filter(row => autoApprovable(row, rows));
+    for (const row of candidates) row.approved = true;
+    return saveRows(candidates, store);
+  }
+
+  // Revert profiles that still hold exactly what the import wrote.
+  function undoImport(record, store) {
+    const s = store.loadState();
+    const restored = [];
+    const kept = [];
+    const hashes = [];
+    for (const change of (record && record.changes) || []) {
+      const current = s.profiles[change.id];
+      if (JSON.stringify(current ?? null) !== JSON.stringify(change.after ?? null)) { kept.push(change.id); continue; }
+      if (change.before) s.profiles[change.id] = change.before; else delete s.profiles[change.id];
+      restored.push(change.id);
+      if (change.hash) hashes.push(change.hash);
+    }
+    if (restored.length) store.saveState(s, { importedProfileIds: restored });
+    // Older local records did not associate each hash with a profile.
+    if (!kept.length && Array.isArray(record?.hashes)) hashes.push(...record.hashes);
+    return { restored, kept, hashes };
   }
 
   // ---- browser UI ----
@@ -213,7 +298,7 @@
       const parsed = parseRosterText(text);
       const match = resolve(text);
       rows.push({
-        file, hash, duplicate: false, family: match.family, how: match.how, approved: false, confidence, ocrError, ocrNotes,
+        file, hash, duplicate: false, family: match.family, how: match.how, competing: !!match.competing, approved: false, confidence, ocrError, ocrNotes,
         fields: {
           level: parsed.level ?? "", awakening: parsed.awakening ?? "", potential: parsed.potential ?? "",
           boost: parsed.boost ?? "", mastery: parsed.mastery ?? "",
@@ -243,6 +328,9 @@
       select.value = row.family || "";
       select.addEventListener("change", () => { row.family = select.value || null; });
       const notes = [row.family ? `Matched by ${row.how}` : "Not recognised – please choose"];
+      const held = row.saveError ? `the value was rejected (${row.saveError})` : holdReason(row, rows);
+      // These reasons already have their own note below.
+      if (held && !["character not recognised", "text reading failed", "low reading confidence", "awakening counter and dots disagree"].includes(held)) notes.push(`Needs a check: ${held}`);
       if (row.ocrError) notes.push(`Text reading failed (${row.ocrError}); enter values by hand`);
       else if (row.confidence !== null && row.confidence < 70) notes.push(`Low reading confidence (${Math.round(row.confidence)}%) – check every value`);
       for (const note of row.ocrNotes || []) notes.push(note);
@@ -264,7 +352,7 @@
     }
     host.append(table);
     status.textContent = global.EvertaleScreenshotOCR
-      ? "Check every value against the screenshot, fix anything wrong, then tick Approve."
+      ? "These screenshots need a hand: fix the values, then tick Approve and Save Approved."
       : "Automatic text reading is not available yet: enter the values from each screenshot, then tick Approve.";
   }
 
@@ -277,43 +365,127 @@
     toolbar.after(button);
     const dialog = el("dialog", { id: "screenshotImportDialog", class: "screenshotImportDialog", "aria-label": "Import screenshots" });
     const picker = el("input", { type: "file", accept: "image/png,image/jpeg,image/webp", multiple: "" });
-    const status = el("div", { class: "muted", role: "status", "aria-live": "polite", text: "Screenshots stay on this device. Nothing is uploaded." });
+    const status = el("div", { class: "muted", role: "status", "aria-live": "polite", text: "Clearly read screenshots are saved as soon as they are read; anything unclear is listed for you to check. Screenshots stay on this device. Nothing is uploaded." });
     const host = el("div", { class: "screenshotImportRows" });
     const backup = el("button", { class: "btn", type: "button", text: "Download Backup First" });
     const apply = el("button", { class: "btn", type: "button", text: "Save Approved" });
+    const undo = el("button", { class: "btn", type: "button", text: "Undo Last Import" });
+    const savedList = el("div", { class: "screenshotImportSaved" });
     const close = el("button", { class: "btn", type: "button", text: "Close" });
-    dialog.append(el("h2", { text: "Import Screenshots" }), picker, status, host, el("div", { class: "screenshotImportActions" }, [backup, apply, close]));
+    dialog.append(el("h2", { text: "Import Screenshots" }), picker, status, savedList, host, el("div", { class: "screenshotImportActions" }, [backup, apply, undo, close]));
     document.body.append(dialog);
 
     let rows = [];
     let families = [];
+    let unsavedUndo = null;
+    // Keep undo available in this tab even if storage cannot persist its record.
+    const remember = (saved, changes) => {
+      const hashes = loadHashes();
+      const added = new Map(saved.filter(row => !hashes.has(row.hash)).map(row => [row.family, row.hash]));
+      const record = { changes: changes.map(change => ({ ...change, hash: added.get(change.id) })) };
+      const notes = [];
+      try {
+        global.localStorage.setItem(UNDO_KEY, JSON.stringify(record));
+        unsavedUndo = null;
+      } catch (_) {
+        unsavedUndo = record;
+        notes.push("Undo is available until you reload or close this page.");
+      }
+      try {
+        for (const hash of added.values()) hashes.add(hash);
+        if (added.size) saveHashes(hashes);
+      } catch (_) { notes.push("Duplicate detection could not be updated."); }
+      refreshUndo();
+      return notes.length ? " " + notes.join(" ") : "";
+    };
+    const loadUndo = () => {
+      if (unsavedUndo) return unsavedUndo;
+      try { return JSON.parse(global.localStorage.getItem(UNDO_KEY) || "null"); } catch (_) { return null; }
+    };
+    const refreshUndo = () => { undo.disabled = picker.disabled || !loadUndo(); };
+    refreshUndo();
+    const familyName = id => { const f = families.find(x => x.family === id); return f ? `${f.name}${f.title ? " – " + f.title : ""}` : id; };
+    const describe = row => {
+      const parts = FIELDS.filter(k => row.fields[k] !== "" && row.fields[k] !== null && row.fields[k] !== undefined).map(k => `${LABELS[k]} ${row.fields[k]}`);
+      if (row.fields.ascended === "yes") parts.push("Ascended");
+      return `${familyName(row.family)}: ${parts.join(", ")}`;
+    };
+    undo.addEventListener("click", () => {
+      const record = loadUndo();
+      if (!record) return;
+      try {
+        const { restored, kept, hashes: revertedHashes } = undoImport(record, global.EvertaleRosterProfiles);
+        let hashNote = "";
+        try {
+          if (revertedHashes.length) {
+            const hashes = loadHashes();
+            for (const hash of revertedHashes) hashes.delete(hash);
+            saveHashes(hashes);
+          }
+        } catch (_) { hashNote = " The screenshots could not be unmarked, so re-importing them may be skipped."; }
+        global.localStorage.removeItem(UNDO_KEY);
+        unsavedUndo = null;
+        savedList.replaceChildren();
+        const parts = [`Undone: ${restored.length} character${restored.length === 1 ? "" : "s"} restored.`];
+        if (kept.length) parts.push(`${kept.length} kept because they were changed after the import (${kept.map(familyName).join(", ")}).`);
+        status.textContent = parts.join(" ") + hashNote;
+      } catch (error) { status.textContent = `Undo failed: ${error.message}`; }
+      refreshUndo();
+    });
     button.addEventListener("click", () => dialog.showModal());
     close.addEventListener("click", () => dialog.close());
     backup.addEventListener("click", () => download(`evertale-roster-backup-${new Date().toISOString().slice(0, 10)}.json`, global.EvertaleRosterProfiles.exportText()));
     picker.addEventListener("change", async () => {
+      const files = [...picker.files];
+      if (picker.disabled || !files.length) return;
+      picker.disabled = true;
+      apply.disabled = true;
+      refreshUndo();
       try {
         status.textContent = "Checking screenshots…";
-        rows = await analyse([...picker.files], status);
+        rows = await analyse(files, status);
         families = (await resolver()).families;
-        renderTable(host, rows, families, status);
+        savedList.replaceChildren();
+        const { saved, changes } = autoSave(rows, global.EvertaleRosterProfiles);
+        const hashNote = saved.length ? remember(saved, changes) : "";
+        if (saved.length) savedList.append(el("h3", { text: `Saved automatically (${saved.length})` }), el("ul", {}, saved.map(r => el("li", { text: describe(r) }))));
+        rows = rows.filter(r => !saved.includes(r));
+        const pending = rows.filter(r => !r.duplicate).length;
+        const skipped = rows.length - pending;
+        if (rows.length) renderTable(host, rows, families, status);
+        else host.replaceChildren();
+        const summary = [saved.length ? `Saved ${saved.length} character${saved.length === 1 ? "" : "s"} automatically.` : "Nothing was clear enough to save automatically."];
+        if (pending) summary.push(`${pending} need${pending === 1 ? "s" : ""} a hand below: fix the values, tick Approve, then Save Approved.`);
+        if (skipped) summary.push(`${skipped} skipped (same file imported before or repeated).`);
+        status.textContent = summary.join(" ") + hashNote;
       } catch (error) { status.textContent = `Could not read screenshots: ${error.message}`; }
+      finally {
+        picker.value = "";
+        picker.disabled = false;
+        apply.disabled = false;
+        refreshUndo();
+      }
     });
     apply.addEventListener("click", () => {
       try {
         const approved = rows.filter(r => !r.duplicate && r.approved);
         if (approved.some(r => !r.family)) throw new Error("Choose a character for every approved row.");
-        const result = global.EvertaleRosterProfiles.applyReviewedImport(reviewedRows(approved));
-        const hashes = loadHashes();
-        for (const r of approved) hashes.add(r.hash);
-        saveHashes(hashes);
+        if (new Set(approved.map(r => r.family)).size !== approved.length) throw new Error("Two approved rows are the same character; approve only one.");
+        const store = global.EvertaleRosterProfiles;
+        const ids = approved.map(r => r.family);
+        const grab = () => { const p = store.loadState().profiles || {}; return Object.fromEntries(ids.map(id => [id, p[id] ? JSON.parse(JSON.stringify(p[id])) : null])); };
+        const before = grab();
+        const result = store.applyReviewedImport(reviewedRows(approved));
+        const after = grab();
+        const hashNote = remember(approved, ids.map(id => ({ id, before: before[id], after: after[id] })));
         rows = rows.filter(r => !approved.includes(r));
         renderTable(host, rows, families, status);
-        status.textContent = `Saved ${result.updated} character${result.updated === 1 ? "" : "s"}.`;
+        status.textContent = `Saved ${result.updated} character${result.updated === 1 ? "" : "s"}.` + hashNote;
       } catch (error) { status.textContent = `Nothing saved: ${error.message}`; }
     });
   }
 
-  global.EvertaleScreenshotImport = { parseRosterText, buildResolver, reviewedRows, similarity, toHex, sha256, HASH_KEY };
+  global.EvertaleScreenshotImport = { parseRosterText, buildResolver, reviewedRows, holdReason, autoApprovable, autoSave, undoImport, similarity, toHex, sha256, HASH_KEY, UNDO_KEY };
   if (typeof document !== "undefined" && document.addEventListener) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
   }

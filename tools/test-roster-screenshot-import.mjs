@@ -155,3 +155,99 @@ test('the OCR adapter loads only same-origin vendored files', () => {
   }
   assert.ok(source.includes('"./vendor/tesseract/"'));
 });
+
+const blank = { level: '', awakening: '', potential: '', boost: '', mastery: '', ascended: '' };
+const readRow = (hash, family, values, changes = {}) => ({ hash, family, how: 'name + title', competing: false, confidence: 88, duplicate: false, ocrError: '', ocrNotes: [], fields: { ...blank, ...values }, ...changes });
+
+test('OCR with two exact name and title matches leaves the character unselected', () => {
+  const { buildResolver, holdReason } = sandbox().EvertaleScreenshotImport;
+  const { resolve } = buildResolver([
+    { family: 'FixtureA', name: 'First', title: 'The First' },
+    { family: 'FixtureB', name: 'Second', title: 'The Second' }
+  ]);
+  const match = resolve('The First\nFirst\nThe Second\nSecond\nLv. 90');
+  assert.equal(match.family, null);
+  assert.equal(holdReason({ ...match, confidence: 99, fields: { level: 90 } }), 'the text also matches another character');
+});
+
+test('only clear reads are saved automatically; every hold has a reason', () => {
+  const { holdReason, autoApprovable } = sandbox().EvertaleScreenshotImport;
+  assert.equal(holdReason(readRow('a', 'VenusRegular', { level: '120' })), '');
+  assert.equal(autoApprovable(readRow('a', 'VenusRegular', { awakening: '0' })), true, '0 is a value');
+  assert.equal(autoApprovable(readRow('a', 'VenusRegular', { ascended: 'no' })), true, 'an explicit No is a value');
+  const held = {
+    'character not recognised': { family: null },
+    'text reading failed': { ocrError: 'boom' },
+    'already imported': { duplicate: 'imported' },
+    'character matched by title (approximate) only': { how: 'title (approximate)' },
+    'character matched by title only': { how: 'title' },
+    'the text also matches another character': { competing: true },
+    'low reading confidence': { confidence: 69.9 },
+    'awakening counter and dots disagree': { ocrNotes: ['Awakening counter and dots disagree; please enter awakenings'] }
+  };
+  for (const [reason, changes] of Object.entries(held)) assert.equal(holdReason(readRow('a', 'VenusRegular', { level: '120' }, changes)), reason);
+  assert.equal(holdReason(readRow('a', 'VenusRegular', { level: '120' }, { confidence: null })), 'low reading confidence', 'unknown confidence is held');
+  assert.equal(holdReason(readRow('a', 'VenusRegular', {})), 'no values were read');
+  const pair = [readRow('a', 'VenusRegular', { level: '120' }), readRow('b', 'VenusRegular', { level: '100' })];
+  assert.equal(holdReason(pair[0], pair), 'another screenshot in this batch is the same character');
+  assert.equal(holdReason(pair[1], pair), 'another screenshot in this batch is the same character');
+});
+
+test('a mixed batch saves the clear rows, holds the rest, and never touches blanks', () => {
+  const g = sandbox();
+  const { autoSave } = g.EvertaleScreenshotImport;
+  const store = g.EvertaleRosterProfiles;
+  store.saveProfile('VenusRegular', { mastery: 7 });
+  const rows = [
+    readRow('a', 'VenusRegular', { level: '120', potential: '51.18' }),
+    readRow('b', 'KingArthurModern', { level: '999' }),
+    readRow('c', 'CyrusRegular', { awakening: '3' }),
+    readRow('d', 'JeanneRegular', { level: '50' }, { confidence: 40 })
+  ];
+  const { saved, changes } = autoSave(rows, store);
+  assert.deepEqual(json(saved.map(r => r.hash)), ['a', 'c']);
+  assert.equal(changes.length, 2);
+  assert.equal(rows[1].approved, false);
+  assert.match(rows[1].saveError, /level 999 is out of range/);
+  assert.equal(rows[3].approved, undefined, 'held rows are left for review');
+  const venus = store.getProfile('VenusRegular');
+  assert.equal(venus.level, 120);
+  assert.equal(venus.potential, 51.18);
+  assert.equal(venus.mastery, 7, 'a blank cell keeps the existing value');
+  assert.equal(store.getProfile('CyrusRegular').awakening, 3);
+  assert.notEqual(store.getProfile('JeanneRegular').level, 50);
+});
+
+test('a clean batch is saved in one store write', () => {
+  const g = sandbox();
+  const { autoSave } = g.EvertaleScreenshotImport;
+  let writes = 0;
+  const real = g.EvertaleRosterProfiles;
+  const store = { loadState: real.loadState, applyReviewedImport: rows => { writes++; return real.applyReviewedImport(rows); } };
+  const { saved } = autoSave([readRow('a', 'VenusRegular', { level: '100' }), readRow('b', 'CyrusRegular', { mastery: '12' })], store);
+  assert.equal(saved.length, 2);
+  assert.equal(writes, 1);
+});
+
+test('undo reverts only untouched imported profiles and keeps later edits and account settings', () => {
+  const g = sandbox();
+  const { autoSave, undoImport } = g.EvertaleScreenshotImport;
+  const store = g.EvertaleRosterProfiles;
+  store.saveProfile('VenusRegular', { level: 80, mastery: 7 });
+  store.saveProfile('JeanneRegular', { level: 60 });
+  const { changes } = autoSave([readRow('a', 'VenusRegular', { level: '120' }), readRow('b', 'CyrusRegular', { level: '90' }), readRow('c', 'KingArthurModern', { level: '70' })], store);
+  store.saveProfile('KingArthurModern', { mastery: 30 });
+  store.saveAccount({ playerLevel: 160 });
+  const record = { changes: changes.map((change, index) => ({ ...change, hash: 'screenshot-' + index })) };
+  const { restored, kept, hashes } = undoImport(record, store);
+  assert.deepEqual(json(restored), ['VenusRegular', 'CyrusRegular']);
+  assert.deepEqual(json(kept), ['KingArthurModern']);
+  assert.deepEqual(json(hashes), ['screenshot-0', 'screenshot-1'], 'the kept profile retains its screenshot marker');
+  const state = store.loadState();
+  assert.equal(state.profiles.VenusRegular.level, 80);
+  assert.equal(state.profiles.VenusRegular.mastery, 7);
+  assert.equal(state.profiles.CyrusRegular, undefined, 'a profile the import created is removed');
+  assert.equal(state.profiles.KingArthurModern.level, 70, 'a profile edited after the import is kept');
+  assert.equal(state.profiles.JeanneRegular.level, 60, 'unrelated profiles are untouched');
+  assert.equal(state.account.playerLevel, 160, 'account settings are untouched');
+});
