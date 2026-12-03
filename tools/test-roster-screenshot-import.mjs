@@ -251,3 +251,60 @@ test('undo reverts only untouched imported profiles and keeps later edits and ac
   assert.equal(state.profiles.JeanneRegular.level, 60, 'unrelated profiles are untouched');
   assert.equal(state.account.playerLevel, 160, 'account settings are untouched');
 });
+
+test('saved characters are ticked Owned; undo un-ticks only ones this import added', () => {
+  const g = sandbox();
+  const { setOwned, undoImport, autoSave, OWNED_KEY } = g.EvertaleScreenshotImport;
+  const store = g.EvertaleRosterProfiles;
+  g.localStorage.setItem(OWNED_KEY, JSON.stringify(['VenusRegular', 'JeanneRegular']));
+  const { changes } = autoSave([readRow('a', 'VenusRegular', { level: '120' }), readRow('b', 'CyrusRegular', { level: '90' })], store);
+  const { changed: added, warning } = setOwned(['VenusRegular', 'CyrusRegular'], true);
+  assert.deepEqual(json(added), ['CyrusRegular'], 'only newly owned ids are reported');
+  assert.equal(warning, '');
+  const owned = () => json(JSON.parse(g.localStorage.getItem(OWNED_KEY)));
+  assert.deepEqual(owned(), ['VenusRegular', 'JeanneRegular', 'CyrusRegular']);
+  assert.deepEqual(owned(), json(JSON.parse(g.localStorage.getItem('evertale_owned'))), 'legacy key kept in sync');
+  const record = { changes: changes.map(c => ({ ...c, hash: c.id + '-hash', newlyOwned: added.includes(c.id) })) };
+  const { unowned, hashes } = undoImport(record, store);
+  assert.deepEqual(json(unowned), ['CyrusRegular']);
+  assert.deepEqual(json(hashes), ['VenusRegular-hash', 'CyrusRegular-hash']);
+  assert.deepEqual(owned(), ['VenusRegular', 'JeanneRegular'], 'characters owned before the import stay owned');
+});
+
+test('the saved Owned list is the base: another tab\'s changes survive and the live Set is refreshed', () => {
+  const g = sandbox();
+  const { setOwned, OWNED_KEY } = g.EvertaleScreenshotImport;
+  let renders = 0;
+  g.__evertaleRosterState = { owned: new Set(['VenusRegular']) };
+  g.renderRoster = () => { renders++; };
+  // Another tab owned Jeanne and un-owned Venus after this tab loaded.
+  g.localStorage.setItem(OWNED_KEY, JSON.stringify(['JeanneRegular']));
+  const { changed } = setOwned(['CyrusRegular'], true);
+  assert.deepEqual(json(changed), ['CyrusRegular']);
+  assert.deepEqual(json(JSON.parse(g.localStorage.getItem(OWNED_KEY))), ['JeanneRegular', 'CyrusRegular']);
+  assert.deepEqual(json([...g.__evertaleRosterState.owned]), ['JeanneRegular', 'CyrusRegular'], 'live Set mirrors the saved list');
+  assert.equal(renders, 1);
+  assert.equal(setOwned(['CyrusRegular'], true).changed.length, 0, 'no change, no write');
+  assert.equal(renders, 1);
+});
+
+test('a legacy-key failure still tracks the change and warns; an Undo ownership failure still unmarks screenshots', () => {
+  const g = sandbox();
+  const { setOwned, undoImport, autoSave, OWNED_KEY } = g.EvertaleScreenshotImport;
+  const realSet = g.localStorage.setItem;
+  g.localStorage.setItem = (k, v) => { if (k === 'evertale_owned') throw new Error('quota'); return realSet(k, v); };
+  const result = setOwned(['CyrusRegular'], true);
+  assert.deepEqual(json(result.changed), ['CyrusRegular']);
+  assert.match(result.warning, /older copy/);
+  assert.deepEqual(json(JSON.parse(g.localStorage.getItem(OWNED_KEY))), ['CyrusRegular']);
+  g.localStorage.setItem = realSet;
+  const store = g.EvertaleRosterProfiles;
+  const { changes } = autoSave([readRow('a', 'VenusRegular', { level: '120' })], store);
+  setOwned(['VenusRegular'], true);
+  g.localStorage.setItem = (k, v) => { if (k === OWNED_KEY) throw new Error('quota'); return realSet(k, v); };
+  const undone = undoImport({ changes: changes.map(c => ({ ...c, hash: 'h1', newlyOwned: true })) }, store);
+  g.localStorage.setItem = realSet;
+  assert.deepEqual(json(undone.restored), ['VenusRegular']);
+  assert.deepEqual(json(undone.hashes), ['h1'], 'the screenshot is still unmarked');
+  assert.match(undone.ownedWarning, /could not be un-ticked/);
+});

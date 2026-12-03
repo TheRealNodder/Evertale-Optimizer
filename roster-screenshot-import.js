@@ -14,6 +14,9 @@
      is inferred from level). Blank values stay unchanged; 0 and "No" are values.
    - Anything else stays in the table, with the reason, to be fixed and saved by
      hand. Readable rows in the same batch are still saved.
+   - Every saved character is also ticked Owned on the roster (the same list the
+     Owned checkboxes use). Undo un-ticks only characters that this import newly
+     marked Owned and whose profile it restores.
    - "Undo Last Import" reverts only the profiles that import wrote, and only
      while they still hold the imported values; later edits and account settings
      are kept. Those screenshots can then be imported again.
@@ -23,6 +26,42 @@
 
   const HASH_KEY = "evertale_screenshot_hashes_v1";
   const UNDO_KEY = "evertale_screenshot_undo_v1";
+  // Owned list used by the roster cards (app.js); the legacy key is kept in sync.
+  const OWNED_KEY = "evertale_owned_units_v1";
+  const OWNED_LEGACY_KEY = "evertale_owned";
+
+  // Tick (or un-tick) Owned for character ids. The saved list is the base, so
+  // ownership changes made in another tab are kept. The open roster page's
+  // live Set is then refreshed so its checkboxes update at once.
+  // Returns { changed, warning }: changed = ids whose saved Owned state changed
+  // (the primary key was written); warning = text when something partly failed.
+  // Throws only when nothing could be saved.
+  function setOwned(ids, owned) {
+    const read = key => { try { return JSON.parse(global.localStorage.getItem(key) || "null"); } catch (_) { return null; } };
+    const current = read(OWNED_KEY);
+    const list = Array.isArray(current) && current.length ? current : (read(OWNED_LEGACY_KEY) || []);
+    const set = new Set(Array.isArray(list) ? list.map(String) : []);
+    const changed = [];
+    for (const id of ids) {
+      if (!id || set.has(id) === owned) continue;
+      if (owned) set.add(id); else set.delete(id);
+      changed.push(id);
+    }
+    const result = { changed, warning: "" };
+    if (!changed.length) return result;
+    const text = JSON.stringify([...set]);
+    global.localStorage.setItem(OWNED_KEY, text);
+    try { global.localStorage.setItem(OWNED_LEGACY_KEY, text); }
+    catch (_) { result.warning = "Owned was saved, but the older copy of the Owned list could not be updated."; }
+    const live = global.__evertaleRosterState && global.__evertaleRosterState.owned;
+    if (live && typeof live.add === "function") {
+      live.clear();
+      for (const id of set) live.add(id);
+      try { if (typeof global.renderRoster === "function") global.renderRoster(); } catch (_) {}
+      try { if (typeof global.refreshOptimizerFromOwned === "function") global.refreshOptimizerFromOwned(); } catch (_) {}
+    }
+    return result;
+  }
   const FIELDS = ["level", "awakening", "potential", "boost", "mastery"];
   const LABELS = { level: "Level", awakening: "Awakenings", potential: "Potential %", boost: "Boost", mastery: "Mastery" };
 
@@ -236,9 +275,17 @@
       if (change.hash) hashes.push(change.hash);
     }
     if (restored.length) store.saveState(s, { importedProfileIds: restored });
+    // An ownership failure never stops the restored screenshots being unmarked.
+    let unowned = [];
+    let ownedWarning = "";
+    try {
+      const result = setOwned(((record && record.changes) || []).filter(c => c.newlyOwned && restored.includes(c.id)).map(c => c.id), false);
+      unowned = result.changed;
+      ownedWarning = result.warning;
+    } catch (_) { ownedWarning = "The Owned boxes could not be un-ticked; please un-tick them by hand if needed."; }
     // Older local records did not associate each hash with a profile.
     if (!kept.length && Array.isArray(record?.hashes)) hashes.push(...record.hashes);
-    return { restored, kept, hashes };
+    return { restored, kept, hashes, unowned, ownedWarning };
   }
 
   // ---- browser UI ----
@@ -382,8 +429,14 @@
     const remember = (saved, changes) => {
       const hashes = loadHashes();
       const added = new Map(saved.filter(row => !hashes.has(row.hash)).map(row => [row.family, row.hash]));
-      const record = { changes: changes.map(change => ({ ...change, hash: added.get(change.id) })) };
       const notes = [];
+      let newlyOwned = new Set();
+      try {
+        const result = setOwned(saved.map(row => row.family), true);
+        newlyOwned = new Set(result.changed);
+        if (result.warning) notes.push(result.warning);
+      } catch (_) { notes.push("The Owned boxes could not be updated."); }
+      const record = { changes: changes.map(change => ({ ...change, hash: added.get(change.id), newlyOwned: newlyOwned.has(change.id) })) };
       try {
         global.localStorage.setItem(UNDO_KEY, JSON.stringify(record));
         unsavedUndo = null;
@@ -414,7 +467,7 @@
       const record = loadUndo();
       if (!record) return;
       try {
-        const { restored, kept, hashes: revertedHashes } = undoImport(record, global.EvertaleRosterProfiles);
+        const { restored, kept, hashes: revertedHashes, ownedWarning } = undoImport(record, global.EvertaleRosterProfiles);
         let hashNote = "";
         try {
           if (revertedHashes.length) {
@@ -428,6 +481,7 @@
         savedList.replaceChildren();
         const parts = [`Undone: ${restored.length} character${restored.length === 1 ? "" : "s"} restored.`];
         if (kept.length) parts.push(`${kept.length} kept because they were changed after the import (${kept.map(familyName).join(", ")}).`);
+        if (ownedWarning) parts.push(ownedWarning);
         status.textContent = parts.join(" ") + hashNote;
       } catch (error) { status.textContent = `Undo failed: ${error.message}`; }
       refreshUndo();
@@ -448,13 +502,13 @@
         savedList.replaceChildren();
         const { saved, changes } = autoSave(rows, global.EvertaleRosterProfiles);
         const hashNote = saved.length ? remember(saved, changes) : "";
-        if (saved.length) savedList.append(el("h3", { text: `Saved automatically (${saved.length})` }), el("ul", {}, saved.map(r => el("li", { text: describe(r) }))));
+        if (saved.length) savedList.append(el("h3", { text: `Saved automatically and marked Owned (${saved.length})` }), el("ul", {}, saved.map(r => el("li", { text: describe(r) }))));
         rows = rows.filter(r => !saved.includes(r));
         const pending = rows.filter(r => !r.duplicate).length;
         const skipped = rows.length - pending;
         if (rows.length) renderTable(host, rows, families, status);
         else host.replaceChildren();
-        const summary = [saved.length ? `Saved ${saved.length} character${saved.length === 1 ? "" : "s"} automatically.` : "Nothing was clear enough to save automatically."];
+        const summary = [saved.length ? `Saved ${saved.length} character${saved.length === 1 ? "" : "s"} automatically and marked ${saved.length === 1 ? "it" : "them"} Owned.` : "Nothing was clear enough to save automatically."];
         if (pending) summary.push(`${pending} need${pending === 1 ? "s" : ""} a hand below: fix the values, tick Approve, then Save Approved.`);
         if (skipped) summary.push(`${skipped} skipped (same file imported before or repeated).`);
         status.textContent = summary.join(" ") + hashNote;
@@ -480,12 +534,12 @@
         const hashNote = remember(approved, ids.map(id => ({ id, before: before[id], after: after[id] })));
         rows = rows.filter(r => !approved.includes(r));
         renderTable(host, rows, families, status);
-        status.textContent = `Saved ${result.updated} character${result.updated === 1 ? "" : "s"}.` + hashNote;
+        status.textContent = `Saved ${result.updated} character${result.updated === 1 ? "" : "s"} and marked ${result.updated === 1 ? "it" : "them"} Owned.` + hashNote;
       } catch (error) { status.textContent = `Nothing saved: ${error.message}`; }
     });
   }
 
-  global.EvertaleScreenshotImport = { parseRosterText, buildResolver, reviewedRows, holdReason, autoApprovable, autoSave, undoImport, similarity, toHex, sha256, HASH_KEY, UNDO_KEY };
+  global.EvertaleScreenshotImport = { parseRosterText, buildResolver, reviewedRows, holdReason, autoApprovable, autoSave, undoImport, setOwned, similarity, toHex, sha256, HASH_KEY, UNDO_KEY, OWNED_KEY };
   if (typeof document !== "undefined" && document.addEventListener) {
     if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount); else mount();
   }
