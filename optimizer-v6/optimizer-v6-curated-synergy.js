@@ -5,7 +5,11 @@
   const POINTS_PER_PAIR = 0.25;
   const MAX_TEAM_ADJUSTMENT = 0.50;
   const MAX_LINKS = 512;
-  const LINK_FIELDS = new Set(['families', 'kind', 'status', 'note', 'conditions', 'sources']);
+  const LINK_FIELDS = new Set(['families', 'kind', 'status', 'note', 'conditions', 'keywords', 'sources']);
+  // "synergy" pairs can add to Story ranking; "avoid" pairs are known conflicts, shown only.
+  const KINDS = new Set(['synergy', 'avoid']);
+  // Fixed vocabulary so the optimizer and players know what kind of link it is.
+  const KEYWORDS = new Set(['burn', 'poison', 'sleep', 'stun', 'frostburn', 'stealth', 'charge', 'setup-payoff', 'turn-support', 'healing', 'regen', 'instant-death', 'status-overwrite', 'wakes-sleep', 'cancels-buff', 'kills-imposter', 'removes-status']);
 
   function publicSource(value) {
     if (typeof value !== 'string' || value.length > 2048) return null;
@@ -32,17 +36,20 @@
       if (!Array.isArray(pair) || pair.length !== 2 ||
           !pair.every(id => typeof id === 'string' && families.has(id)) || pair[0] >= pair[1]) return null;
       const key = JSON.stringify(pair);
-      if (seen.has(key) || link.kind !== 'synergy' ||
+      if (seen.has(key) || !KINDS.has(link.kind) ||
           !['source-supported', 'mechanically-checked'].includes(link.status) ||
           typeof link.note !== 'string' || link.note.trim().length < 8 || link.note.length > 280) return null;
       if ('conditions' in link &&
           (typeof link.conditions !== 'string' || !link.conditions.trim() || link.conditions.length > 200)) return null;
+      if ('keywords' in link && (!Array.isArray(link.keywords) || !link.keywords.length || link.keywords.length > 6 ||
+          new Set(link.keywords).size !== link.keywords.length || link.keywords.some(word => !KEYWORDS.has(word)))) return null;
       if (!Array.isArray(link.sources) || !link.sources.length || link.sources.length > 8) return null;
       const sources = link.sources.map(publicSource);
       if (sources.some(url => !url)) return null;
       seen.add(key);
       links.push({
-        families: [...pair], status: link.status, note: link.note.trim(),
+        families: [...pair], kind: link.kind, status: link.status, note: link.note.trim(),
+        keywords: Array.isArray(link.keywords) ? [...link.keywords] : [],
         conditions: link.conditions?.trim() || '', sources: [...new Set(sources)]
       });
     }
@@ -54,7 +61,7 @@
 
   function rankingEligible(link) {
     // Human-readable conditions are displayed but cannot be evaluated by this hook.
-    return link.status === 'mechanically-checked' && !link.conditions;
+    return link.kind === 'synergy' && link.status === 'mechanically-checked' && !link.conditions;
   }
 
   function match(team, data) {
@@ -97,5 +104,5 @@
     return best;
   }
 
-  root.curatedSynergy = {validateList, publicSource, rankingEligible, match, adjustment, pickFinalist};
+  root.curatedSynergy = {validateList, publicSource, rankingEligible, match, adjustment, pickFinalist, KEYWORDS, KINDS};
 })(window);

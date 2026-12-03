@@ -97,11 +97,15 @@
     const hash = await global.crypto.subtle.digest('SHA-256', bytes);
     const revision = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
     const eligible = links.filter(model.rankingEligible).length;
+    const conflicts = links.filter(link => link.kind === 'avoid').length;
+    const pairings = links.length - conflicts;
     curated = {links, revision};
     curatedToggle.disabled = eligible === 0;
     curatedToggle.checked = eligible > 0 && readStorage(CURATED_ENABLED_KEY) === 'true';
     curatedStatus.textContent = links.length
-      ? links.length + ' curated pairings. ' + eligible + ' eligible for optional Story ranking.'
+      ? pairings + ' curated ' + (pairings === 1 ? 'pairing' : 'pairings') + ', ' +
+        conflicts + ' conflict ' + (conflicts === 1 ? 'warning' : 'warnings') + '. ' +
+        eligible + ' eligible for optional Story ranking.'
       : 'No curated pairings have been added yet.';
   }
 

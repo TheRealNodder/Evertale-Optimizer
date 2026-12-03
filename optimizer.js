@@ -1020,36 +1020,45 @@ function renderCuratedPairings(reasoning) {
   const target = el("optimizerReasoningCuratedPairs");
   if (!target) return;
   target.replaceChildren();
-  if (!Array.isArray(reasoning.curatedPairings) || !reasoning.curatedPairings.length) return;
-  const heading = document.createElement("div");
-  heading.className = "teamSubTitle";
-  heading.textContent = "Curated pairings";
-  target.appendChild(heading);
-  if (reasoning.curatedRankingAdjustment > 0) {
-    const receipt = document.createElement("p");
-    receipt.className = "muted";
-    receipt.textContent = "+" + reasoning.curatedRankingAdjustment.toFixed(2) + " for Story finalist ranking.";
-    target.appendChild(receipt);
-  }
-  const list = document.createElement("ul");
-  list.className = "muted";
-  for (const pair of reasoning.curatedPairings) {
-    const item = document.createElement("li");
-    const text = pair.names.join(" + ") + ": " + pair.note;
-    item.textContent = pair.conditions ? text + " " + pair.conditions : text;
-    for (const [index, source] of pair.sources.entries()) {
-      const url = window.OptimizerV6?.curatedSynergy?.publicSource(source);
-      if (!url) continue;
-      const link = document.createElement("a");
-      link.href = url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "Source " + (index + 1);
-      item.append(" ", link);
+  const pairings = Array.isArray(reasoning.curatedPairings) ? reasoning.curatedPairings : [];
+  const synergies = pairings.filter(pair => pair.kind !== "avoid");
+  const conflicts = pairings.filter(pair => pair.kind === "avoid");
+  const renderGroup = (title, pairs, receipt) => {
+    if (!pairs.length) return;
+    const heading = document.createElement("div");
+    heading.className = "teamSubTitle";
+    heading.textContent = title;
+    target.appendChild(heading);
+    if (receipt) {
+      const note = document.createElement("p");
+      note.className = "muted";
+      note.textContent = receipt;
+      target.appendChild(note);
     }
-    list.appendChild(item);
-  }
-  target.appendChild(list);
+    const list = document.createElement("ul");
+    list.className = "muted";
+    for (const pair of pairs) {
+      const item = document.createElement("li");
+      const text = pair.names.join(" + ") + ": " + pair.note;
+      item.textContent = pair.conditions ? text + " " + pair.conditions : text;
+      if (Array.isArray(pair.keywords) && pair.keywords.length) item.append(" [" + pair.keywords.join(" \u00b7 ") + "]");
+      for (const [index, source] of pair.sources.entries()) {
+        const url = window.OptimizerV6?.curatedSynergy?.publicSource(source);
+        if (!url) continue;
+        const link = document.createElement("a");
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "Source " + (index + 1);
+        item.append(" ", link);
+      }
+      list.appendChild(item);
+    }
+    target.appendChild(list);
+  };
+  renderGroup("Curated pairings (" + synergies.length + ")", synergies,
+    reasoning.curatedRankingAdjustment > 0 ? "+" + reasoning.curatedRankingAdjustment.toFixed(2) + " for Story finalist ranking." : "");
+  renderGroup("Known conflicts (" + conflicts.length + ")", conflicts, "Review these interactions before pairing.");
 }
 
 function applyEngineResult(result) {
