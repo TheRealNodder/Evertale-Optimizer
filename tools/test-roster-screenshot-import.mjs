@@ -286,6 +286,13 @@ test('the saved Owned list is the base: another tab\'s changes survive and the l
   assert.equal(renders, 1);
   assert.equal(setOwned(['CyrusRegular'], true).changed.length, 0, 'no change, no write');
   assert.equal(renders, 1);
+
+  // Another tab removes Jeanne before re-importing already-Owned Cyrus here.
+  g.localStorage.setItem(OWNED_KEY, JSON.stringify(['CyrusRegular']));
+  g.localStorage.setItem = () => { throw new Error('A no-op must not write Owned storage'); };
+  assert.equal(setOwned(['CyrusRegular'], true).changed.length, 0);
+  assert.deepEqual([...g.__evertaleRosterState.owned], ['CyrusRegular']);
+  assert.equal(renders, 2, 'the stale live Set is refreshed even without a write');
 });
 
 test('a legacy-key failure still tracks the change and warns; an Undo ownership failure still unmarks screenshots', () => {

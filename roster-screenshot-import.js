@@ -48,13 +48,14 @@
       changed.push(id);
     }
     const result = { changed, warning: "" };
-    if (!changed.length) return result;
-    const text = JSON.stringify([...set]);
-    global.localStorage.setItem(OWNED_KEY, text);
-    try { global.localStorage.setItem(OWNED_LEGACY_KEY, text); }
-    catch (_) { result.warning = "Owned was saved, but the older copy of the Owned list could not be updated."; }
-    const live = global.__evertaleRosterState && global.__evertaleRosterState.owned;
-    if (live && typeof live.add === "function") {
+    if (changed.length) {
+      const text = JSON.stringify([...set]);
+      global.localStorage.setItem(OWNED_KEY, text);
+      try { global.localStorage.setItem(OWNED_LEGACY_KEY, text); }
+      catch (_) { result.warning = "Owned was saved, but the older copy of the Owned list could not be updated."; }
+    }
+    const live = global.__evertaleRosterState?.owned;
+    if (live && (live.size !== set.size || [...set].some(id => !live.has(id)))) {
       live.clear();
       for (const id of set) live.add(id);
       try { if (typeof global.renderRoster === "function") global.renderRoster(); } catch (_) {}
@@ -434,6 +435,7 @@
       try {
         const result = setOwned(saved.map(row => row.family), true);
         newlyOwned = new Set(result.changed);
+        notes.push(saved.length === 1 ? "The character is marked Owned." : "The saved characters are marked Owned.");
         if (result.warning) notes.push(result.warning);
       } catch (_) { notes.push("The Owned boxes could not be updated."); }
       const record = { changes: changes.map(change => ({ ...change, hash: added.get(change.id), newlyOwned: newlyOwned.has(change.id) })) };
@@ -502,13 +504,13 @@
         savedList.replaceChildren();
         const { saved, changes } = autoSave(rows, global.EvertaleRosterProfiles);
         const hashNote = saved.length ? remember(saved, changes) : "";
-        if (saved.length) savedList.append(el("h3", { text: `Saved automatically and marked Owned (${saved.length})` }), el("ul", {}, saved.map(r => el("li", { text: describe(r) }))));
+        if (saved.length) savedList.append(el("h3", { text: `Saved automatically (${saved.length})` }), el("ul", {}, saved.map(r => el("li", { text: describe(r) }))));
         rows = rows.filter(r => !saved.includes(r));
         const pending = rows.filter(r => !r.duplicate).length;
         const skipped = rows.length - pending;
         if (rows.length) renderTable(host, rows, families, status);
         else host.replaceChildren();
-        const summary = [saved.length ? `Saved ${saved.length} character${saved.length === 1 ? "" : "s"} automatically and marked ${saved.length === 1 ? "it" : "them"} Owned.` : "Nothing was clear enough to save automatically."];
+        const summary = [saved.length ? `Saved ${saved.length} character${saved.length === 1 ? "" : "s"} automatically.` : "Nothing was clear enough to save automatically."];
         if (pending) summary.push(`${pending} need${pending === 1 ? "s" : ""} a hand below: fix the values, tick Approve, then Save Approved.`);
         if (skipped) summary.push(`${skipped} skipped (same file imported before or repeated).`);
         status.textContent = summary.join(" ") + hashNote;
@@ -534,7 +536,7 @@
         const hashNote = remember(approved, ids.map(id => ({ id, before: before[id], after: after[id] })));
         rows = rows.filter(r => !approved.includes(r));
         renderTable(host, rows, families, status);
-        status.textContent = `Saved ${result.updated} character${result.updated === 1 ? "" : "s"} and marked ${result.updated === 1 ? "it" : "them"} Owned.` + hashNote;
+        status.textContent = `Saved ${result.updated} character${result.updated === 1 ? "" : "s"}.` + hashNote;
       } catch (error) { status.textContent = `Nothing saved: ${error.message}`; }
     });
   }
