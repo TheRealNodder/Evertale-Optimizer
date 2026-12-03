@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="preconnect" href="https://ik.imagekit.io" crossorigin />
+  <link rel="dns-prefetch" href="https://ik.imagekit.io" />
+  <title>Evertale Optimizer • Optimizer · Unlisted Optimizer Test</title>
+  <link rel="stylesheet" href="./style.css?v=1770741091" />
+  <link rel="stylesheet" href="./element-watermark.css?v=2" />
+  <link rel="stylesheet" href="./theme-effects.css?v=4" />
+  <link rel="stylesheet" href="./v2-site-ui-pass.css?v=4" />
+  <link rel="stylesheet" href="./optimizer-layout.css?v=4" />
+  <link rel="stylesheet" href="./v2-optimizer-mainstyle.css?v=6" />
+  <link rel="stylesheet" href="./theme-motion.css?v=14">
+  <link rel="stylesheet" href="./theme-motherboard.css?v=7">
+  <link rel="stylesheet" href="./theme-motion-frames.css?v=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="./test-page-image-cache.css?v=1">
+<script defer src="./test-page-image-cache.js?v=1"></script>
+</head>
+<body class="page-optimizer page-optimizer-v2">
+<aside class="portrait-speed-lab" aria-label="Unlisted test navigation"><nav><strong>ART CACHE TEST</strong><a href="./test-page-one.html">Catalog &amp; Bosses</a><a href="./test-page-two.html">Roster</a><a href="./test-page-three.html">Optimizer</a></nav><details><summary>Image cache timing</summary><output id="portrait-cache-status" role="status"></output><div class="lab-controls"><button id="test-cache-sample" type="button">Test 3 Venus images</button><button id="test-cache-clear" type="button">Clear only test cache</button></div><div id="test-cache-sample-list"></div><small>This does not clear your phone’s normal HTTP cache or touch your roster.</small></details></aside>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="brandTitle">Evertale Optimizer</div>
+        <div class="brandSub">Made By TheRealNodder for Everyone!</div>
+      </div>
+      <nav class="tabs">
+        <a class="tab" href="./test-page-one.html">Catalog</a>
+        <a class="tab" href="./test-page-two.html">Roster</a>
+        <a class="tab active" href="./test-page-three.html">Optimizer</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="page">
+    <div class="v2-shell v2-optimizer-shell">
+      <aside class="v2-sidebar v2-optimizer-sidebar">
+        <div class="v2-side-title">Optimizer</div>
+        <section class="panel v2-optimizer-control-panel">
+      <div class="optHeader">
+        <div>
+          <div class="panelTitle">Optimizer</div>
+          <div class="muted">Uses your checked “Owned” units from the roster.</div>
+        </div>
+        <a class="btn" href="./test-page-two.html" style="text-decoration:none; display:inline-flex; align-items:center;">Back to Roster</a>
+      </div>
+
+      <div class="optimizerControls" style="margin-top:10px;">
+        <div class="optimizerControlCard optimizerQuickBuildCard">
+          <div class="panelTitle" style="margin:0;">Quick Build</div>
+          <div class="optimizerControlLabel">Team Mode</div>
+          <div class="optMode" role="group" aria-label="Team mode">
+            <button id="modeStory" class="pill active" type="button" aria-pressed="true">Story (5 + 3)</button>
+            <button id="modePlatoons" class="pill" type="button" aria-pressed="false">Platoons (20 × 5)</button>
+          </div>
+          <div id="ownedCount" class="muted" role="status" aria-live="polite">0 selected</div>
+          <div id="optimizerRuntimeStatus" class="muted" role="status" aria-live="polite">Runtime: loading...</div>
+          <div class="panelTitle optimizerStrategyTitle">Team Strategy</div>
+          <div class="optimizerFilterGrid optimizerQuickSettings">
+            <label class="optimizerField">
+              <span>Team Pattern</span>
+              <select id="teamTypeSelect" class="input">
+                <option value="auto">Auto balance</option>
+                <option value="mono">Mono element</option>
+                <option value="rainbow">Rainbow coverage</option>
+              </select>
+            </label>
+            <label class="optimizerField">
+              <span>Core Plan</span>
+              <select id="presetSelect" class="input">
+                <option value="auto">Auto core</option>
+                <option value="burn">Burn</option>
+                <option value="frostburn">Frostburn</option>
+                <option value="poison">Poison</option>
+                <option value="sleep">Sleep</option>
+                <option value="stun">Stun</option>
+                <option value="stealth">Stealth</option>
+                <option value="counter">Counter</option>
+                <option value="charge">Charge</option>
+                <option value="heal">Sustain</option>
+                <option value="turn">Turn / Tempo</option>
+                <option value="cleanse">Cleanse</option>
+                <option value="hpBuff">Tank / Defense</option>
+                <option value="guardian">Guardian</option>
+                <option value="atkBuff">Attack Pressure</option>
+                <option value="spirit">Spirit</option>
+                <option value="blood">Blood</option>
+                <option value="crisis">Crisis</option>
+                <option value="survivor">Survivor</option>
+              </select>
+            </label>
+          </div>
+          <div class="optimizerActionGrid optimizerPrimaryActions">
+            <button id="buildBest" class="btn" type="button" aria-describedby="optimizerRosterGuidance">Build Best Team</button>
+            <button id="cancelOptimizer" class="btn" type="button" hidden>Cancel</button>
+          </div>
+          <div id="optimizerRosterGuidance" class="muted optimizerRosterGuidance" role="status" aria-live="polite" hidden>
+            Select owned units in Roster before building a team.
+          </div>
+          <div id="optimizerProgress" class="muted" role="status" aria-live="polite" hidden>
+            <progress id="optimizerProgressBar" max="100" value="0" aria-labelledby="optimizerProgressText"></progress>
+            <span id="optimizerProgressText">Preparing data</span>
+          </div>
+        </div>
+
+        <details id="optimizerAdvancedControls" class="optimizerControlCard optimizerDisclosure optimizerFiltersCard">
+          <summary>
+            <span class="panelTitle">Advanced tuning</span>
+            <span id="optimizerAdvancedSummary" class="muted optimizerDisclosureStatus">Recommended defaults</span>
+          </summary>
+          <div class="optimizerDisclosureBody optimizerFilterGrid">
+            <label class="optimizerField">
+              <span>Primary Synergy</span>
+              <select id="primaryArchetypeSelect" class="input">
+                <option value="">Any passive effect type</option>
+                <option value="burn">Burn</option>
+                <option value="frostburn">Frostburn</option>
+                <option value="poison">Poison</option>
+                <option value="sleep">Sleep</option>
+                <option value="stun">Stun</option>
+                <option value="heal">Heal</option>
+                <option value="turn">Turn / Tempo</option>
+                <option value="cleanse">Cleanse</option>
+                <option value="defense">Tank / Defense</option>
+                <option value="guardian">Guardian</option>
+                <option value="attack">Attack Pressure</option>
+                <option value="stealth">Stealth</option>
+                <option value="counter">Counter</option>
+                <option value="spirit">Spirit</option>
+                <option value="charge">Charge</option>
+                <option value="blood">Blood</option>
+                <option value="crisis">Crisis</option>
+                <option value="survivor">Survivor</option>
+              </select>
+            </label>
+            <label class="optimizerField">
+              <span>Secondary Synergy</span>
+              <select id="secondaryArchetypeSelect" class="input">
+                <option value="none">No extra added effects</option>
+                <option value="burn">Burn</option>
+                <option value="frostburn">Frostburn</option>
+                <option value="poison">Poison</option>
+                <option value="sleep">Sleep</option>
+                <option value="stun">Stun</option>
+                <option value="heal">Heal</option>
+                <option value="turn">Turn / Tempo</option>
+                <option value="cleanse">Cleanse</option>
+                <option value="defense">Tank / Defense</option>
+                <option value="guardian">Guardian</option>
+                <option value="attack">Attack Pressure</option>
+                <option value="stealth">Stealth</option>
+                <option value="counter">Counter</option>
+                <option value="spirit">Spirit</option>
+                <option value="charge">Charge</option>
+                <option value="blood">Blood</option>
+                <option value="crisis">Crisis</option>
+                <option value="survivor">Survivor</option>
+              </select>
+            </label>
+            <label class="optimizerField">
+              <span>Search Intelligence</span>
+              <select id="searchIntelligenceSelect" class="input" title="Controls how broadly V6 searches legal complete teams. Deep is the balanced default; Ultra refines more finalists in the background worker.">
+                <option value="standard">Standard — fastest search</option>
+                <option value="deep">Deep — wider search</option>
+                <option value="ultra">Ultra — maximum local search</option>
+              </select>
+            </label>
+            <label class="optimizerField">
+              <span>Newer Unit Weight</span>
+              <select id="metaWeightSelect" class="input" title="Adds a bounded release-recency prior after mechanical team requirements are satisfied.">
+                <option value="off">Off — no recency bonus</option>
+                <option value="balanced">Balanced — 5% prior</option>
+                <option value="strong">Strong — 10% prior</option>
+              </select>
+            </label>
+          </div>
+        </details>
+
+        <details id="optimizerMetaTools" class="optimizerControlCard optimizerDisclosure optimizerActionsCard">
+          <summary>
+            <span class="panelTitle">Meta &amp; data</span>
+            <span class="muted optimizerDisclosureStatus">Optional</span>
+          </summary>
+          <div class="optimizerDisclosureBody">
+            <button id="refreshLatestUnitCache" class="btn" type="button">Refresh Latest Unit Cache</button>
+            <label class="muted" style="display:block;margin-top:6px;"><input id="useAdvisoryMetaPrior" type="checkbox" disabled> Use local newer-unit prior</label>
+            <div id="localMetaStatus" class="muted" role="status" aria-live="polite">Preparing the local generated release-order cache…</div>
+            <label class="muted" style="display:block;margin-top:6px;"><input id="useCuratedStoryPairs" type="checkbox" aria-describedby="curatedPairStatus" disabled> Use curated pairings to rank Story teams</label>
+            <div id="curatedPairStatus" class="muted" role="status" aria-live="polite">Checking curated pairings…</div>
+          </div>
+        </details>
+
+        <details id="optimizerMoreActions" class="optimizerControlCard optimizerDisclosure optimizerActionsCard">
+          <summary>
+            <span class="panelTitle">More actions</span>
+            <span class="muted optimizerDisclosureStatus">Demo, clear &amp; locks</span>
+          </summary>
+          <div class="optimizerDisclosureBody optimizerActionGrid optimizerActionGridSimple">
+            <button id="buildExample" class="btn" type="button">Try Demo Team</button>
+            <button id="clearTeams" class="btn" type="button">Clear Team Layout</button>
+            <button id="lockFilledStory" class="btn" type="button">Lock Filled Story Slots</button>
+            <button id="unlockAllLocks" class="btn" type="button">Unlock All</button>
+            <div class="muted">Locks prevent optimizer from replacing units in those slots.</div>
+          </div>
+        </details>
+      </div>
+        </section>
+      </aside>
+
+      <section class="v2-main">
+        <section class="v2-grid-panel v2-optimizer-grid-panel">
+          <div class="v2-grid-head">
+            <h2>Teams</h2>
+            <div class="muted">Story, platoons, and remaining owned units</div>
+          </div>
+
+    <section id="storySection" class="panel">
+      <div class="panelTitle">Story Team</div>
+      <div class="muted">Main: 5 units • Backup: 3 units</div>
+      <div class="teamBlock"><div class="teamSubTitle">Main 5</div><div id="storyMain" class="slotGrid"></div></div>
+      <div class="teamBlock"><div class="teamSubTitle">Back 3</div><div id="storyBack" class="slotGrid storyBackGrid"></div></div>
+      <details id="optimizerReasoningPanel" class="panel" style="margin-top:12px;" hidden>
+        <summary class="panelTitle" style="cursor:pointer;">Why this team?</summary>
+        <div id="optimizerReasoningSummary" class="muted" style="margin-top:8px;"></div>
+        <div id="optimizerReasoningStrengths" style="margin-top:8px;"></div>
+        <div id="optimizerReasoningWarnings" style="margin-top:8px;"></div>
+        <div id="optimizerReasoningCuratedPairs" style="margin-top:8px;"></div>
+        <div id="optimizerReasoningOpening" style="margin-top:8px;"></div>
+      </details>
+      <div class="panel" style="margin-top:12px;"><div class="panelTitle">Owned Pool (for optimizer)</div><div id="ownedPoolText" class="muted">0 owned units available</div></div>
+    </section>
+
+    <section id="platoonsSection" class="panel hidden">
+      <div class="panelTitle">Platoons</div>
+      <div class="muted">20 platoons × 5 units each</div>
+      <div class="panelRow" style="margin-top:10px;"><button id="lockFilledPlatoons" class="btn" type="button">Lock Filled Platoon Slots</button></div>
+      <div id="platoonsGrid" class="platoonsGrid"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panelTitle">Storage (remaining owned)</div>
+      <div class="muted">Owned units not placed into Story or Platoons.</div>
+      <div id="storageGrid" class="grid"></div>
+    </section>
+        </section>
+      </section>
+    </div>
+  </main>
+
+  <script src="./seasonal-theme.js?v=19"></script>
+  <script src="./site-menu.js?v=17"></script>
+  <script src="./theme-auto-route-authority.js?v=20"></script>
+  <script src="./live-data-config.js?v=entries-1796231783-26e8d847e418-optimizer-v6-path-hygiene-v1"></script>
+  <script src="./image-cache-reset.js?v=5"></script>
+  <script src="./data-loader.js?v=10"></script>
+  <script src="./duo-source-collapse.js?v=2"></script>
+  <script src="./duo-display.js?v=1"></script>
+  <script src="./optimizerRuntimeLoader.js?v=5"></script>
+  <script src="./optimizer_doctrine.js?v=1770082381"></script>
+  <script src="./runtime-stat-engine.js?v=3"></script>
+  <script src="./roster-profile-store.js?v=6"></script>
+  <script src="./optimizerEngine.js?v=1770082381"></script>
+  <script src="./abilityScoreEngine.js?v=1"></script>
+  <script src="./optimizerEngineV2.js?v=3"></script>
+  <script src="./optimizerEngineV3.js?v=2"></script>
+  <script src="./optimizer-legacy/optimizer-v4-fallback-loader.js?v=12"></script>
+  <script src="./optimizer-v5-lab/optimizer-v5-loader.js?v=12"></script>
+  <script src="./optimizer-v6/optimizer-v6-loader.js?v=14"></script>
+  <script src="./optimizer-strategy-research.js?v=6"></script>
+  <script src="./optimizer-hook.js?v=1770082379"></script>
+  <script src="./optimizerRuntimeBootstrap.js?v=1"></script>
+  <script src="./optimizer.js?v=curated-synergy-v2"></script>
+  <script src="./optimizer-showcase.js?v=4"></script>
+</body>
+</html>
