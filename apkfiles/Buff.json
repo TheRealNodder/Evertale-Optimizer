@@ -1,6 +1,6 @@
 {
 	"Version": 23,
-	"Time": 1795584888,
+	"Time": 1795595195,
 	"Buff": {
 	"RelationshipFlatAttack50": {
 		"class": "Buff",
@@ -96952,6 +96952,224 @@
 			"showAsTimer": true,
 			"showAsPermanent": false,
 			"iconSpriteName": "IconBlueCountdownClock3"
+		},
+		"AttackUp4Enemy0Spirit": {
+			"class": "Buff",
+			"behaviors": ["ExtraAttackScalor"],
+			"stackName": "AttackBoosted",
+			"behaviorOverrides": [{
+				"attackerCondition": "EnemySpirit0",
+				"scalor": 0.15
+				}],
+			"iconSpriteName": "IconYellowAttackUpSword01",
+			"noIconShownOnBattleStatus": true,
+			"duration": -1,
+			"showAsTimer": false,
+			"isWeaponBuff": true
+		},
+		"AttackUp5Enemy0Spirit": {
+			"class": "Buff",
+			"behaviors": ["ExtraAttackScalor"],
+			"stackName": "AttackBoosted",
+			"behaviorOverrides": [{
+				"attackerCondition": "EnemySpirit0",
+				"scalor": 0.25
+				}],
+			"iconSpriteName": "IconYellowAttackUpSword01",
+			"noIconShownOnBattleStatus": true,
+			"duration": -1,
+			"showAsTimer": false,
+			"isWeaponBuff": true
+		},
+		"AttackUp6Enemy0Spirit": {
+			"class": "Buff",
+			"behaviors": ["ExtraAttackScalor"],
+			"stackName": "AttackBoosted",
+			"behaviorOverrides": [{
+				"attackerCondition": "EnemySpirit0",
+				"scalor": 0.35
+				}],
+			"iconSpriteName": "IconYellowAttackUpSword01",
+			"noIconShownOnBattleStatus": true,
+			"duration": -1,
+			"showAsTimer": false,
+			"isWeaponBuff": true
+		},
+		"FieryPassiveARoundTableModern":{
+			"class": "Buff",
+			"stackName": "FieryPassiveARoundTableModern",
+			"behaviors": ["BlockDeath","EnterBattleBuff","BuffChanceOnHit"],
+				"behaviorOverrides": [{
+				"blockDeathFromDamageFlags": ["Burn"]
+			},{
+				"selfBuffs": ["KnockbackImmunity","InstantKillImmunityOnce","MegaHealingBurn","RemoveMegaHealingBurnApplyHealingBurn","Active4LockARoundTableModern","Active4LockARoundTableModern","Active4LockARoundTableModern"]
+			},{
+				"selfBuffs": ["PseudoGetTurn","OnExtraTurn","JustGivenTurn"],
+				"chance": 1.0,
+				"targetCondition": "IsBurningNotHitAlreadyRoundTableModern",
+				"contextBuffs": ["HitRoundTableModern"]
+			}],
+			"duration": -1,
+			"tags": ["GoodToBurn","MegaHealingBurnPassiveTag"],
+			"showAsTimer": false,
+			"showAsPermanent": false,
+			"isHiddenFromPlayers": true,
+			"noIconShownOnBattleStatus": true
+		},
+		"HitRoundTableModern":{
+			"class": "Buff",
+			"stackName": "HitRoundTableModernTriggered",
+			"duration": 1,
+			"isHiddenFromPlayers": true,
+			"showAsTimer": false,
+			"showAsPermanent": false
+		},
+		"OfficeBattlePassiveARoundTableModern": {
+			"class": "Buff",
+			"stackName": "OfficeBattlePassiveARoundTableModern",
+			"behaviors": ["EnterBattleBuff","BuffOnMonsterTurn","BuffOnMonsterTurn","BuffOnMonsterTurn","BuffWhenMonstersDie","BuffWhenMonstersDie","StunImmunityFallback"],
+			"behaviorOverrides": [{
+				"selfBuffs": ["AvoidAttacksIfBurningHideText","StunImmunityIfBurn","DamageReduction50PercentIfBurning","HoldGround","DisableFallBackImmunity"]
+			},{
+				"sourceBuffs": ["AvoidAttacksIfBurningHideText"],
+				"activeMonsterConditions": "AlwaysTrue",
+				"spreadCondition": "IsBurning"
+			},{
+				"sourceBuffs": ["RemoveAvoidAttacksIfBurning"],
+				"activeMonsterConditions": "AlwaysTrue",
+				"spreadCondition": "IsNotBurning"
+			},{
+				"selfBuffs": ["BlockGiveTurnImmunityOneTurn"],
+				"spreadCondition": "IsNotBlockTurn"
+			},{
+				"sourceBuffs": ["GiveEnemyImposterNextInReinforcements"],
+				"sameTeam": false,
+				"spreadCondition": "KillsMoreThanSkillUsed",
+				"deadMonsterConditions": "IsNotSummonedOrTransformingOrMirage"
+			},{
+				"sourceBuffs": ["FudgeUsedAtEndOfTurn"],
+				"sameTeam": false,
+				"spreadCondition": "KillsMoreThanSkillUsed"
+			},{}],
+			"duration": -1,
+			"showAsTimer": false,
+			"showAsPermanent": false,
+			"isHiddenFromPlayers": true,
+			"noIconShownOnBattleStatus": true
+		},
+		"RoundTableModernActive2Cooldown50": {
+			"class": "Buff",
+			"stackName": "InstantCooldown2",
+			"duration": 50,
+			"isHiddenFromPlayers": false,
+			"showAsTimer": true,
+			"showAsPermanent": false,
+			"iconSpriteName": "IconBlueCountdownClock3"
+		},
+		"Active4LockARoundTableModern": {
+			"class": "Buff",
+			"stackName": "Active4LockARoundTableModern",
+			"stackLimit": 3,
+			"duration": -1,
+			"showAsTimer": false,
+			"showAsPermanent": false,
+			"noIconShownOnBattleStatus": true,
+			"isHiddenFromPlayers": true
+		},
+		"DecreaseActive4LOCKRoundTableModern": {
+			"class": "Buff",
+			"behaviors": ["RemoveBuffs"],
+			"behaviorOverrides": [{
+				"name": "Active4LockARoundTableModern",
+				"decreaseCount": 1
+			}],
+			"duration": 0,
+			"showAsTimer": false,
+			"isHiddenFromPlayers": true
+		},
+		"BlackBurnFor100TU": {
+			"class": "Buff",
+			"stackName": "Burn",
+			"behaviors": ["Immunity","RemoveBuffs", "RemoveBuffs", "RemoveBuffs", "RemoveBuffs", "RemoveBuffs", "RemoveBuffs", "RemoveBuffs", "RemoveBuffs", "RemoveBuffs", "RemoveBuffs", "RemoveBuffs", "RemoveBuffs", "RemoveBuffs", "RemoveBuffs", "RemoveBuffs", "RemoveBuffs", "DamageOverTime", "BuffChanceOnHit", "BuffWhenMonsterHurt"],
+			"behaviorOverrides": [{
+					"stackNamesToBlock": ["Burn","BurnAfterTurn","BurnAtEndOfTurn","BurnImmunityTempForRevenge"],
+					"dontShowText": true
+				},
+				{
+					"name": "LockHasBurnedSkills"
+				},
+				{
+					"name": "SleepThorns"
+				},
+				{
+					"name": "ActiveStealthJustGained"
+				},
+				{
+					"name": "Sleep"
+				},
+				{
+					"name": "Armor"
+				},
+				{
+					"name": "Poison"
+				},
+				{
+					"name": "Stealth"
+				},
+				{
+					"name": "SuperStealthPT2"
+				},
+				{
+					"name": "SuperStealthPT3"	
+				},
+				{
+					"name": "Stance"
+				},
+				{
+					"name": "SpiritLeaking"
+				},
+				{
+					"name": "SpiritLeakReady"
+				},
+				{
+					"name": "Condemn"
+				},
+				{
+					"name": "Slowed"
+				},
+				{
+					"name": "StunSkinStatus"
+				},
+				{
+					"name": "Decay"
+				},
+				{
+					"percentOfTargetHp": 0.004,
+					"damageColor": "Red",
+					"abilityEffect": "burndamageBlue1",
+					"bossDamageCap": 500,
+					"extraDamageFlag": "Burn"
+				},
+				{
+					"contextBuffs": ["BurnAfterTurn"],
+					"chance": 1.0
+				},
+				{
+					"contextBuffs": ["BurnAfterTurn", "RemovePoison"],
+					"spreadCondition": "IsNotBurnImmune",
+					"cancelFromDamageFlags": ["Sneak","RemoveStatus"],
+					"cancelFromDamageTypes": ["BuffDamage"]
+				}
+			],
+			"tags": ["Burn","BlackBurn"],
+			"canBePurified": false,
+			"duration": 100,
+			"statusEffect": "SoulBurnStatus",
+			"statusEffectOffset": 0.1,
+			"damageType": "Burn",
+			"noIconShownOnBattleStatus": false,
+			"showAsTimer": true,
+			"iconSpriteName": "IconRedBurn01"
 		}
     }
 }

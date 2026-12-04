@@ -1,6 +1,6 @@
 {
 	"Version": 23,
-    "Time": 1795163904,
+    "Time": 1795590231,
 	"MonsterConditions": {
 	"IsFire": {
 		"class": "MonsterConditions",
@@ -32820,6 +32820,76 @@
 			"not": {
 				"class": "MonsterConditions",
 				"buffStackNames": ["HoldGroundOnceForHoldGroundPlus"]
+			}
+		}
+	},
+	"IsBlackBurn":{
+		"class": "MonsterConditions",
+		"monsterTags": ["BlackBurn"]	
+	},
+	"IsNotBlackBurn": {
+		"class": "MonsterConditions",
+		"not": {
+			"class": "MonsterConditions",
+			"monsterTags": ["BlackBurn"]
+		}
+	},
+	"NoAlliesIsBlackBurn":{
+		"class": "MonsterConditions",
+		"not":{
+			"class": "MonsterConditions",
+			"myTeamMonsterConditionMatchesNeeded": {
+				"IsBlackBurn": 1
+			}
+		}
+	},
+	"NoEnemiesIsBlackBurn":{
+		"class": "MonsterConditions",
+		"not":{
+			"class": "MonsterConditions",
+			"checkEnemyTeamOfMonster": true,
+			"enemyTeamMonsterConditionMatchesNeeded": {
+				"IsBlackBurn": 1
+			}
+		}
+	},
+	"IsHealingBurnEffectAndIsProtectingNotRTModernTriggered": {
+		"class": "MonsterConditions",
+		"monsterTags": ["HealingBurn"],
+		"or": {
+			"class": "MonsterConditions",
+			"monsterTags": ["MegaHealingBurn"]
+		},
+		"and":{
+			"class": "MonsterConditions",
+			"buffStackNames": ["Protector"],
+			"or":{
+				"class": "MonsterConditions",
+				"buffStackNames": ["AutoProtect"],
+				"or":{
+					"class": "MonsterConditions",
+					"buffStackNames": ["TimedProtector"],
+					"or": {
+						"class": "MonsterConditions",
+						"buffStackNames": ["ConditionedProtector"],
+						"or": {
+							"class": "MonsterConditions",
+							"buffStackNames": ["Taunting"],
+							"checkEnemyTeamOfMonster": true,
+							"enemyTeamMonsterConditionMatchesNeeded":{
+								"IsTauntedTakingTurn": 1
+							},
+							"or":{
+								"class": "MonsterConditions",
+								"buffStackNames": ["SleepThorns","ThornProtector"],
+								"not":{
+									"class": "MonsterConditions",
+									"buffStackNames": ["HitRoundTableModernTriggered"]
+								}
+							}
+						}
+					}
+				}
 			}
 		}
 	}

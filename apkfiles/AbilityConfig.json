@@ -1,6 +1,6 @@
 {
 	"Version": 23,
-	"Time": 1795569948,
+	"Time": 1796260910,
 	"AbilityConfig": {
 		"StunSingle200A": {
 			"class": "AbilityConfig",
@@ -50074,6 +50074,108 @@
 			"recommendEffectWhenUsable": -1,
 			"flags": ["IgnoreStealth"],
 			"useCondition": "IsNotActive4LOCKKingArthurModern"
+		},
+		"SingleAttackARoundTableModern":{
+			"class": "AbilityConfig",
+			"targetingData": "1Enemy",
+			"components": ["Damage","ApplyBuff","ApplyBuff"],
+			"componentOverrides": [{
+				"applyToTargetType": "Enemy",
+				"damageFlags": ["HardIgnoreBlockDeath","AttackerIgnition"],
+				"drainPercent": 1.0,
+				"drainEffect": "MerlinSelfHeal1"
+			},{
+				"buffs": ["RemoveBurn","BlackBurnFor100TU"],
+				"applyToTargetType": "Enemy",
+				"skipAbilityEffect": true,
+				"showMissConditions": "IsNotBurning",
+				"applyConditions": "IsBurning"
+			},{
+				"buffs":["DecreaseActive4LOCKRoundTableModern"],
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true
+			}],
+			"enemyEventType": "Hit",
+			"sourceEventType": "Finish",
+			"abilityEffect": "RoundTableModernXSlash",
+			"flags": ["BurnChance","Burn"],
+			"recommendEffectWhenUsable": -2
+		},
+		"AllBuffARoundTableModern": {
+			"class": "AbilityConfig",
+			"targetingData": "All",
+			"components": ["ApplyBuff","ApplyBuff","ApplyBuff","ApplyBuff"],
+			"componentOverrides": [{
+				"buffs": ["SpiritDrainD"],
+				"applyToTargetType": "Enemy",
+				"applyConditions": "IsBurning",
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			},{
+				"buffs": ["HasteUp30Percent"],
+				"applyToTargetType": "Friendly",
+				"applyConditions": "IsBurning",
+				"skipAbilityEffect": true
+			},{
+				"buffs": ["Burn"],
+				"applyToTargetType": "Enemy"
+			},{
+				"buffs": ["TUMinus50AllBurningAlliesEBB","RoundTableModernActive2Cooldown50"],
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			}],
+			"enemyEventType": "Hit",
+			"friendlyEventType": "Finish",
+			"sourceEventType": "Finish",
+			"abilityEffect": "RoundTableModernBuff",
+			"flags": ["NoDamage","Burn","ApplyStatusToSelf"],
+			"useCondition": "NotInstantCooldown2"
+		},
+		"BigAttackARoundTableModern":{
+			"class": "AbilityConfig",
+			"targetingData": "1Enemy",
+			"components": ["Damage","ApplyBuff"],
+			"componentOverrides": [{
+				"applyToTargetType": "Enemy",
+				"damageFlags": ["HardIgnoreBlockDeath","IgnoreArmor"],
+				"drainPercent": 1.0,
+				"drainEffect": "MerlinSelfHeal1"
+			},{
+				"buffs":["DecreaseActive4LOCKRoundTableModern"],
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true
+			}],
+			"enemyEventType": "Hit",
+			"sourceEventType": "Finish",
+			"abilityEffect": "RoundTableModernFire",
+			"attackScalors": ["GoodVs1NotSleepingOrBurningEnemy","GoodVs2NotSleepingOrBurningEnemy","GoodVs3NotSleepingOrBurningEnemy","GoodVs4NotSleepingOrBurningEnemy"],
+			"conditionedAbilityEffects": ["RoundTableModernFire","RoundTableModernFire","RoundTableModernFire","RoundTableModernFire","RoundTableModernFire"],
+			"flags": ["BurnBlast"],
+			"recommendEffectWhenUsable": -1,
+			"useCondition": "AtLeast1AllyIsBurning"
+		},
+		"SpecialAttackARoundTableModern":{
+			"class": "AbilityConfig",
+			"targetingData": "1Enemy",
+			"components": ["Damage","ApplyBuff"],
+			"componentOverrides": [{
+				"damageBoosts": ["RegularAttackDamageBoost"],
+				"damageFlags": ["HardIgnoreBlockDeath","IgnoreArmor","IgnoreSkin"],
+				"applyToTargetType": "Enemy",
+				"drainPercent": 1.0,
+				"drainEffect": "MerlinSelfHeal1"
+			},{
+				"buffs": ["Active4LockARoundTableModern","Active4LockARoundTableModern","Active4LockARoundTableModern"],
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			}],
+			"enemyEventType": "Hit",
+			"sourceEventType": "Finish",
+			"abilityEffect": "RoundTableModernSP",
+			"recommendEffectWhenUsable": 1,
+			"useCondition": "IsNotActive4LockARoundTableModern"
 		}
 	}
 }
