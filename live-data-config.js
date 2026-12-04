@@ -10,7 +10,7 @@
   // Master Control owns the generated base. Runtime code changes own the
   // revision. Keeping them separate prevents a data rebuild from silently
   // removing a loader/cache fix made between game-data releases.
-  const DATA_VERSION_BASE = 'entries-1796355693-963eafbb8cb5';
+  const DATA_VERSION_BASE = 'entries-1796356350-699a4a5f9f8a';
   const RUNTIME_CACHE_REVISION = 'optimizer-v6-path-hygiene-v1';
   const DATA_VERSION = `${DATA_VERSION_BASE}-${RUNTIME_CACHE_REVISION}`;
 
