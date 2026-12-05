@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Universal Master Control for the Evertale extraction/ingest pipeline.
 
-Local no-argument launches open a small three-choice GUI. Explicit CLI flags
+Local no-argument launches open a small GUI. Explicit CLI flags
 keep their existing behavior, and CI/GitHub Actions never open the GUI.
 """
 from __future__ import annotations
@@ -93,7 +93,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--no-resume", action="store_true", help="Ignore partial extraction markers. Requires --extract.")
     parser.add_argument("--full-audit", action="store_true", help="Compatibility flag for older callers.")
     parser.add_argument("--dry-run", action="store_true", help="Print planned steps without running them.")
-    parser.add_argument("--gui", action="store_true", help="Open the local three-choice GUI.")
+    parser.add_argument("--gui", action="store_true", help="Open the local GUI.")
     parser.add_argument("--no-gui", action="store_true", help="Run the default safe ingest in the console.")
     return parser
 
@@ -192,8 +192,8 @@ def launch_gui(repo: Path, parser: argparse.ArgumentParser) -> int:
 
     root = tk.Tk()
     root.title("Evertale Optimizer — Master Control")
-    root.geometry("520x330")
-    root.minsize(460, 300)
+    root.geometry("560x445")
+    root.minsize(520, 420)
     root.columnconfigure(0, weight=1)
 
     frame = ttk.Frame(root, padding=22)
@@ -203,28 +203,55 @@ def launch_gui(repo: Path, parser: argparse.ArgumentParser) -> int:
     ttk.Label(frame, text=f"Repository: {repo}", wraplength=470).grid(row=1, column=0, sticky="w", pady=(2, 14))
 
     status = tk.StringVar(value="Choose one operation.")
-    results: queue.Queue[tuple[int, str, str]] = queue.Queue()
+    results: queue.Queue[tuple[str, int, str, str]] = queue.Queue()
     buttons: List[Any] = []
 
+    busy = False
+
     def set_buttons(enabled: bool) -> None:
+        nonlocal busy
+        busy = not enabled
         for button in buttons:
             button.configure(state="normal" if enabled else "disabled")
 
+    def close() -> None:
+        if not busy:
+            root.destroy()
+
+    root.protocol("WM_DELETE_WINDOW", close)
+
     def start(mode: str, label: str) -> None:
+        if busy:
+            return
         set_buttons(False)
         status.set(f"Running {label}… This window will stay responsive.")
 
         def worker() -> None:
             try:
-                code = run_master_control(repo, gui_args(parser, mode))
-                error = ""
+                if mode == "download":
+                    from pull_evertale_manifest import update_apkfiles
+
+                    report = update_apkfiles(repo)
+                    written = report["apkfiles_written"]
+                    count = report["source_files"]
+                    code = 0
+                    error = (
+                        f"Checked {count} data and English files. "
+                        + (f"Updated {len(written)} files in apkfiles (including the manifest if changed). "
+                           if written else "apkfiles is already up to date. ")
+                        + "Press Extract when ready."
+                    )
+                else:
+                    code = run_master_control(repo, gui_args(parser, mode))
+                    error = ""
             except Exception as exc:
                 code, error = 1, str(exc)
-            results.put((code, label, error))
+            results.put((mode, code, label, error))
 
         threading.Thread(target=worker, daemon=True).start()
 
     options = [
+        ("Download Latest Game Files", "Update raw manifest files and English text in apkfiles. Does not extract.", "download"),
         ("Safe Ingest", "Rebuild safely from the JSON already in apkfiles.", "safe"),
         ("Extract", "Extract fresh JSON, then run the safe ingest pipeline.", "extract"),
         ("Extract Force (Redo all)", "Force extraction and rebuild every output.", "force"),
@@ -235,16 +262,24 @@ def launch_gui(repo: Path, parser: argparse.ArgumentParser) -> int:
         ttk.Label(frame, text=description, wraplength=470).grid(row=row * 2 + 1, column=0, sticky="w", pady=(0, 9))
         buttons.append(button)
 
-    ttk.Separator(frame).grid(row=10, column=0, sticky="ew", pady=(4, 8))
-    ttk.Label(frame, textvariable=status, wraplength=470).grid(row=11, column=0, sticky="w")
+    ttk.Separator(frame).grid(row=12, column=0, sticky="ew", pady=(4, 8))
+    ttk.Label(frame, textvariable=status, wraplength=470).grid(row=13, column=0, sticky="w")
 
     def poll_results() -> None:
         try:
-            code, label, error = results.get_nowait()
+            mode, code, label, error = results.get_nowait()
         except queue.Empty:
             root.after(150, poll_results)
             return
         set_buttons(True)
+        if mode == "download":
+            if code == 0:
+                status.set(error)
+            else:
+                status.set("Download failed. Extract was not started.")
+                messagebox.showerror("Master Control", f"Download failed: {error}")
+            root.after(150, poll_results)
+            return
         if code == 0:
             status.set(f"{label} completed. Report: {REPORT_REL}")
             messagebox.showinfo("Master Control", f"{label} completed successfully.")
