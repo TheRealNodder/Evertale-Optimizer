@@ -498,6 +498,27 @@ for(const theme of themes){
 }
 check(identity.describe('rayquaza')?.[0]==='delta'&&identity.describe('zacian')?.[0]==='blade'&&identity.describe('eternatus')?.[0]==='core','Key legendaries lost their own motifs');
 
+const gameMain=element('main');body.append(gameMain);
+const priorQuery=document.querySelector.bind(document);
+document.querySelector=selector=>selector==='main.page'?gameMain:priorQuery(selector);
+vm.runInContext(fs.readFileSync(path.join(root,'theme-game-ambient.js'),'utf8'),context,{filename:'theme-game-ambient.js'});
+const gameArt=context.EvertaleGameAmbient;
+check(gameArt.versions.length===8&&gameArt.characters.length===29,'Wrong ambient game artwork scope');
+for(const theme of themes){
+  api.setPreference(theme.key);
+  const scene=gameArt.effect(theme.key);
+  const fx=document.getElementById('siteThemeFx');
+  check(fx.children.filter(x=>x.className==='gameAmbientBeyond').length===Number(!!scene),'Ambient field mounting: '+theme.key);
+  check(html.getAttribute('data-game-ambient')===scene,'Stale atmosphere on theme switch: '+theme.key);
+  check(gameMain.children.length===Number(gameArt.versions.includes(theme.key)),'Duplicate or unexpected edition art: '+theme.key);
+  if(gameArt.versions.includes(theme.key)){
+    check(fs.existsSync(path.join(root,'assets/themes/pokemon',gameArt.art(theme.key)+'.png')),'Edition portrait missing: '+theme.key);
+    check(gameMain.children[0]?.children[2]?.src?.endsWith('/'+gameArt.art(theme.key)+'.png'),'Wrong edition portrait: '+theme.key);
+  }
+}
+check(gameArt.art('platinum')==='giratina-origin'&&gameArt.effect('platinum')==='portal','Platinum requires Origin Forme and its portal');
+check(gameArt.effect('diamond')!==gameArt.effect('pearl')&&gameArt.effect('emerald')==='storm','Edition artwork lost its identity');
+
 if(failures.length){
   console.error(`Theme runtime validation failed (${failures.length}):`);
   failures.forEach(failure=>console.error(`- ${failure}`));

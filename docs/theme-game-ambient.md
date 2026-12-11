@@ -1,0 +1,10 @@
+# Ambient Pokémon artwork on the Evertale pages
+
+The openings are reference material, not an intro to play back. Catalog, Roster and Optimizer continue to work underneath static layout and continuously moving webpage layers. Existing illustrated backgrounds are unchanged. There is no video/audio, timed opening sequence, overlay above controls, or autoplay player. The same motion preference and reduced-motion behavior cover the new art.
+
+- **Johto editions:** Gold gives Ho-Oh warm dawn light; Silver lets Lugia swim through overhead water light. [Nintendo Gold/Silver box art](https://www.nintendo.com/eu/media/downloads/migration_1/BROCHURE_POK_GOLD_SILVER_EN.pdf) and the [original openings](https://bulbapedia.bulbagarden.net/wiki/Game_intro).
+- **Hoenn editions:** Groudon sits over a warm fault glow, Kyogre under moving water light, and Rayquaza against storm light that slowly moves across the scene. [Original Emerald game capture](https://www.youtube.com/watch?v=pGcw3FbM0WU).
+- **Sinnoh editions:** Diamond uses angled refracted light; Pearl gets softer iridescent light; Platinum uses a moving Distortion World portal with the correct Origin Forme, rather than a generic metal bar. [Original Diamond and Pearl comparison](https://www.youtube.com/watch?v=Js9tvmkY534) and [Giratina forms](https://www.pokemon.com/us/pokedex/giratina).
+- **Character themes:** Apply ambient atmosphere to all 29 existing character profiles. Zacian's encounter uses mist and the occasional clean blade glint; red-violet weather pulses around Eternatus. [Official Galar location reference](https://www.pokemon.com/us/features/remember-the-region-galar-spotlight) and [Eternatus](https://www.pokemon.com/us/pokedex/eternatus).
+
+The only new raster asset is the 475 × 475 Origin Forme image sourced via [PokeAPI sprites](https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/10007.png) (SHA-256 b7c43f7ccf8adb23b4e9490357b563ab58a0cab871df6459d48bcbf561d67f7a). As with the rest of the fan theme, Pokémon artwork belongs to its respective rights holder; no affiliation is implied. Non-Pokémon themes are unchanged.

@@ -1,0 +1,150 @@
+/* Continuous scene art on the live page, layered over (not replacing) the illustrated backgrounds. */
+html[data-game-ambient]{
+  --ga-art:radial-gradient(ellipse at 60% 66%,color-mix(in srgb,var(--site-theme-accent) 36%,transparent),transparent 67%);
+  --ga-move:ga-air;--ga-speed:19s;--ga-opacity:.72;--ga-outer:.20;
+}
+html[data-game-ambient] .themeIdentityField{display:none}
+html[data-game-ambient] .themeIdentityBadge>svg{display:none}
+html[data-game-ambient] :is(.v2-side-title,.panelTitle,.v2-grid-title,.preview-heading)::after{display:none}
+html[data-game-ambient] :is(.pokemonEncounter,.gameAmbientEdition)::before,
+html[data-game-ambient] .gameAmbientBeyond{
+  pointer-events:none;background:var(--ga-art);mask:none;-webkit-mask:none;
+  animation:var(--ga-move) var(--ga-speed) ease-in-out infinite var(--ga-state,paused);
+}
+html[data-game-ambient] :is(.pokemonEncounter,.gameAmbientEdition)::before{
+  content:"";position:absolute;z-index:1;top:-12%;bottom:-9%;left:36%;right:-1%;width:auto;height:auto;aspect-ratio:auto;
+  opacity:var(--ga-opacity);
+}
+html[data-game-ambient] .gameAmbientBeyond{position:absolute;z-index:1;inset:8% -4% -4%;opacity:var(--ga-outer)}
+.gameAmbientEdition{
+  position:relative;isolation:isolate;overflow:hidden;min-width:0;min-height:128px;
+  margin:0 0 16px;border-radius:18px;border:1px solid color-mix(in srgb,var(--site-theme-accent) 55%,#475163);
+  box-shadow:0 10px 24px #0005;background:var(--site-theme-bg);
+}
+.gameAmbientEdition::after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,#060b14ed,#060b149c 34%,transparent 65%);
+}
+.gameAmbientPicture,.gameAmbientPicture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 49%;pointer-events:none;}
+.gameAmbientLabel{position:relative;z-index:3;max-width:59%;padding:24px 20px 24px 26px;text-shadow:0 2px 8px #000;}
+.gameAmbientRegion{color:var(--site-theme-ink);font:800 10px/1.35 system-ui;letter-spacing:.14em;text-transform:uppercase;}
+.gameAmbientName{margin:4px 0 0;color:#fff;font:900 clamp(22px,3vw,34px)/1.05 system-ui;}
+.gameAmbientActor{position:absolute;z-index:2;right:9%;top:50%;width:min(48%,265px);height:96%;object-fit:contain;pointer-events:none;transform:translateY(-50%);filter:drop-shadow(0 3px 6px #060811) drop-shadow(0 0 13px #0008);animation:ga-creature 11s ease-in-out infinite var(--ga-state,paused);}
+html[data-game-ambient][data-theme-scene] .pokemonEncounter .pokemonEncounter__art{
+  animation:ga-creature 11s ease-in-out infinite var(--ga-state,paused)!important;
+}
+html:is([data-game-ambient="deep"],[data-game-ambient="north"]) {
+  --ga-art:radial-gradient(ellipse at 64% 14%,#c6f7ffa3,transparent 54%), repeating-linear-gradient(106deg,#a5e7ff14 0 18px,transparent 38px 68px),linear-gradient(0deg,#11578b86,transparent 65%);
+  --ga-move:ga-water;--ga-speed:15s;
+}
+html[data-game-ambient="deep"] :is(.gameAmbientActor,.pokemonEncounter .pokemonEncounter__art){--ga-actor:ga-swim}
+html[data-game-ambient="dawn"]{
+  --ga-art:radial-gradient(ellipse at 76% 19%,#ffd97cc2,transparent 44%),linear-gradient(16deg,transparent 48%,#ffc27640 56%,transparent 66%);
+  --ga-move:ga-air;--ga-speed:22s;
+}
+html[data-game-ambient="fault"]{
+  --ga-art:radial-gradient(ellipse at 71% 101%,#ff67269c,transparent 67%),repeating-linear-gradient(158deg,transparent 0 28px,#e1702930 40px,transparent 45px 76px);
+  --ga-move:ga-rise;--ga-speed:15s;
+}
+html[data-game-ambient="storm"]{
+  --ga-art:radial-gradient(ellipse at 49% 29%,#d6f6dd9e,transparent 55%),radial-gradient(ellipse at 78% 21%,#0c2828da 9%,transparent 61%),linear-gradient(104deg,transparent 52%,#f0ffc866 57%,transparent 63%);
+  --ga-move:ga-storm;--ga-speed:14s;--ga-opacity:.83;
+}
+html[data-game-ambient="diamond"]{
+  --ga-art:conic-gradient(from 134deg at 64% 58%,transparent 0deg,#d5f7ff70 32deg,transparent 65deg,transparent 102deg,#82d1ff69 133deg,transparent 175deg,transparent 360deg);
+  --ga-move:ga-light;--ga-speed:17s;
+}
+html[data-game-ambient="pearl"]{
+  --ga-art:radial-gradient(ellipse at 61% 54%,#ffe0ee9e 0, #f7a9ea56 30%,transparent 61%),radial-gradient(ellipse at 81% 28%,#a9d7ff6b 0,transparent 37%);
+  --ga-move:ga-light;--ga-speed:20s;
+}
+html[data-game-ambient="portal"]{
+  --ga-art:radial-gradient(ellipse at 64% 55%,#020209de 5%,#080510f5 23%,#48234bd9 32%,#823d8fbd 37%,#cc85bf50 44%,transparent 55%),radial-gradient(ellipse at 74% 53%,#b5579e90,transparent 53%);
+  --ga-move:ga-portal;--ga-speed:16s;--ga-opacity:.96;--ga-outer:.37;
+}
+html[data-game-ambient="portal"] :is(.pokemonEncounter,.gameAmbientEdition)::before{
+  top:-6%;bottom:-6%;left:auto;right:5%;width:min(66%,560px);
+  background:
+    radial-gradient(ellipse at 54% 48%,#0c0515 10%,#150b1b 28%,#914ab5bb 38%,#f0a5e955 44%,transparent 52%),
+    radial-gradient(ellipse at 42% 51%,transparent 31%,#c487f88c 38%,transparent 48%),
+    radial-gradient(ellipse at 58% 43%,transparent 33%,#b362cfa8 46%,transparent 56%);
+}
+html[data-game-ambient="portal"] .gameAmbientActor{right:11%;height:98%;--ga-actor:ga-swim}
+html[data-game-ambient="mist"]{
+  --ga-art:radial-gradient(ellipse at 57% 65%,#d3e8eeb3,transparent 58%),radial-gradient(ellipse at 82% 33%,#a2c6dcb9,transparent 57%);
+  --ga-move:ga-air;--ga-speed:13s;
+}
+html[data-game-ambient="darkest"]{
+  --ga-art:radial-gradient(ellipse at 69% 60%,#fa66ab9e,transparent 31%),radial-gradient(ellipse at 65% 26%,#af1e5f93,transparent 62%),radial-gradient(ellipse at 94% 34%,#5b166eb9,transparent 57%);
+  --ga-move:ga-portal;--ga-speed:12s;--ga-opacity:.86;
+}
+html[data-theme-key="zacian"][data-game-ambient] .pokemonEncounter::after{
+  content:"";position:absolute;pointer-events:none;z-index:2;right:7%;top:57%;width:min(30%,275px);height:3px;
+  background:linear-gradient(90deg,transparent,#fff3c1,transparent);
+  transform-origin:center;opacity:0;animation:ga-sword 18s ease-in-out infinite var(--ga-state,paused);
+}
+@keyframes ga-sword{
+  0%,61%,86%,100%{opacity:0;transform:translateX(-8%) rotate(-10deg) scaleX(.62)}
+  71%{opacity:.72;transform:translateX(6%) rotate(-10deg) scaleX(1)}
+  79%{opacity:.28;transform:translateX(11%) rotate(-10deg) scaleX(.78)}
+}
+html:is([data-game-ambient="eclipse"],[data-game-ambient="lunar"]){
+  --ga-art:radial-gradient(ellipse at 76% 40%,#0a071d 17%,#62205c9c 28%,#c96a8e30 37%,transparent 48%);
+  --ga-move:ga-light;
+}
+html:is([data-game-ambient="prism"],[data-game-ambient="canopy"],[data-game-ambient="temple"]){
+  --ga-art:conic-gradient(from 188deg at 70% 22%,transparent 0deg,#b7e4a466 23deg,#d7c4ff68 45deg,transparent 60deg,transparent 360deg);
+  --ga-move:ga-light;
+}
+html:is([data-game-ambient="cave"],[data-game-ambient="mesa"],[data-game-ambient="furnace"]){
+  --ga-art:radial-gradient(ellipse at 67% 88%,color-mix(in srgb,var(--site-theme-accent) 68%,transparent),transparent 56%);--ga-move:ga-rise;
+}
+html:is([data-game-ambient="glacier"],[data-game-ambient="lightning"]){
+  --ga-art:linear-gradient(113deg,transparent 47%,#b9eeff76 57%,transparent 66%),radial-gradient(ellipse at 80% 21%,#b8daff85,transparent 58%);--ga-move:ga-storm;
+}
+html[data-game-ambient] .gameAmbientActor,
+html[data-game-ambient][data-theme-scene] .pokemonEncounter .pokemonEncounter__art{
+  animation-name:var(--ga-actor,ga-creature)!important;
+}
+@keyframes ga-air{0%,100%{transform:translate3d(-3%,0,0);opacity:calc(var(--ga-opacity)*.62)}50%{transform:translate3d(4%,2%,0);opacity:var(--ga-opacity)}}
+@keyframes ga-rise{0%,100%{transform:translateY(3%);opacity:calc(var(--ga-opacity)*.63)}50%{transform:translateY(-5%);opacity:var(--ga-opacity)}}
+@keyframes ga-water{0%,100%{transform:translate(-3%,2%) skewX(-4deg);opacity:calc(var(--ga-opacity)*.63)}50%{transform:translate(3%,0) skewX(3deg);opacity:var(--ga-opacity)}}
+@keyframes ga-storm{0%,100%{transform:translate(-2%,0);opacity:calc(var(--ga-opacity)*.57)}55%,66%{transform:translate(2%,1%);opacity:var(--ga-opacity)}}
+@keyframes ga-light{0%,100%{transform:scale(.97) rotate(-3deg);opacity:calc(var(--ga-opacity)*.50)}55%{transform:scale(1.08) rotate(3deg);opacity:var(--ga-opacity)}}
+@keyframes ga-portal{0%,100%{transform:scale(.95) rotate(-3deg);opacity:calc(var(--ga-opacity)*.72)}50%{transform:scale(1.06) rotate(3deg);opacity:var(--ga-opacity)}}
+@keyframes ga-creature{0%,100%{transform:translateY(-50%)}50%{transform:translateY(calc(-50% - 5px))}}
+@keyframes ga-swim{0%,100%{transform:translate(-3%,-50%) rotate(-1deg)}50%{transform:translate(3%,-53%) rotate(1deg)}}
+html[data-game-ambient] .gameAmbientBeyond{--ga-opacity:var(--ga-outer)}
+@media(max-width:700px){
+  .gameAmbientEdition{min-height:106px;border-radius:13px;margin-bottom:12px}
+  .gameAmbientLabel{padding:15px 8px 12px 14px}
+  .gameAmbientRegion{font-size:8px;letter-spacing:.07em}
+  .gameAmbientActor{right:4%;height:94%}
+  html[data-game-ambient="portal"] .gameAmbientActor{height:96%;right:4%}
+  html[data-game-ambient] :is(.pokemonEncounter,.gameAmbientEdition)::before{left:24%}
+  html[data-game-ambient="portal"] :is(.pokemonEncounter,.gameAmbientEdition)::before{left:auto;right:0;width:80%}
+}
+:is(html[data-theme-motion="paused"],html[data-theme-still="true"],html[data-preview-still"])[data-game-ambient] :is(.gameAmbientBeyond,.gameAmbientActor,.pokemonEncounter .pokemonEncounter__art),
+:is(html[data-theme-motion="paused"],html[data-theme-still="true"],html[data-preview-still"])[data-theme-key="zacian"][data-game-ambient] .pokemonEncounter::after,
+:is(html[data-theme-motion="paused"],html[data-theme-still="true"],html[data-preview-still"])[data-game-ambient] :is(.pokemonEncounter,.gameAmbientEdition)::before{animation:none!important}
+html[data-game-ambient][data-theme-motion="paused"] .pokemonEncounter>.pokemonEncounter__art,
+html[data-theme-key="zacian"][data-game-ambient][data-theme-motion="paused"] .pokemonEncounter::after,
+html[data-game-ambient][data-theme-still="true"] .pokemonEncounter>.pokemonEncounter__art,
+html[data-theme-key="zacian"][data-game-ambient][data-theme-still="true"] .pokemonEncounter::after{
+  animation-name:none!important;animation-play-state:paused!important;
+}
+@media(prefers-reduced-motion:reduce){
+  html[data-game-ambient] :is(.gameAmbientBeyond,.gameAmbientActor,.pokemonEncounter .pokemonEncounter__art),
+  html[data-game-ambient] .pokemonEncounter>.pokemonEncounter__art,
+  html[data-theme-key="zacian"][data-game-ambient] .pokemonEncounter::after,
+  html[data-game-ambient] :is(.pokemonEncounter,.gameAmbientEdition)::before{
+    animation-name:none!important;animation-play-state:paused!important;
+  }
+}
+html[data-game-ambient] .gameAmbientBeyond,
+html[data-game-ambient] .gameAmbientActor,
+html[data-game-ambient][data-theme-scene] .pokemonEncounter>.pokemonEncounter__art,
+html[data-game-ambient] :is(.pokemonEncounter,.gameAmbientEdition)::before,
+html[data-theme-key="zacian"][data-game-ambient] .pokemonEncounter::after{
+  animation-play-state:var(--ga-state,paused)!important;
+}
