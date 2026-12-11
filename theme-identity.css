@@ -1,0 +1,137 @@
+/* Small identity accents over the existing backgrounds, never over controls. */
+.themeIdentityBadge{
+  display:inline-flex;position:relative;align-items:center;justify-content:center;
+  vertical-align:middle;inline-size:29px;block-size:25px;margin-inline-start:.5em;
+  border:1px solid color-mix(in srgb,var(--site-theme-accent) 65%,#27354b);
+  border-radius:7px;background:linear-gradient(138deg,#ffffff1f,#050914db 68%);
+  color:var(--site-theme-accent);pointer-events:none;isolation:isolate;
+  box-shadow:inset 0 1px #ffffff24,0 0 12px color-mix(in srgb,currentColor 23%,transparent);
+}
+.themeIdentityBadge svg{width:17px;height:17px;flex:none;}
+.themeIdentityBadge:has(.themeIdentityPortrait) svg{position:absolute;left:-5px;bottom:-4px;width:11px;height:11px;z-index:1;filter:drop-shadow(0 1px 1px #000);}
+.themeIdentityPortrait{width:33px;height:33px;max-width:none;object-fit:contain;filter:drop-shadow(0 1px 3px #05070c);}
+.themeIdentityBadge svg,.themeIdentityFigure svg{fill:none;stroke:currentColor;stroke-width:1.48;stroke-linecap:round;stroke-linejoin:round;}
+html[data-theme-identity] .topbar{border-bottom-color:color-mix(in srgb,var(--site-theme-accent) 56%,#253046);}
+.themeIdentityField{position:absolute;inset:0;z-index:2;overflow:hidden;pointer-events:none;}
+.themeIdentityFigure{
+  --ix-opacity:.58;--ix-motion:identity-drift;--ix-time:16s;--ix-color:var(--site-theme-accent);
+  position:absolute;display:block;left:var(--ix);top:var(--iy);
+  width:min(var(--is),13vw);aspect-ratio:1;
+  transform:translate(-50%,-50%) rotate(var(--ir));
+  color:var(--ix-color);opacity:var(--ix-opacity);
+  animation:var(--ix-motion) var(--ix-time) ease-in-out infinite;
+  animation-delay:var(--id);
+}
+.themeIdentityFigure svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 6px currentColor);}
+.themeIdentityFigure:nth-child(even){--ix-color:var(--site-theme-secondary);--ix-time:19s;}
+.themeIdentityField[data-kind="gem"] .themeIdentityFigure{
+  --ix-opacity:.82;--ix-motion:identity-polish;--ix-time:15s;
+}
+.themeIdentityField[data-kind="gem"] svg{fill:color-mix(in srgb,currentColor 25%,transparent);stroke-width:.83;}
+.themeIdentityField[data-motif="ingot"] svg{
+  fill:color-mix(in srgb,currentColor 50%,#181c2c);stroke-width:.88;
+}
+.themeIdentityField[data-kind="handheld"] svg{fill:color-mix(in srgb,currentColor 14%,transparent);stroke-width:.96;}
+.themeIdentityField[data-motif="delta"] .themeIdentityFigure{--ix-motion:identity-wind;--ix-color:#f4d45f;}
+.themeIdentityField[data-motif="blade"] .themeIdentityFigure{--ix-motion:identity-slash;--ix-time:12s;}
+.themeIdentityField[data-motif="shield"] .themeIdentityFigure{--ix-motion:identity-pulse;}
+.themeIdentityField[data-motif="core"] .themeIdentityFigure{--ix-motion:identity-pulse;--ix-opacity:.76;--ix-time:10s;--ix-color:#ed519e;}
+.themeIdentityField[data-motif="clock"] .themeIdentityFigure{--ix-motion:identity-clock;--ix-time:26s;}
+.themeIdentityField[data-motif="cell"] .themeIdentityFigure{--ix-motion:identity-assemble;--ix-time:13s;}
+.themeIdentityField:is([data-motif="wave"],[data-motif="ribbon"]) .themeIdentityFigure{--ix-motion:identity-wind;}
+.themeIdentityField:is([data-motif="wing"],[data-edition="giratina"]) .themeIdentityFigure{--ix-motion:identity-drain;}
+.themeIdentityField[data-motif="antler"] .themeIdentityFigure{--ix-motion:identity-grow;--ix-color:#8de6ca;}
+.themeIdentityField[data-motif="antler"] .themeIdentityFigure:nth-child(even){--ix-color:#f2abde;}
+@keyframes identity-drift{
+  0%,100%{transform:translate(-50%,-50%) rotate(var(--ir));opacity:calc(var(--ix-opacity)*.66);}
+  50%{transform:translate(-50%,-59%) rotate(calc(var(--ir) + 7deg));opacity:var(--ix-opacity);}
+}
+@keyframes identity-polish{
+  0%,100%{transform:translate(-50%,-50%) rotate(var(--ir));opacity:calc(var(--ix-opacity)*.68);}
+  48%{transform:translate(-50%,-57%) rotate(calc(var(--ir) + 5deg));opacity:var(--ix-opacity);}
+  55%{opacity:var(--ix-opacity);}68%{opacity:calc(var(--ix-opacity)*.76);}
+}
+@keyframes identity-wind{
+  0%,100%{transform:translate(-65%,-42%) rotate(var(--ir));opacity:calc(var(--ix-opacity)*.6);}
+  54%{transform:translate(-33%,-63%) rotate(calc(var(--ir) - 10deg));opacity:var(--ix-opacity);}
+}
+@keyframes identity-slash{
+  0%,100%{transform:translate(-60%,-39%) rotate(var(--ir));opacity:calc(var(--ix-opacity)*.56);}
+  48%{transform:translate(-60%,-39%) rotate(var(--ir));opacity:calc(var(--ix-opacity)*.65);}
+  58%,70%{transform:translate(-33%,-65%) rotate(var(--ir));opacity:var(--ix-opacity);}
+}
+@keyframes identity-pulse{
+  0%,100%{transform:translate(-50%,-50%) rotate(var(--ir)) scale(.91);opacity:calc(var(--ix-opacity)*.65);}
+  50%{transform:translate(-50%,-50%) rotate(var(--ir)) scale(1.12);opacity:var(--ix-opacity);}
+}
+@keyframes identity-clock{from{transform:translate(-50%,-50%) rotate(var(--ir));}to{transform:translate(-50%,-50%) rotate(calc(var(--ir) + 360deg));}}
+@keyframes identity-assemble{
+  0%,100%{transform:translate(-62%,-38%) rotate(var(--ir)) scale(.85);opacity:calc(var(--ix-opacity)*.68);}
+  50%{transform:translate(-50%,-50%) rotate(var(--ir)) scale(1);opacity:var(--ix-opacity);}
+}
+@keyframes identity-drain{
+  0%,100%{transform:translate(-55%,-65%) rotate(var(--ir)) scale(1.05);opacity:var(--ix-opacity);}
+  58%{transform:translate(-42%,-41%) rotate(var(--ir)) scale(.82);opacity:calc(var(--ix-opacity)*.57);}
+}
+@keyframes identity-grow{
+  0%,100%{transform:translate(-50%,-42%) rotate(var(--ir)) scale(.88);opacity:calc(var(--ix-opacity)*.64);}
+  53%{transform:translate(-50%,-62%) rotate(var(--ir)) scale(1.06);opacity:var(--ix-opacity);}
+}
+html[data-theme-motion="paused"] .themeIdentityFigure,
+html[data-theme-still="true"] .themeIdentityFigure,
+html[data-preview-still] .themeIdentityFigure{animation:none!important;}
+/* Keep full silhouettes in the encounter without growing the page header. */
+html[data-theme-identity="legendary"] .pokemonEncounter__art{
+  width:clamp(114px,24vw,270px);height:min(96%,226px);right:clamp(4px,5vw,76px);
+}
+@media(max-width:700px){
+  .themeIdentityBadge{inline-size:23px;block-size:20px;margin-inline-start:.36em;}
+  .themeIdentityPortrait{width:27px;height:27px;}
+  .themeIdentityFigure{width:min(var(--is),17vw);filter:none;}
+  .themeIdentityFigure:nth-child(n+5){display:none;}
+  html[data-theme-identity="legendary"] .pokemonEncounter__art{width:39%;height:89%;right:1.5%;top:50%;}
+}
+@media(prefers-reduced-motion:reduce){.themeIdentityFigure{animation:none!important;}}
+
+
+/* Repeat the actual shape in the interface, not only in the backdrop. */
+html[data-theme-identity="legendary"] .brandTitle::before{display:none;}
+html[data-theme-identity] :is(.v2-side-title,.panelTitle,.v2-grid-title,.preview-heading)::after{
+  content:"";display:inline-block;flex:0 0 15px;width:15px;height:15px;
+  margin-inline-start:.52rem;vertical-align:-.24em;pointer-events:none;
+  -webkit-mask:var(--theme-identity-mask) center/contain no-repeat;
+  mask:var(--theme-identity-mask) center/contain no-repeat;
+  background:linear-gradient(135deg,#fff,var(--site-theme-accent) 54%,var(--site-theme-secondary));
+}
+html[data-theme-identity="gem"] :is(.v2-side-title,.panelTitle,.v2-grid-title,.preview-heading)::after{
+  width:22px;height:19px;flex-basis:22px;animation:identity-metal-glint 9s ease-in-out infinite;
+}
+html[data-theme-identity="legendary"] .pokemonEncounter::before{
+  content:"";position:absolute;z-index:1;pointer-events:none;
+  height:82%;aspect-ratio:1;top:9%;right:26%;
+  -webkit-mask:var(--theme-identity-mask) center/contain no-repeat;
+  mask:var(--theme-identity-mask) center/contain no-repeat;
+  background:linear-gradient(145deg,var(--pokemon-frame-a),var(--pokemon-frame-b) 53%,var(--pokemon-frame-c));
+  opacity:.35;
+  animation:identity-encounter-sigil 11s ease-in-out infinite;
+}
+html[data-theme-motif="delta"] .pokemonEncounter::before{background:linear-gradient(135deg,#b1ffce,#ffe575 60%,#aa8b23);animation-name:identity-encounter-wind;}
+html[data-theme-motif="blade"] .pokemonEncounter::before{animation-name:identity-encounter-slash;}
+html[data-theme-motif="core"] .pokemonEncounter::before{background:linear-gradient(145deg,#f569a4,#ffd1f2,#a46cf5);}
+html[data-theme-motif="antler"] .pokemonEncounter::before{background:linear-gradient(135deg,#8af1eb,#94aff5,#e8b0f4,#ffe587);}
+html[data-theme-motif="wing"] .pokemonEncounter::before{background:linear-gradient(135deg,#db556c,#99213e,#5b122e);}
+@keyframes identity-metal-glint{0%,100%{opacity:.72;}45%,56%{opacity:1;}70%{opacity:.76;}}
+@keyframes identity-encounter-sigil{0%,100%{transform:scale(.93);opacity:.28;}53%{transform:scale(1.05);opacity:.57;}}
+@keyframes identity-encounter-wind{0%,100%{transform:translate(-8%,4%) rotate(-12deg);opacity:.29;}57%{transform:translate(8%,-5%) rotate(-4deg);opacity:.54;}}
+@keyframes identity-encounter-slash{0%,44%,100%{transform:translate(-7%,4%) rotate(-10deg);opacity:.27;}56%,70%{transform:translate(9%,-5%) rotate(-10deg);opacity:.59;}}
+@media(max-width:700px){
+  html[data-theme-identity="legendary"] .pokemonEncounter::before{right:20%;height:60%;top:19%;opacity:.28;}
+  html[data-theme-identity="gem"] :is(.v2-side-title,.panelTitle,.v2-grid-title,.preview-heading)::after{width:18px;height:16px;flex-basis:18px;}
+}
+html[data-theme-motion="paused"] .pokemonEncounter::before,
+html[data-theme-motion="paused"] :is(.v2-side-title,.panelTitle,.v2-grid-title,.preview-heading)::after,
+html[data-preview-still] .pokemonEncounter::before,
+html[data-preview-still] :is(.v2-side-title,.panelTitle,.v2-grid-title,.preview-heading)::after{animation:none!important;}
+@media(prefers-reduced-motion:reduce){
+  .pokemonEncounter::before,.v2-side-title::after,.panelTitle::after,.v2-grid-title::after,.preview-heading::after{animation:none!important;}
+}

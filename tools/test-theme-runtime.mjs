@@ -473,6 +473,31 @@ context.localStorage.setItem=()=>{throw new Error('Storage unavailable');};api.s
 check(api.getMotionPreference()==='off'&&html.getAttribute('data-theme-motion')==='paused','A storage failure broke the in-session pause control');
 context.localStorage.setItem=saveStorage;api.setMotionPreference('on');
 
+// Identity overlays keep one scoped field and never replace the background or controls.
+const identityBrand=element('div');identityBrand.className='brandTitle';body.append(identityBrand);
+const identitySource=fs.readFileSync(path.join(root,'theme-identity.js'),'utf8');
+vm.runInContext(identitySource,context,{filename:'theme-identity.js'});
+const identity=context.EvertaleThemeIdentity;
+const coverage=new Set(identity.keys);
+check(coverage.size===themes.length,'Identity profiles do not match the theme count');
+for(const theme of themes){
+  api.setPreference(theme.key);
+  const row=identity.describe(theme.key);
+  check(coverage.has(theme.key)&&row&&identity.motifs.includes(row[0])&&row[1].length>2,'Missing identity cue: '+theme.key);
+  const fields=document.getElementById('siteThemeFx').children.filter(x=>x.className==='themeIdentityField');
+  check(fields.length===1&&fields[0].getAttribute('data-edition')===theme.key,'Stale or duplicated identity field: '+theme.key);
+  if(fields.length===1){
+    const positions=new Set(fields[0].children.map(x=>[x.style.values.get('--ix'),x.style.values.get('--iy')].join(',')));
+    check(positions.size===fields[0].children.length&&positions.size===(theme.material==='gem'?6:theme.material==='handheld'?3:4),'Unbounded or non-distributed identity marks: '+theme.key);
+    check(fields[0].getAttribute('aria-hidden')==='true'&&fields[0].children.every(x=>x.innerHTML?.includes('<path')),'Decorative mark markup missing: '+theme.key);
+  }
+  const badge=identityBrand.children.filter(x=>x.className==='themeIdentityBadge');
+  check(badge.length===1,'Duplicated identity badge: '+theme.key);
+  const expectedArt=theme.material==='legendary'?theme.key:row?.[2];
+  if(expectedArt)check(badge[0]?.children[0]?.src?.endsWith('/'+expectedArt+'.png')&&fs.existsSync(path.join(root,'assets/themes/pokemon',expectedArt+'.png')),'Missing correct character art: '+theme.key);
+}
+check(identity.describe('rayquaza')?.[0]==='delta'&&identity.describe('zacian')?.[0]==='blade'&&identity.describe('eternatus')?.[0]==='core','Key legendaries lost their own motifs');
+
 if(failures.length){
   console.error(`Theme runtime validation failed (${failures.length}):`);
   failures.forEach(failure=>console.error(`- ${failure}`));
