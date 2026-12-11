@@ -1,0 +1,1821 @@
+{
+  "schemaVersion": 3,
+  "order": 777,
+  "id": "merlin",
+  "sourceId": "MerlinModern02",
+  "name": "Merlin",
+  "title": "Cyberspace Trickster",
+  "secondName": "Cyberspace Trickster",
+  "description": "She filled the company president's computer to the brim with images of cats. She installed a mysterious fortune-telling app on every employee's device. She even rigged all the vending machines to give out free drinks for an entire day. The company has no shortage of bizarre incidents attributed to Merlin, but whenever anyone asks her about them, she merely grins and says, \"Hmm... I wonder who in the world could've done something like that?\"",
+  "category": "character",
+  "rarity": "SSR",
+  "stars": 6,
+  "evolvedStars": 6,
+  "element": "Fire",
+  "weaponType": "Staff",
+  "stats": {
+    "atk": 1388,
+    "hp": 7480,
+    "spd": 605,
+    "cost": 34
+  },
+  "hp": 7480,
+  "atk": 1388,
+  "spd": 605,
+  "cost": 34,
+  "image": "https://ik.imagekit.io/r8fsa98s9/characters/MerlinModern02.png",
+  "imageVariants": [
+    {
+      "state": "source",
+      "family": "MerlinModern",
+      "form": 2,
+      "sourceId": "MerlinModern02",
+      "image": "https://ik.imagekit.io/r8fsa98s9/characters/MerlinModern02.png"
+    }
+  ],
+  "forms": [
+    {
+      "state": "source",
+      "family": "MerlinModern",
+      "form": 2,
+      "sourceId": "MerlinModern02",
+      "image": "https://ik.imagekit.io/r8fsa98s9/characters/MerlinModern02.png"
+    }
+  ],
+  "activeSkills": [
+    "EnemyBuffAMerlinModern",
+    "AllBuffAMerlinModern",
+    "SingleAttackAMerlinModern",
+    "SpecialAttackAMerlinModern"
+  ],
+  "passiveSkills": [
+    "ImAWizardPassiveAMerlinModern",
+    "PowerToUsPassiveAMerlinModern",
+    "PlusAttackBoostLv3",
+    "PlusHPBoostLv3",
+    "WaterMinusDamageLv3",
+    "AddWeaponPrefSword"
+  ],
+  "leaderSkills": [
+    "AttackAndHPUp6Fire"
+  ],
+  "refs": {
+    "activeSkills": [
+      "EnemyBuffAMerlinModern",
+      "AllBuffAMerlinModern",
+      "SingleAttackAMerlinModern",
+      "SpecialAttackAMerlinModern"
+    ],
+    "passives": [
+      "ImAWizardPassiveAMerlinModern",
+      "PowerToUsPassiveAMerlinModern",
+      "PlusAttackBoostLv3",
+      "PlusHPBoostLv3",
+      "WaterMinusDamageLv3",
+      "AddWeaponPrefSword"
+    ],
+    "activeSkillsAI": {},
+    "aiSequence": null,
+    "leaderBuff": "AttackAndHPUp6Fire",
+    "leaderBuffCondition": "IsFire",
+    "summonableMonsters": null
+  },
+  "resolved": {
+    "activeSkills": {
+      "EnemyBuffAMerlinModern": {
+        "id": "EnemyBuffAMerlinModern",
+        "found": true,
+        "localization": {
+          "name": "Firestarter",
+          "description": "Targets 1 enemy. That enemy will have any Burn status effects removed, then be granted Searing Burn for 100TU. This skill unlocks Firewall Protocol upon use, and becomes locked after use until the user uses Firestorm Protocol or leaves the battlefield.\n\nSearing Burn deals 4 times the damage of normal Burn. Searing Burn will overwrite other status effects, cannot be overwritten by Burn status effects, and cannot be Purified. Any unit that deals damage to or is dealt damage by a unit with Searing Burn will gain the Burn status effect.",
+          "selected": "Removes burn, grants Searing Burn"
+        },
+        "ability": {
+          "name": "EnemyBuffAMerlinModern",
+          "class": "Ability",
+          "config": "EnemyBuffAMerlinModern",
+          "tuCost": 1,
+          "useLimit": 0,
+          "spiritGain": 2,
+          "blockTargetManipulation": 0,
+          "showConfirmation": 0
+        },
+        "config": {
+          "class": "AbilityConfig",
+          "targetingData": "1Enemy",
+          "components": [
+            "ApplyBuff",
+            "ApplyBuff"
+          ],
+          "componentOverrides": [
+            {
+              "buffs": [
+                "RemoveBurn",
+                "BlackBurnFor100TU"
+              ],
+              "applyToTargetType": "Enemy"
+            },
+            {
+              "buffs": [
+                "Active1LOCKMerlinModern",
+                "RemoveActive2LOCKMerlinModern"
+              ],
+              "applyToSourceOnly": true,
+              "skipAbilityEffect": true,
+              "showMissConditions": "ShowNoMiss"
+            }
+          ],
+          "enemyEventType": "Hit",
+          "sourceEventType": "Finish",
+          "abilityEffect": "MerlinModernFire",
+          "flags": [
+            "NoDamage",
+            "Burn"
+          ],
+          "useCondition": "IsNotActive1LOCKMerlinModern"
+        },
+        "targetingData": {
+          "class": "TargetingData",
+          "enemyTargets": 1
+        },
+        "abilityEffect": {
+          "class": "AbilityEffect",
+          "delays": [
+            0,
+            0,
+            0,
+            0.7,
+            0.3,
+            0.35,
+            0
+          ],
+          "prefabs": [
+            "batfx_BahamutGirl/batfx_castingred3",
+            "batsfx_prefab/batsfx_ring2",
+            "batfx_MerlinModern/batfx_MerlinmWeapon1",
+            "batfx_ElminaModern/batfx_Glich4",
+            "batfx_MerlinModern/batfx_firemidDown1",
+            "batfx_freyaregular1/batfx_fireimpactup1",
+            "batsfx_prefab/batsfx_fire1"
+          ],
+          "sortOrderOffset": [
+            2,
+            0,
+            2,
+            2,
+            2,
+            1,
+            0
+          ],
+          "assetBundles": [
+            "BattleEffectsBundle3",
+            "audiobundle1",
+            "BattleEffectsBundle3",
+            "BattleEffectsBundle3",
+            "BattleEffectsBundle3",
+            "BattleEffectsBundle2",
+            "audiobundle1"
+          ],
+          "damagePercents": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damageHitReactions": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "forceHitReactions": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "useEffectFinishedTimeDelay": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "isAbilityUserEffect": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            true
+          ],
+          "positionInBattlefieldCenter": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "boneToAttachTo": [
+            "",
+            "",
+            "stafforb",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        "components": {
+          "ApplyBuff": {
+            "class": "ApplyBuffAbilityComponent"
+          }
+        },
+        "buffs": {
+          "Active1LOCKMerlinModern": {
+            "class": "Buff",
+            "stackName": "Active1LOCKMerlinModern",
+            "duration": -1,
+            "isHiddenFromPlayers": true,
+            "showAsPermanent": false,
+            "showAsTimer": false
+          },
+          "BlackBurnFor100TU": {
+            "class": "Buff",
+            "stackName": "Burn",
+            "behaviors": [
+              "Immunity",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "DamageOverTime",
+              "BuffChanceOnHit",
+              "BuffWhenMonsterHurt"
+            ],
+            "behaviorOverrides": [
+              {
+                "stackNamesToBlock": [
+                  "Burn",
+                  "BurnAfterTurn",
+                  "BurnAtEndOfTurn",
+                  "BurnImmunityTempForRevenge"
+                ],
+                "dontShowText": true
+              },
+              {
+                "name": "LockHasBurnedSkills"
+              },
+              {
+                "name": "SleepThorns"
+              },
+              {
+                "name": "ActiveStealthJustGained"
+              },
+              {
+                "name": "Sleep"
+              },
+              {
+                "name": "Armor"
+              },
+              {
+                "name": "Poison"
+              },
+              {
+                "name": "Stealth"
+              },
+              {
+                "name": "SuperStealthPT2"
+              },
+              {
+                "name": "SuperStealthPT3"
+              },
+              {
+                "name": "Stance"
+              },
+              {
+                "name": "SpiritLeaking"
+              },
+              {
+                "name": "SpiritLeakReady"
+              },
+              {
+                "name": "Condemn"
+              },
+              {
+                "name": "Slowed"
+              },
+              {
+                "name": "StunSkinStatus"
+              },
+              {
+                "name": "Decay"
+              },
+              {
+                "percentOfTargetHp": 0.004,
+                "damageColor": "Red",
+                "abilityEffect": "burndamageBlue1",
+                "bossDamageCap": 500,
+                "extraDamageFlag": "Burn"
+              },
+              {
+                "contextBuffs": [
+                  "BurnAfterTurn"
+                ],
+                "chance": 1.0
+              },
+              {
+                "contextBuffs": [
+                  "BurnAfterTurn",
+                  "RemovePoison"
+                ],
+                "spreadCondition": "IsNotBurnImmune",
+                "cancelFromDamageFlags": [
+                  "Sneak",
+                  "RemoveStatus"
+                ],
+                "cancelFromDamageTypes": [
+                  "BuffDamage"
+                ]
+              }
+            ],
+            "tags": [
+              "Burn",
+              "BlackBurn"
+            ],
+            "canBePurified": false,
+            "duration": 100,
+            "statusEffect": "SoulBurnStatus",
+            "statusEffectOffset": 0.1,
+            "damageType": "Burn",
+            "noIconShownOnBattleStatus": false,
+            "showAsTimer": true,
+            "iconSpriteName": "IconRedBurn01"
+          },
+          "Burn": {
+            "class": "Buff",
+            "stackName": "Burn",
+            "behaviors": [
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "DamageOverTime",
+              "BuffChanceOnHit",
+              "BuffWhenMonsterHurt"
+            ],
+            "behaviorOverrides": [
+              {
+                "name": "LockHasBurnedSkills"
+              },
+              {
+                "name": "SleepThorns"
+              },
+              {
+                "name": "ActiveStealthJustGained"
+              },
+              {
+                "name": "Sleep"
+              },
+              {
+                "name": "Armor"
+              },
+              {
+                "name": "Poison"
+              },
+              {
+                "name": "Stealth"
+              },
+              {
+                "name": "SuperStealthPT2"
+              },
+              {
+                "name": "SuperStealthPT3"
+              },
+              {
+                "name": "Stance"
+              },
+              {
+                "name": "SpiritLeaking"
+              },
+              {
+                "name": "SpiritLeakReady"
+              },
+              {
+                "name": "Condemn"
+              },
+              {
+                "name": "Slowed"
+              },
+              {
+                "name": "StunSkinStatus"
+              },
+              {
+                "name": "Decay"
+              },
+              {
+                "percentOfTargetHp": 0.001,
+                "damageColor": "Red",
+                "abilityEffect": "BurnDamage1",
+                "bossDamageCap": 500,
+                "extraDamageFlag": "Burn"
+              },
+              {
+                "contextBuffs": [
+                  "BurnAfterTurn"
+                ],
+                "chance": 1.0
+              },
+              {
+                "contextBuffs": [
+                  "BurnAfterTurn",
+                  "RemovePoison"
+                ],
+                "spreadCondition": "IsNotBurnImmune",
+                "cancelFromDamageFlags": [
+                  "Sneak",
+                  "RemoveStatus"
+                ],
+                "cancelFromDamageTypes": [
+                  "BuffDamage"
+                ]
+              }
+            ],
+            "tags": [
+              "Burn"
+            ],
+            "canBePurified": true,
+            "duration": 300,
+            "statusEffect": "BurnStatus",
+            "statusEffectOffset": 0.1,
+            "damageType": "Burn",
+            "noIconShownOnBattleStatus": false,
+            "applyConditions": "IsNotBurning",
+            "showAsTimer": true,
+            "iconSpriteName": "IconRedBurn01"
+          },
+          "RemoveActive2LOCKMerlinModern": {
+            "class": "Buff",
+            "behaviors": [
+              "RemoveBuffs"
+            ],
+            "behaviorOverrides": [
+              {
+                "name": "Active2LOCKMerlinModern"
+              }
+            ],
+            "duration": 0,
+            "showAsTimer": false,
+            "isHiddenFromPlayers": true
+          },
+          "RemoveBurn": {
+            "class": "Buff",
+            "behaviors": [
+              "RemoveBuffs",
+              "RemoveBuffs"
+            ],
+            "behaviorOverrides": [
+              {
+                "name": "Burn"
+              },
+              {
+                "name": "RemoveMegaHealingBurnApplyHealingBurn"
+              }
+            ],
+            "duration": 0,
+            "showAsTimer": false,
+            "isHiddenFromPlayers": true
+          }
+        },
+        "attackScalors": {},
+        "conditions": {
+          "IsNotActive1LOCKMerlinModern": {
+            "class": "MonsterConditions",
+            "not": {
+              "class": "MonsterConditions",
+              "buffStackNames": [
+                "Active1LOCKMerlinModern"
+              ]
+            }
+          }
+        }
+      },
+      "AllBuffAMerlinModern": {
+        "id": "AllBuffAMerlinModern",
+        "found": true,
+        "localization": {
+          "name": "Firewall Protocol",
+          "description": "Burns all allies on the battlefield, and grants them a Burn Shield.\n\nEach enemy on the battlefield with the Searing Burn status effect will have their Active Skills disabled for 30TU. All other enemies will be granted the Burn status effect, and be Weakened. Weakened units have their Attack reduced to 0.75x until the end of their next turn. The effect of Weakening may be diminished if the affected unit's Attack is increased by other effects and it can be overwritten by Enrage effects.\n\nThis skill is locked until it becomes unlocked by Firestarter, and unlocks Firestorm Protocol upon use. This skill is locked again after each use or if the user leaves the battlefield.\n\nBurn will overwrite other status effects on those units. Burn Shields prevent the next non-burn status effect a unit would gain while Burning from applying. When a unit's Active Skills are disabled and they get the turn, they will lose the turn as if they were sleeping. This effect cannot affect boss units, cannot be purified, and will end if the user is defeated.",
+          "selected": "Grants Burn, Burn Shields & More"
+        },
+        "ability": {
+          "name": "AllBuffAMerlinModern",
+          "class": "Ability",
+          "config": "AllBuffAMerlinModern",
+          "tuCost": 20,
+          "useLimit": 0,
+          "spiritGain": 2,
+          "blockTargetManipulation": 0,
+          "showConfirmation": 0
+        },
+        "config": {
+          "class": "AbilityConfig",
+          "targetingData": "All",
+          "components": [
+            "ApplyBuff",
+            "ApplyBuff",
+            "ApplyBuff",
+            "ApplyBuff"
+          ],
+          "componentOverrides": [
+            {
+              "buffs": [
+                "Burn",
+                "BurnShieldOnce"
+              ],
+              "applyToTargetType": "Friendly"
+            },
+            {
+              "buffs": [
+                "Burn",
+                "AttackMinus25Percent1TurnOnly"
+              ],
+              "applyToTargetType": "Enemy",
+              "applyConditions": "IsNotBlackBurn",
+              "showMissConditions": "ShowNoMiss"
+            },
+            {
+              "buffs": [
+                "NoTurnsFor30TUMerlinModernV1"
+              ],
+              "applyToTargetType": "Enemy",
+              "applyConditions": "IsBlackBurn",
+              "showMissConditions": "ShowNoMiss"
+            },
+            {
+              "buffs": [
+                "Active2LOCKMerlinModern",
+                "RemoveActive3LOCKMerlinModern"
+              ],
+              "applyToSourceOnly": true,
+              "skipAbilityEffect": true,
+              "showMissConditions": "ShowNoMiss"
+            }
+          ],
+          "enemyEventType": "Hit",
+          "friendlyEventType": "Finish",
+          "sourceEventType": "Finish",
+          "abilityEffect": "MerlinModernBuff",
+          "flags": [
+            "NoDamage",
+            "BurnChance",
+            "Burn"
+          ],
+          "useCondition": "IsNotActive2LOCKMerlinModern"
+        },
+        "targetingData": {
+          "class": "TargetingData",
+          "all": true
+        },
+        "abilityEffect": {
+          "class": "AbilityEffect",
+          "delays": [
+            0,
+            0,
+            0,
+            0,
+            0.5,
+            0.5,
+            0,
+            0,
+            0.5,
+            0
+          ],
+          "prefabs": [
+            "batsfx_prefab/batsfx_buff1",
+            "batsfx_prefab/batsfx_glitchcrest1",
+            "batfx_ElminaModern/batfx_Glich1",
+            "batfx_ElminaModern/batfx_timestrikeantares3",
+            "batfx_MerlinModern/batfx_glitchBase1",
+            "batfx_MerlinModern/batfx_glitchBase2",
+            "batsfx_prefab/batsfx_glitchcrest1",
+            "batsfx_prefab/batsfx_fire4",
+            "batfx_burnedgirl1/batfx_weakfire1",
+            "batfx_antaresregular1/batfx_firewavedown1"
+          ],
+          "sortOrderOffset": [
+            10,
+            10,
+            10,
+            -1,
+            1,
+            1,
+            10,
+            -2,
+            1,
+            1
+          ],
+          "assetBundles": [
+            "audiobundle1",
+            "audiobundle1",
+            "BattleEffectsBundle3",
+            "BattleEffectsBundle3",
+            "BattleEffectsBundle3",
+            "BattleEffectsBundle3",
+            "audiobundle1",
+            "audiobundle1",
+            "BattleEffectsBundle2",
+            "BattleEffectsBundle2"
+          ],
+          "damagePercents": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damageHitReactions": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "forceHitReactions": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "useEffectFinishedTimeDelay": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "isAbilityUserEffect": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false
+          ],
+          "isEnemyTargetEffect": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true
+          ],
+          "isFriendlyTargetEffect": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false
+          ],
+          "boneToAttachTo": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        "components": {
+          "ApplyBuff": {
+            "class": "ApplyBuffAbilityComponent"
+          }
+        },
+        "buffs": {
+          "Active2LOCKMerlinModern": {
+            "class": "Buff",
+            "stackName": "Active2LOCKMerlinModern",
+            "duration": -1,
+            "isHiddenFromPlayers": true,
+            "showAsPermanent": false,
+            "showAsTimer": false
+          },
+          "AttackMinus25Percent1TurnOnly": {
+            "class": "Buff",
+            "stackName": "AttackMinus25Percent",
+            "behaviors": [
+              "RemoveAfterTurnsBehavior",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs"
+            ],
+            "behaviorOverrides": [
+              {
+                "turnCount": 1,
+                "scalorStatBonuses": {
+                  "Attack": -0.3333333
+                }
+              },
+              {
+                "name": "AttackPlus50Percent"
+              },
+              {
+                "name": "RageCount1Icon"
+              },
+              {
+                "name": "RageCount2Icon"
+              },
+              {
+                "name": "RageCount3Icon"
+              }
+            ],
+            "iconSpriteName": "IconRedWeak01",
+            "showAsTimer": true,
+            "duration": -1
+          },
+          "Burn": {
+            "class": "Buff",
+            "stackName": "Burn",
+            "behaviors": [
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "DamageOverTime",
+              "BuffChanceOnHit",
+              "BuffWhenMonsterHurt"
+            ],
+            "behaviorOverrides": [
+              {
+                "name": "LockHasBurnedSkills"
+              },
+              {
+                "name": "SleepThorns"
+              },
+              {
+                "name": "ActiveStealthJustGained"
+              },
+              {
+                "name": "Sleep"
+              },
+              {
+                "name": "Armor"
+              },
+              {
+                "name": "Poison"
+              },
+              {
+                "name": "Stealth"
+              },
+              {
+                "name": "SuperStealthPT2"
+              },
+              {
+                "name": "SuperStealthPT3"
+              },
+              {
+                "name": "Stance"
+              },
+              {
+                "name": "SpiritLeaking"
+              },
+              {
+                "name": "SpiritLeakReady"
+              },
+              {
+                "name": "Condemn"
+              },
+              {
+                "name": "Slowed"
+              },
+              {
+                "name": "StunSkinStatus"
+              },
+              {
+                "name": "Decay"
+              },
+              {
+                "percentOfTargetHp": 0.001,
+                "damageColor": "Red",
+                "abilityEffect": "BurnDamage1",
+                "bossDamageCap": 500,
+                "extraDamageFlag": "Burn"
+              },
+              {
+                "contextBuffs": [
+                  "BurnAfterTurn"
+                ],
+                "chance": 1.0
+              },
+              {
+                "contextBuffs": [
+                  "BurnAfterTurn",
+                  "RemovePoison"
+                ],
+                "spreadCondition": "IsNotBurnImmune",
+                "cancelFromDamageFlags": [
+                  "Sneak",
+                  "RemoveStatus"
+                ],
+                "cancelFromDamageTypes": [
+                  "BuffDamage"
+                ]
+              }
+            ],
+            "tags": [
+              "Burn"
+            ],
+            "canBePurified": true,
+            "duration": 300,
+            "statusEffect": "BurnStatus",
+            "statusEffectOffset": 0.1,
+            "damageType": "Burn",
+            "noIconShownOnBattleStatus": false,
+            "applyConditions": "IsNotBurning",
+            "showAsTimer": true,
+            "iconSpriteName": "IconRedBurn01"
+          },
+          "BurnShieldOnce": {
+            "class": "Buff",
+            "stackName": "BurnShieldOnce",
+            "behaviors": [
+              "Immunity"
+            ],
+            "behaviorOverrides": [
+              {
+                "stackNamesToBlock": [
+                  "Sleep",
+                  "Armor",
+                  "Poison",
+                  "Stealth",
+                  "Stance",
+                  "SpiritLeaking",
+                  "SpiritLeakReady",
+                  "Condemn",
+                  "Slowed",
+                  "StunSkinStatus",
+                  "Decay"
+                ],
+                "activateCondition": "IsBurning",
+                "useLimit": 1
+              }
+            ],
+            "duration": -1,
+            "showAsTimer": true,
+            "iconSpriteName": "IconWhiteShieldBurnReduction01"
+          },
+          "NoTurnsFor30TUMerlinModernV1": {
+            "class": "Buff",
+            "stackName": "BlockGiveTurnMerlinModernV1",
+            "behaviors": [
+              "LoseTurn",
+              "RemoveOnSourceDeath"
+            ],
+            "behaviorOverrides": [
+              {},
+              {},
+              {}
+            ],
+            "duration": 30,
+            "showAsTimer": true,
+            "showAsPermanent": false,
+            "tags": [
+              "BlockTurnTag"
+            ],
+            "iconSpriteName": "IconRedDisabled01",
+            "statusEffect": "TurnGiftStunStatus",
+            "applyConditions": "IsNotBoss"
+          },
+          "RemoveActive3LOCKMerlinModern": {
+            "class": "Buff",
+            "behaviors": [
+              "RemoveBuffs"
+            ],
+            "behaviorOverrides": [
+              {
+                "name": "Active3LOCKMerlinModern"
+              }
+            ],
+            "duration": 0,
+            "showAsTimer": false,
+            "isHiddenFromPlayers": true
+          }
+        },
+        "attackScalors": {},
+        "conditions": {
+          "IsBlackBurn": {
+            "class": "MonsterConditions",
+            "monsterTags": [
+              "BlackBurn"
+            ]
+          },
+          "IsNotActive2LOCKMerlinModern": {
+            "class": "MonsterConditions",
+            "not": {
+              "class": "MonsterConditions",
+              "buffStackNames": [
+                "Active2LOCKMerlinModern"
+              ]
+            }
+          },
+          "IsNotBlackBurn": {
+            "class": "MonsterConditions",
+            "not": {
+              "class": "MonsterConditions",
+              "monsterTags": [
+                "BlackBurn"
+              ]
+            }
+          }
+        }
+      },
+      "SingleAttackAMerlinModern": {
+        "id": "SingleAttackAMerlinModern",
+        "found": true,
+        "localization": {
+          "name": "Firestorm Protocol",
+          "description": "400% damage to 1 enemy, plus 150% for each burning unit on the battlefield (max of 1000% total damage if 4 or more units on the battlefield are burning).\n\nIf this damage does not defeat the target, two other random allies on the battlefield have their current TU reduced by 50TU.\n\nThis skill is locked until it becomes unlocked by Firewall Protocol, and unlocks Firestarter upon use. This skill is locked again after each use or if the user leaves the battlefield.",
+          "selected": "400%+ damage, may reduce TU of allies"
+        },
+        "ability": {
+          "name": "SingleAttackAMerlinModern",
+          "class": "Ability",
+          "abilityScalor": 3,
+          "conditionalAbilityScalors": [
+            4.5,
+            6,
+            7.5,
+            9
+          ],
+          "config": "SingleAttackAMerlinModern",
+          "tuCost": 30,
+          "useLimit": 0,
+          "spiritGain": 3,
+          "blockTargetManipulation": 0,
+          "showConfirmation": 0
+        },
+        "config": {
+          "class": "AbilityConfig",
+          "targetingData": "1Enemy",
+          "components": [
+            "Damage",
+            "ApplyBuff",
+            "ApplyBuff"
+          ],
+          "componentOverrides": [
+            {
+              "damageBoosts": [
+                "RegularAttackDamageBoost"
+              ],
+              "damageFlags": [
+                "HardIgnoreBlockDeath",
+                "IgnoreArmor"
+              ],
+              "applyToTargetType": "Enemy",
+              "drainPercent": 1.0,
+              "drainEffect": "MerlinSelfHeal1"
+            },
+            {
+              "buffs": [
+                "TUMinus50ONotMeMerlinModernEBB"
+              ],
+              "applyConditions": "MoreThan0HP",
+              "applyToTargetOnly": true,
+              "buffBackMode": true,
+              "skipAbilityEffect": true,
+              "showMissConditions": "ShowNoMiss"
+            },
+            {
+              "buffs": [
+                "Active3LOCKMerlinModern",
+                "RemoveActive1LOCKMerlinModern"
+              ],
+              "applyToSourceOnly": true,
+              "skipAbilityEffect": true,
+              "showMissConditions": "ShowNoMiss"
+            }
+          ],
+          "enemyEventType": "Hit",
+          "sourceEventType": "Finish",
+          "abilityEffect": "MerlinModernSmashFire",
+          "attackScalors": [
+            "GoodWith1BurningUnit",
+            "GoodWith2BurningsUnits",
+            "GoodWith3BurningsUnits",
+            "GoodWith4BurningsUnits"
+          ],
+          "conditionedAbilityEffects": [
+            "MerlinModernSmashFire",
+            "MerlinModernSmashFire",
+            "MerlinModernSmashFire",
+            "MerlinModernSmashFire"
+          ],
+          "recommendEffectWhenUsable": -2,
+          "useCondition": "IsNotActive3LOCKMerlinModern"
+        },
+        "targetingData": {
+          "class": "TargetingData",
+          "enemyTargets": 1
+        },
+        "abilityEffect": {
+          "class": "AbilityEffect",
+          "delays": [
+            0,
+            0,
+            0.5,
+            0,
+            0.6,
+            0,
+            0.2,
+            0,
+            0.2,
+            0.6,
+            0
+          ],
+          "prefabs": [
+            "batfx_Satan/batfx_tailwindfireSatan",
+            "batsfx_prefab/batsfx_superskill1",
+            "batfx_MerlinModern/batfx_MerlinmWeapon1",
+            "batfx_RizKouhai/batfx_chargeFireSpiral1",
+            "batfx_RizKouhai/batfx_vswooshRed1",
+            "batfx_DragonGirl/batfx_castingSmokeFire2",
+            "batsfx_prefab/batsfx_fire2",
+            "batfx_RizKouhai/batfx_castingsmokeFloor1",
+            "batfx_RizKouhai/batfx_firepillar2",
+            "batfx_deadlyvampire1/batfx_camerashake1",
+            "batsfx_prefab/batsfx_bomb1"
+          ],
+          "sortOrderOffset": [
+            -50,
+            0,
+            10,
+            -2,
+            2,
+            2,
+            0,
+            2,
+            2,
+            2,
+            0
+          ],
+          "assetBundles": [
+            "BattleEffectsBundle2",
+            "audiobundle1",
+            "BattleEffectsBundle3",
+            "BattleEffectsBundle3",
+            "BattleEffectsBundle3",
+            "BattleEffectsBundle2",
+            "audiobundle1",
+            "BattleEffectsBundle3",
+            "BattleEffectsBundle3",
+            "BattleEffectsBundle2",
+            "audiobundle1"
+          ],
+          "damagePercents": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "damageHitReactions": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "forceHitReactions": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            false
+          ],
+          "useEffectFinishedTimeDelay": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "isAbilityUserEffect": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            false,
+            true
+          ],
+          "positionInBattlefieldCenter": [
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "boneToAttachTo": [
+            "",
+            "",
+            "stafforb",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        "components": {
+          "Damage": {
+            "class": "DamageAbilityComponent"
+          },
+          "ApplyBuff": {
+            "class": "ApplyBuffAbilityComponent"
+          }
+        },
+        "buffs": {
+          "Active3LOCKMerlinModern": {
+            "class": "Buff",
+            "stackName": "Active3LOCKMerlinModern",
+            "duration": -1,
+            "isHiddenFromPlayers": true,
+            "showAsPermanent": false,
+            "showAsTimer": false
+          },
+          "RemoveActive1LOCKMerlinModern": {
+            "class": "Buff",
+            "behaviors": [
+              "RemoveBuffs"
+            ],
+            "behaviorOverrides": [
+              {
+                "name": "Active1LOCKMerlinModern"
+              }
+            ],
+            "duration": 0,
+            "showAsTimer": false,
+            "isHiddenFromPlayers": true
+          },
+          "TUMinus50ONotMeMerlinModernEBB": {
+            "class": "Buff",
+            "stackName": "TUMinus50ONotMeMerlinModernEBB",
+            "behaviors": [
+              "EnterBattleBuff",
+              "EnterBattleBuff"
+            ],
+            "behaviorOverrides": [
+              {
+                "selfBuffs": [
+                  "DontPickMeBuffMerlinModern"
+                ]
+              },
+              {
+                "randomEnemyBuffs": [
+                  "TUMinus50"
+                ],
+                "numRandomToBuff": 2,
+                "spreadCondition": "IsNotDontPickMeBuffMerlinModern"
+              }
+            ],
+            "duration": 0,
+            "isHiddenFromPlayers": true,
+            "showAsPermanent": false,
+            "showAsTimer": false
+          }
+        },
+        "attackScalors": {
+          "GoodWith1BurningUnit": {
+            "class": "AttackScalor",
+            "sourceCondition": "AtLeast1BurningInBattle"
+          },
+          "GoodWith2BurningsUnits": {
+            "class": "AttackScalor",
+            "sourceCondition": "AtLeast2BurningInBattle"
+          },
+          "GoodWith3BurningsUnits": {
+            "class": "AttackScalor",
+            "sourceCondition": "AtLeast3BurningInBattle"
+          },
+          "GoodWith4BurningsUnits": {
+            "class": "AttackScalor",
+            "sourceCondition": "AtLeast4BurningInBattle"
+          }
+        },
+        "conditions": {
+          "IsNotActive3LOCKMerlinModern": {
+            "class": "MonsterConditions",
+            "not": {
+              "class": "MonsterConditions",
+              "buffStackNames": [
+                "Active3LOCKMerlinModern"
+              ]
+            }
+          },
+          "MoreThan0HP": {
+            "class": "MonsterConditions",
+            "not": {
+              "class": "MonsterConditions",
+              "hpLessThanValue": 0
+            }
+          }
+        }
+      },
+      "SpecialAttackAMerlinModern": {
+        "id": "SpecialAttackAMerlinModern",
+        "found": true,
+        "localization": {
+          "name": "Arcane Oblivion",
+          "description": "1100% damage to 1 enemy.\n\nIf this damage does not defeat the target, all allies on the battlefield have their current TU reduced by 50TU.\n\nUsable if 2+ enemies on the battlefield have the Searing Burn status effect. This skill is locked for 50TU after use.",
+          "selected": "1100% damage, may reduce TU of allies"
+        },
+        "ability": {
+          "name": "SpecialAttackAMerlinModern",
+          "class": "Ability",
+          "abilityScalor": 10,
+          "config": "SpecialAttackAMerlinModern",
+          "tuCost": 40,
+          "useLimit": 0,
+          "spiritCost": 3,
+          "blockTargetManipulation": 0,
+          "showConfirmation": 0
+        },
+        "config": {
+          "class": "AbilityConfig",
+          "targetingData": "1Enemy",
+          "components": [
+            "Damage",
+            "ApplyBuff",
+            "ApplyBuff"
+          ],
+          "componentOverrides": [
+            {
+              "damageBoosts": [
+                "RegularAttackDamageBoost"
+              ],
+              "damageFlags": [
+                "HardIgnoreBlockDeath",
+                "IgnoreArmor"
+              ],
+              "applyToTargetType": "Enemy",
+              "drainPercent": 1.0,
+              "drainEffect": "MerlinSelfHeal1"
+            },
+            {
+              "buffs": [
+                "TUMinus50AllEnemiesEBB"
+              ],
+              "applyConditions": "MoreThan0HP",
+              "applyToTargetOnly": true,
+              "buffBackMode": true,
+              "skipAbilityEffect": true,
+              "showMissConditions": "ShowNoMiss"
+            },
+            {
+              "buffs": [
+                "MerlinModernActive4Cooldown50"
+              ],
+              "applyToSourceOnly": true,
+              "skipAbilityEffect": true,
+              "showMissConditions": "ShowNoMiss"
+            }
+          ],
+          "enemyEventType": "Hit",
+          "sourceEventType": "Finish",
+          "abilityEffect": "MerlinModernFinalCrush1",
+          "recommendEffectWhenUsable": -2,
+          "useCondition": "2EnemiesIsBlackBurnAndNotInstantCooldown"
+        },
+        "targetingData": {
+          "class": "TargetingData",
+          "enemyTargets": 1
+        },
+        "abilityEffect": {
+          "class": "AbilityEffect",
+          "delays": [
+            0,
+            0,
+            0,
+            1.7,
+            0,
+            0,
+            0,
+            0.1,
+            0.4,
+            0.7,
+            0
+          ],
+          "prefabs": [
+            "batfx_Satan/batfx_tailwindfireSatan",
+            "batfx_MerlinModern/batfx_CastingHardLightMerlinModern1",
+            "batsfx_prefab/batsfx_charge1",
+            "batfx_MerlinModern/batfx_beam1-1",
+            "batsfx_prefab/batsfx_blaster1",
+            "batfx_MerlinModern/batfx_beam2-1",
+            "batfx_MerlinModern/batfx_beam3-1",
+            "batfx_merlinregular1/batfx_impactbeam1",
+            "batfx_cinderella1/batfx_clothnuke1",
+            "batfx_deadlyvampire1/batfx_camerashake1",
+            "batsfx_prefab/batsfx_bomb1"
+          ],
+          "sortOrderOffset": [
+            -50,
+            2,
+            0,
+            2,
+            0,
+            2,
+            2,
+            5,
+            23,
+            2,
+            0
+          ],
+          "assetBundles": [
+            "BattleEffectsBundle2",
+            "BattleEffectsBundle3",
+            "audiobundle1",
+            "BattleEffectsBundle3",
+            "audiobundle1",
+            "BattleEffectsBundle3",
+            "BattleEffectsBundle3",
+            "BattleEffectsBundle2",
+            "BattleEffectsBundle2",
+            "BattleEffectsBundle2",
+            "audiobundle1"
+          ],
+          "damagePercents": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "damageHitReactions": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "forceHitReactions": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false
+          ],
+          "useEffectFinishedTimeDelay": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "isAbilityUserEffect": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            false,
+            false,
+            false
+          ],
+          "positionInBattlefieldCenter": [
+            true,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "boneToAttachTo": [
+            "",
+            "",
+            "",
+            "runebone1",
+            "",
+            "runebone2",
+            "runebone3",
+            "",
+            "",
+            "",
+            ""
+          ]
+        },
+        "components": {
+          "Damage": {
+            "class": "DamageAbilityComponent"
+          },
+          "ApplyBuff": {
+            "class": "ApplyBuffAbilityComponent"
+          }
+        },
+        "buffs": {
+          "MerlinModernActive4Cooldown50": {
+            "class": "Buff",
+            "stackName": "InstantCooldown",
+            "duration": 50,
+            "isHiddenFromPlayers": false,
+            "showAsTimer": true,
+            "showAsPermanent": false,
+            "iconSpriteName": "IconBlueCountdownClock3"
+          },
+          "TUMinus50AllEnemiesEBB": {
+            "class": "Buff",
+            "stackName": "TUMinus50AllEnemiesEBB",
+            "behaviors": [
+              "EnterBattleBuff"
+            ],
+            "behaviorOverrides": [
+              {
+                "randomEnemyBuffs": [
+                  "TUMinus50"
+                ],
+                "numRandomToBuff": 4
+              }
+            ],
+            "duration": 0,
+            "isHiddenFromPlayers": true,
+            "showAsPermanent": false,
+            "showAsTimer": false
+          }
+        },
+        "attackScalors": {},
+        "conditions": {
+          "2EnemiesIsBlackBurnAndNotInstantCooldown": {
+            "class": "MonsterConditions",
+            "checkEnemyTeamOfMonster": true,
+            "enemyTeamMonsterConditionMatchesNeeded": {
+              "IsBlackBurn": 2
+            },
+            "not": {
+              "class": "MonsterConditions",
+              "buffStackNames": [
+                "InstantCooldown"
+              ]
+            }
+          },
+          "MoreThan0HP": {
+            "class": "MonsterConditions",
+            "not": {
+              "class": "MonsterConditions",
+              "hpLessThanValue": 0
+            }
+          }
+        }
+      }
+    },
+    "passives": {
+      "ImAWizardPassiveAMerlinModern": {
+        "id": "ImAWizardPassiveAMerlinModern",
+        "found": true,
+        "localization": {
+          "name": "Cyberspace Trickster",
+          "description": "This unit enters battle with Mega Healing Burn for 100TU.\n\nIf this unit would be defeated by an enemy attack or a status effect while having more than 1 HP, it instead survives with 1 HP.\n\nThis unit cannot be defeated by damage from Burn status effects, and cannot be sent to the reinforcements from the battlefield. If this unit is burning, this unit cannot be immediately defeated without damage by a non-boss enemy.\n\nThis unit's attacks heal this unit for 100% of total damage dealt, ignore damage reduction effects, and any effects of non-boss enemies that would prevent targets from being defeated.\n\nWhenever a Searing Burned enemy gets the turn, after the end of the turn, this unit has a 20% chance, plus 20% per Awakening (up to 100% chance if this unit has 4 Awakenings) to have its TU reduced to 0. If this TU reduction is triggered 3 times within 10TU, it cannot trigger again for 50TU. This TU reduction may trigger before or after other effects that adjust the turn order.\n\nA unit with Mega Healing Burn will heal after each turn at 20 times the rate as Healing Burn. This will overwrite other status effects including Healing Burn on the user, cannot be overwritten by Burn, Poison or Sleep status effects, and cannot be Purified. Any unit that deals damage to or is dealt damage by a unit with Mega Healing Burn will gain the Burn status effect. A unit with Mega Healing Burn will be granted Healing Burn for 300TU when Mega Healing Burn expires."
+        }
+      },
+      "PowerToUsPassiveAMerlinModern": {
+        "id": "PowerToUsPassiveAMerlinModern",
+        "found": true,
+        "localization": {
+          "name": "Arcane Tunneling",
+          "description": "This unit is not affected by stun effects. Whenever this unit gets the turn, if this unit's Active Skills are not disabled, this unit can't have its Active Skills disabled until the end of its turn.\n\nThis unit has 50% damage reduction from attacks. Each time this unit gets the turn, all burning allies will heal for 25% of their max HP.\n\nWhen this unit hits a burning enemy with an attack, a random burning ally that has their Active Skills disabled will have any enemy effects that are currently disabling their Active Skills end.\n\nEach time this unit takes damage from an attack and survives until after the end of the turn:\n- if no enemy has Searing Burn, a random enemy will have any Burn status effects removed, then be granted the Searing Burn status effect for 100TU.\n- if that attack was from a non-Storm enemy, this unit will have any enemy effects that are currently disabling their Active Skills end. This cannot end Time Stop effects.\n\nAfter the end of each of this unit's turns, if this unit has a Power Charge, this unit will consume the Power Charge to heal all allies for 100% of max HP and Enrage them. Otherwise, this unit will gain a Power Charge. This will overwrite the effects of other Enrage skills on those units. Enraged units have their Attack increased to 1.5x until the end of their next turn. Power Charges can be consumed by certain skills to activate or enhance their effects. Power Charges cannot stack and will be removed when this unit leaves the battlefield."
+        }
+      },
+      "PlusAttackBoostLv3": {
+        "id": "PlusAttackBoostLv3",
+        "found": true,
+        "localization": {
+          "name": "Attack Up Lv3",
+          "description": "Adds 300 to this unit's Attack."
+        }
+      },
+      "PlusHPBoostLv3": {
+        "id": "PlusHPBoostLv3",
+        "found": true,
+        "localization": {
+          "name": "HP Up Lv3",
+          "description": "Adds 1200 to this unit's max HP."
+        }
+      },
+      "WaterMinusDamageLv3": {
+        "id": "WaterMinusDamageLv3",
+        "found": true,
+        "localization": {
+          "name": "Water Resist Lv3",
+          "description": "10% less damage from attacks by Water units."
+        }
+      },
+      "AddWeaponPrefSword": {
+        "id": "AddWeaponPrefSword",
+        "found": true,
+        "localization": {
+          "name": "Sword Mastery",
+          "description": "Can use weapon skills of Swords in addition to their original preferred weapon type."
+        }
+      }
+    },
+    "activeSkillsAI": {},
+    "aiSequence": null,
+    "leaderCondition": {
+      "class": "MonsterConditions",
+      "elements": [
+        "Fire"
+      ]
+    }
+  },
+  "effect": null,
+  "profile": null,
+  "internal": {
+    "sourceId": "MerlinModern02",
+    "family": "MerlinModern",
+    "source": "apk_extract",
+    "treatAsDuplicateOf": null
+  },
+  "raw": {
+    "name": "MerlinModern02",
+    "family": "MerlinModern",
+    "class": "Monster",
+    "leaderBuff": "AttackAndHPUp6Fire",
+    "leaderBuffCondition": "IsFire",
+    "activeSkills": {
+      "0": "EnemyBuffAMerlinModern",
+      "1": "AllBuffAMerlinModern",
+      "2": "SingleAttackAMerlinModern",
+      "3": "SpecialAttackAMerlinModern"
+    },
+    "passives": {
+      "0": "ImAWizardPassiveAMerlinModern",
+      "1": "PowerToUsPassiveAMerlinModern",
+      "2": "PlusAttackBoostLv3",
+      "3": "PlusHPBoostLv3",
+      "4": "WaterMinusDamageLv3",
+      "5": "AddWeaponPrefSword"
+    },
+    "cost": 34,
+    "baseAttack": 1388,
+    "baseMaxHp": 7480,
+    "speed": 605,
+    "element": "Fire",
+    "weaponPref": "Staff",
+    "weaponPivotIndex": 0,
+    "secure": 1,
+    "evolveFrom": "MerlinModern01",
+    "aiTargetPickWeight": 1,
+    "stars": 6,
+    "evolvedStars": 6,
+    "goldMultiplier": 1,
+    "consolationMultiplier": 0,
+    "battleOrbImageFlip": 0,
+    "attackType": "Bash",
+    "cosmoName": "MerlinModern03",
+    "skillVoices": {
+      "0": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "1": [
+        5,
+        6,
+        7,
+        8
+      ],
+      "2": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "3": [
+        13,
+        14,
+        15,
+        16
+      ]
+    },
+    "damageVoices": [
+      17,
+      18,
+      19,
+      20
+    ],
+    "deathVoices": [
+      21,
+      22,
+      23,
+      24
+    ],
+    "victoryVoices": [
+      25,
+      26
+    ],
+    "lineupVoices": [
+      27,
+      28,
+      29,
+      30,
+      31,
+      32
+    ],
+    "evolutionVoices": [
+      38
+    ],
+    "trainVoices": [
+      33,
+      34,
+      35,
+      36,
+      37,
+      39,
+      40,
+      41,
+      42,
+      43
+    ],
+    "titleVoices": [
+      44
+    ],
+    "gachaVoices": [
+      45
+    ],
+    "loginVoices": [
+      46
+    ],
+    "tapVoices": [
+      47,
+      48,
+      49
+    ],
+    "idleVoices": [
+      50
+    ]
+  },
+  "_build": {
+    "scriptVersion": "8-semantic-authorities",
+    "sourceHash": "b9d3f91caef15d603faeebd71e2f67ef394212bf3f8bfd3d37eae87b5451bed2",
+    "dependencyHash": "20f5f9e571cd142c94f9947b3024fc9f4083441ab07ed5f0ff32f168690b5e8a",
+    "generatedAt": 1797003656
+  }
+}
