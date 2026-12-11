@@ -15,3 +15,129 @@
 /* Keep every emblem present; inactive ones are translucent and desaturated. */
 .page-catalog-v2 .catalogFilterButtons button[data-filter-element][aria-pressed="false"] img{filter:grayscale(1);opacity:.42}
 .page-catalog-v2 .catalogFilterButtons button[data-filter-element][aria-pressed="true"] img{filter:none;opacity:1}
+
+/* Catalog inset controls. Applies only to the production Catalog, not test pages. */
+.page-catalog-v2.catalog-inset-filters {
+  --catalog-filter-ink:var(--v2-text,#eff8ff);
+  --catalog-filter-accent:var(--site-theme-primary,#75dbc5);
+  --catalog-filter-edge:color-mix(in srgb,var(--catalog-filter-accent) 28%,#4c5a69);
+}
+.page-catalog-v2.catalog-inset-filters .catalogFilterButtons button img {
+  width:17px;height:17px;
+}
+.page-catalog-v2.catalog-inset-filters .catalogFilterButtons button[data-filter-element][aria-pressed="false"] img {
+  opacity:.73;filter:saturate(.72);
+}
+.page-catalog-v2.catalog-inset-filters .catalogFilterButtons button[data-filter-element][aria-pressed="true"] img {
+  opacity:1;filter:none;
+}
+.page-catalog-v2.catalog-inset-filters .catalogFilterReset:disabled {opacity:.5;cursor:default;}
+@media (max-width:820px), (orientation:landscape) and (max-width:1180px) and (max-height:600px) {
+  html body.page-catalog-v2.catalog-inset-filters.catalog-mobile-command-active .catalogExtraFilters {
+    padding:8px!important;margin:0 0 8px!important;
+    background:color-mix(in srgb,var(--site-theme-bg,#14222b) 86%,#172334)!important;
+    border:1px solid var(--catalog-filter-edge)!important;
+  }
+}
+body.page-catalog-v2.catalog-inset-filters .catalogExtraFilters {
+  grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.45fr) minmax(78px,auto);
+  align-items:end;gap:8px;padding:8px 0;width:100%;
+}
+body.page-catalog-v2.catalog-inset-filters .catalogExtraFilters:has(#catalogElementFilters[hidden]) {grid-template-columns:minmax(0,1fr) minmax(78px,auto)}
+body.page-catalog-v2.catalog-inset-filters .catalogFilterGroup {min-width:0;margin:0;}
+body.page-catalog-v2.catalog-inset-filters .catalogFilterLabel {font-size:11px;letter-spacing:.04em;text-transform:none;}
+body.page-catalog-v2.catalog-inset-filters .catalogFilterButtons {
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;
+  overflow:hidden;border:1px solid var(--catalog-filter-edge);border-radius:9px;
+  background:color-mix(in srgb,var(--site-theme-bg,#10212b) 91%,#586d78);
+  box-shadow:inset 0 2px 5px rgba(0,0,0,.28);
+}
+body.page-catalog-v2.catalog-inset-filters #catalogElementFilters .catalogFilterButtons {grid-template-columns:repeat(6,minmax(0,1fr));}
+body.page-catalog-v2.catalog-inset-filters .catalogFilterButtons button {
+  width:100%;min-width:0;min-height:36px;border:0;border-radius:0;background:transparent;
+  padding:4px 3px;gap:4px;white-space:nowrap;font-size:clamp(10px,1vw,12px);
+  box-shadow:inset -1px 0 color-mix(in srgb,var(--catalog-filter-edge) 69%,transparent);
+}
+body.page-catalog-v2.catalog-inset-filters .catalogFilterButtons button:last-child {box-shadow:none;}
+body.page-catalog-v2.catalog-inset-filters .catalogFilterButtons button:hover {background:color-mix(in srgb,var(--catalog-filter-accent) 13%,transparent);}
+body.page-catalog-v2.catalog-inset-filters .catalogFilterButtons button[aria-pressed="true"] {
+  background:color-mix(in srgb,var(--catalog-filter-accent) 30%,var(--site-theme-bg,#10212b));color:var(--catalog-filter-ink);box-shadow:inset 0 -2px var(--catalog-filter-accent);
+}
+body.page-catalog-v2.catalog-inset-filters .catalogFilterButtons button:focus-visible {outline-offset:-3px;position:relative;z-index:1;}
+body.page-catalog-v2.catalog-inset-filters .catalogFilterReset {
+  min-height:38px;white-space:nowrap;border-radius:9px;border-color:var(--catalog-filter-edge);padding:4px 9px;
+  background:color-mix(in srgb,var(--site-theme-bg,#10212b) 91%,#586d78);
+}
+body.page-catalog-v2.catalog-inset-filters .v2-filter-panel .controls {container-type:inline-size;}
+@container (max-width:650px) {
+  body.page-catalog-v2.catalog-inset-filters .v2-filter-panel .catalogExtraFilters {grid-template-columns:minmax(0,1fr) auto;}
+  body.page-catalog-v2.catalog-inset-filters .v2-filter-panel #catalogElementFilters {grid-column:1/-1;grid-row:2;}
+  body.page-catalog-v2.catalog-inset-filters .v2-filter-panel .catalogFilterReset {grid-column:2;grid-row:1;}
+}
+@media (max-width:820px), (orientation:landscape) and (max-width:1180px) and (max-height:600px){
+  html body.page-catalog-v2.catalog-inset-filters.catalog-mobile-command-active .catalogExtraFilters {grid-template-columns:minmax(0,1fr) auto;}
+  html body.page-catalog-v2.catalog-inset-filters.catalog-mobile-command-active #catalogElementFilters {grid-column:1/-1;grid-row:2;}
+  html body.page-catalog-v2.catalog-inset-filters.catalog-mobile-command-active #catalogElementFilters .catalogFilterButtons {grid-template-columns:repeat(3,minmax(0,1fr));}
+  html body.page-catalog-v2.catalog-inset-filters.catalog-mobile-command-active .catalogFilterReset {grid-column:2;grid-row:1;}
+  html body.page-catalog-v2.catalog-inset-filters.catalog-mobile-command-active .catalogFilterButtons button {min-height:44px;}
+}
+
+/* Softer controls fill the existing lower row. */
+html body.page-catalog-v2.catalog-inset-filters .catalogFilterButtons {
+  border:1px solid color-mix(in srgb,var(--catalog-filter-accent) 12%,transparent);
+  border-radius:21px;
+  gap:2px;padding:2px 3px;
+  background:linear-gradient(180deg,rgba(0,0,0,.15),rgba(255,255,255,.026));
+  box-shadow:inset 0 1px 0 rgba(0,0,0,.12);
+}
+html body.page-catalog-v2.catalog-inset-filters .catalogFilterButtons button {
+  border:0;border-radius:999px;min-height:32px;
+  background:transparent;box-shadow:none;
+  transition:background-color .15s ease,color .15s ease;
+}
+html body.page-catalog-v2.catalog-inset-filters .catalogFilterButtons button:last-child {box-shadow:none;}
+html body.page-catalog-v2.catalog-inset-filters .catalogFilterButtons button:hover {
+  background:color-mix(in srgb,var(--catalog-filter-accent) 11%,transparent);
+}
+html body.page-catalog-v2.catalog-inset-filters .catalogFilterButtons button[aria-pressed="true"],
+html body.page-catalog-v2.catalog-inset-filters .catalogFilterButtons button:last-child[aria-pressed="true"] {
+  color:var(--catalog-filter-ink);
+  background:color-mix(in srgb,var(--catalog-filter-accent) 23%,transparent);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--catalog-filter-accent) 56%,transparent);
+}
+html body.page-catalog-v2.catalog-inset-filters .catalogFilterLabel {padding-inline-start:8px;opacity:.82;}
+html body.page-catalog-v2.catalog-inset-filters .catalogFilterReset {
+  border-color:transparent;border-radius:20px;background:transparent;min-height:38px;
+}
+html body.page-catalog-v2.catalog-inset-filters .catalogFilterReset:not(:disabled):hover {
+  border-color:transparent;background:color-mix(in srgb,var(--catalog-filter-accent) 10%,transparent);
+}
+@media (max-width:820px), (orientation:landscape) and (max-width:1180px) and (max-height:600px){
+  html body.page-catalog-v2.catalog-inset-filters.catalog-mobile-command-active .catalogFilterButtons button {min-height:44px;}
+}
+@media (prefers-reduced-motion:reduce){html body.page-catalog-v2.catalog-inset-filters .catalogFilterButtons button {transition:none;}}
+
+
+/* Lift only pressed controls. */
+html body.page-catalog-v2.catalog-inset-filters .catalogFilterButtons button[aria-pressed="true"],
+html body.page-catalog-v2.catalog-inset-filters .catalogFilterButtons button:last-child[aria-pressed="true"] {
+  background-image:
+    linear-gradient(180deg,rgba(255,255,255,.22) 0%,rgba(255,255,255,.05) 48%,rgba(0,0,0,.18) 100%),
+    linear-gradient(125deg,
+      color-mix(in srgb,var(--catalog-filter-accent) 51%,#14242e),
+      color-mix(in srgb,var(--site-theme-secondary,var(--catalog-filter-accent)) 35%,#172232))!important;
+  color:#fff;
+  text-shadow:0 1px 2px rgba(0,0,0,.72);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--catalog-filter-accent) 70%,#c8e4e8),
+    inset 0 2px 0 rgba(255,255,255,.23),0 2px 4px rgba(0,0,0,.52);
+  transform:translateY(-1px);
+}
+
+
+/* Preserve label contrast over the active gradient. */
+html body.page-catalog-v2.catalog-inset-filters #catalogExtraFilters .catalogFilterButtons button[aria-pressed="true"],
+html body.page-catalog-v2.catalog-inset-filters #catalogExtraFilters .catalogFilterButtons button[aria-pressed="true"] > span {
+  color:#fff !important;
+  -webkit-text-fill-color:#fff !important;
+  text-shadow:0 1px 2px rgba(0,0,0,.92), 0 0 6px rgba(228,255,250,.48) !important;
+}
