@@ -3,7 +3,7 @@
 'use strict';
 const root=d.documentElement;
 function boot(){
- const effects=w.PageAtmosphere, renderer=w.EvertaleReviewedBanner, holidays=w.EvertaleHolidayArt;
+ const effects=w.PageAtmosphere, renderer=w.EvertaleReviewedBanner, holidays=w.EvertaleHolidayArt, seasons=w.EvertaleSeasonArt;
  const main=d.querySelector('main.page');
  if(!main||!effects||!renderer||!w.EvertaleTheme)return;
  const canvas=d.createElement('canvas');canvas.id='pageAtmosphere';canvas.hidden=true;canvas.setAttribute('aria-hidden','true');
@@ -30,7 +30,7 @@ function boot(){
  const mayAnimate=()=>current&&!d.hidden&&!reduced.matches&&root.getAttribute('data-theme-motion')!=='paused';
  function draw(){
   if(!current||d.hidden||!W||!H)return;
-  ctx.clearRect(0,0,W,H);(current.holiday?holidays:effects).paint(ctx,current,W,H,t);
+  ctx.clearRect(0,0,W,H);(current.holiday?holidays:current.season?seasons:effects).paint(ctx,current,W,H,t);
   if(bannerInView)drawBanner.paint(t);
  }
  function tick(now){
@@ -44,22 +44,25 @@ function boot(){
  }
  function sync(){
   const key=w.EvertaleTheme.getActiveTheme()?.key;
-  const next=holidays?.get(key)||effects.byKey.get(key)||null;
+  const next=holidays?.get(key)||seasons?.get(key)||effects.byKey.get(key)||null;
   if(next===current)return;
   current=next;canvas.hidden=!current;root.removeAttribute('data-reviewed-banner');hero.hidden=true;
-  backdrop.hidden=!current?.holiday;
-  if(current?.holiday){
-   root.setAttribute('data-reviewed-holiday',current.key);
-   backdrop.style.backgroundImage='url("'+current.art+'")';
+  root.removeAttribute('data-reviewed-holiday');
+  root.removeAttribute('data-reviewed-season');
+  backdrop.hidden=!current?.art;
+  if(backdrop.hidden){
+   backdrop.style.removeProperty('--reviewed-landscape');
+   backdrop.style.removeProperty('--reviewed-portrait');
   }else{
-   root.removeAttribute('data-reviewed-holiday');
-   backdrop.style.removeProperty('background-image');
+   root.setAttribute(current.holiday?'data-reviewed-holiday':'data-reviewed-season',current.key);
+   backdrop.style.setProperty('--reviewed-landscape','url("'+current.art+'")');
+   backdrop.style.setProperty('--reviewed-portrait','url("'+(current.phoneArt||current.art)+'")');
   }
   if(current){
    root.setAttribute('data-page-art',current.key);
    const row=renderer.get(current.key);
    if(row){group.textContent=row.group;heading.textContent=row.label;caption.textContent=row.title;hero.setAttribute('aria-label',row.label+' artwork');}
-   t=2.7;bannerInView=true;drawBanner.select(current.key);
+   t=current.season?3:2.7;bannerInView=true;drawBanner.select(current.key);
   }else{root.removeAttribute('data-page-art');drawBanner.select(null);}
   motion();
  }

@@ -80,3 +80,33 @@ test('approved holidays have one local landscape and a distinct animated painter
  }
  for(const name of ['index.html','roster.html','optimizer.html'])assert.ok(read(name).includes('theme-reviewed-holidays.js'),name);
 });
+
+test('the four reviewed seasons are exclusive and paint in desktop and portrait crops',()=>{
+ vm.runInContext(read('theme-reviewed-seasons.js'),ctx);
+ const seasons=window.EvertaleSeasonArt;
+ const keys=['spring','summer','autumn','winter'];
+ assert.deepEqual(Array.from(seasons.keys),keys);
+ const traces=[];
+ const c=new Proxy({},{
+  set(o,k,v){traces.push(k);return true;},
+  get(o,k){return (...args)=>{
+   assert.ok(args.every(n=>typeof n!=='number'||Number.isFinite(n)),k);
+   traces.push([k,args]);return {addColorStop(offset){assert.ok(offset>=0&&offset<=1);traces.push(offset);}};
+  };},
+ });
+ for(const size of [[1280,720],[390,844],[844,390]]){
+  const unique=new Set();
+  for(const key of keys){
+   const row=seasons.get(key);
+   assert.ok(row.season&&!page.byKey.has(key)&&!banner.get(key)&&!window.EvertaleHolidayArt?.get(key),key);
+   assert.notEqual(row.art,row.phoneArt);
+   for(const art of [row.art,row.phoneArt])assert.ok(fs.statSync(new URL('../'+art,import.meta.url)).size>10000,art);
+   traces.length=0;seasons.paint(c,row,...size,3);
+   const first=JSON.stringify(traces);unique.add(first);
+   traces.length=0;seasons.paint(c,row,...size,5);
+   assert.notEqual(first,JSON.stringify(traces),key);
+  }
+  assert.equal(unique.size,4);
+ }
+ for(const name of ['index.html','roster.html','optimizer.html'])assert.ok(read(name).includes('theme-reviewed-seasons.js'),name);
+});
