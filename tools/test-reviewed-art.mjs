@@ -50,3 +50,33 @@ test('all reviewed banners draw with only local art; both DSi edition assets are
  view.select('christmas');
  assert.equal(view.paint(2),false);
 });
+
+test('approved holidays have one local landscape and a distinct animated painter',()=>{
+ vm.runInContext(read('theme-reviewed-holidays.js'),ctx);
+ const holidays=window.EvertaleHolidayArt;
+ const keys=['newyear','valentine','stpatrick','easter','independence','halloween','thanksgiving','christmas'];
+ assert.deepEqual(Array.from(holidays.keys),keys);
+ const traces=[];
+ const c=new Proxy({},{
+  set(o,k,v){traces.push(k);return true;},
+  get(o,k){return (...args)=>{
+   assert.ok(args.every(n=>typeof n!=='number'||Number.isFinite(n)),k);
+   traces.push([k,args]);
+   return {addColorStop(offset,tone){assert.ok(offset>=0&&offset<=1);traces.push([offset,tone]);}};
+  };},
+ });
+ for(const size of [[1280,720],[390,844]]) {
+  const signatures=new Set();
+  for(const key of keys){
+   const row=holidays.get(key);
+   assert.ok(row.holiday&&fs.statSync(new URL('../'+row.art,import.meta.url)).size>10000,key);
+   assert.ok(!page.byKey.has(key)&&!banner.get(key),key);
+   traces.length=0;holidays.paint(c,row,...size,2.3);
+   const first=JSON.stringify(traces);signatures.add(first);
+   traces.length=0;holidays.paint(c,row,...size,4.7);
+   assert.notEqual(first,JSON.stringify(traces),key);
+  }
+  assert.equal(signatures.size,8);
+ }
+ for(const name of ['index.html','roster.html','optimizer.html'])assert.ok(read(name).includes('theme-reviewed-holidays.js'),name);
+});

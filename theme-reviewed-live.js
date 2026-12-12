@@ -3,11 +3,12 @@
 'use strict';
 const root=d.documentElement;
 function boot(){
- const effects=w.PageAtmosphere, renderer=w.EvertaleReviewedBanner;
+ const effects=w.PageAtmosphere, renderer=w.EvertaleReviewedBanner, holidays=w.EvertaleHolidayArt;
  const main=d.querySelector('main.page');
  if(!main||!effects||!renderer||!w.EvertaleTheme)return;
  const canvas=d.createElement('canvas');canvas.id='pageAtmosphere';canvas.hidden=true;canvas.setAttribute('aria-hidden','true');
  const ctx=canvas.getContext('2d');if(!ctx)return;
+ const backdrop=d.createElement('div');backdrop.id='reviewedHolidayBackdrop';backdrop.hidden=true;backdrop.setAttribute('aria-hidden','true');
  const hero=d.createElement('section');hero.className='reviewedThemeBanner';hero.hidden=true;
  const banner=d.createElement('canvas');banner.width=1200;banner.height=600;banner.setAttribute('aria-hidden','true');
  const copy=d.createElement('div');copy.className='reviewedThemeBanner__copy';
@@ -17,19 +18,19 @@ function boot(){
  const toggle=d.createElement('button');toggle.className='themeMotionToggle reviewedThemeBanner__motion';toggle.type='button';
  copy.append(group,heading,caption);hero.append(banner,copy,credits,toggle);
  w.EvertaleTheme.bindMotionControl(toggle);
- main.prepend(hero);d.body.append(canvas);
+ main.prepend(hero);d.body.append(backdrop,canvas);
  const drawBanner=renderer.create(banner,(key)=>{
    if(key!==current?.key)return;
    root.setAttribute('data-reviewed-banner',key);hero.hidden=false;
    draw();
  });
- if(!drawBanner){hero.remove();canvas.remove();return;}
+ if(!drawBanner){hero.remove();backdrop.remove();canvas.remove();return;}
  const reduced=w.matchMedia('(prefers-reduced-motion: reduce)');
  let current=null, W=0,H=0, last=0,t=2.7,frame=0,bannerInView=true;
  const mayAnimate=()=>current&&!d.hidden&&!reduced.matches&&root.getAttribute('data-theme-motion')!=='paused';
  function draw(){
   if(!current||d.hidden||!W||!H)return;
-  ctx.clearRect(0,0,W,H);effects.paint(ctx,current,W,H,t);
+  ctx.clearRect(0,0,W,H);(current.holiday?holidays:effects).paint(ctx,current,W,H,t);
   if(bannerInView)drawBanner.paint(t);
  }
  function tick(now){
@@ -42,9 +43,18 @@ function boot(){
    if(mayAnimate())frame=w.requestAnimationFrame(tick);
  }
  function sync(){
-  const next=effects.byKey.get(w.EvertaleTheme.getActiveTheme()?.key)||null;
+  const key=w.EvertaleTheme.getActiveTheme()?.key;
+  const next=holidays?.get(key)||effects.byKey.get(key)||null;
   if(next===current)return;
   current=next;canvas.hidden=!current;root.removeAttribute('data-reviewed-banner');hero.hidden=true;
+  backdrop.hidden=!current?.holiday;
+  if(current?.holiday){
+   root.setAttribute('data-reviewed-holiday',current.key);
+   backdrop.style.backgroundImage='url("'+current.art+'")';
+  }else{
+   root.removeAttribute('data-reviewed-holiday');
+   backdrop.style.removeProperty('background-image');
+  }
   if(current){
    root.setAttribute('data-page-art',current.key);
    const row=renderer.get(current.key);
