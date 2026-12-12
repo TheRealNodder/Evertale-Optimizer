@@ -1,0 +1,30 @@
+/* The reviewed animation replaces ambient FX, not the underlying scenery or theme controls. */
+#pageAtmosphere{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.93;
+  mask-image:linear-gradient(90deg,#000,#000d 10%,#0005 25%,#0001 41%,#0001 59%,#0005 75%,#000d 90%,#000)}
+html[data-page-art] :is(.gameAmbientBeyond,.themeMotionParticles,#siteThemeFx .siteThemeFx__particles,#siteThemeFx .siteThemeFx__field),
+html[data-page-art] #siteThemeFx :is(.themeMotionModuleHost,.themeMotionLayer){display:none!important}
+html[data-reviewed-banner] main.page> :is(.pokemonEncounter,.gameAmbientEdition){display:none!important}
+#pageAtmosphere[hidden],.reviewedThemeBanner[hidden]{display:none}
+.reviewedThemeBanner{position:relative;isolation:isolate;overflow:hidden;margin:0 0 16px;
+  block-size:clamp(158px,32vw,390px);border:1px solid #7898b164;border-radius:16px;background:#0b1220;color:#fff}
+.reviewedThemeBanner canvas{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+.reviewedThemeBanner__copy{position:absolute;top:50%;left:5%;width:46%;transform:translateY(-50%);text-shadow:0 2px 8px #000}
+.reviewedThemeBanner__copy span{color:var(--site-theme-ink,#dcf3ff);text-transform:uppercase;font:800 clamp(8px,1.1vw,11px)/1.25 system-ui;letter-spacing:.16em}
+.reviewedThemeBanner__copy h2{margin:6px 0;font:900 clamp(22px,4vw,52px)/1 system-ui;letter-spacing:-.045em;text-wrap:balance}
+.reviewedThemeBanner__copy p{margin:3px 0;font:500 clamp(11px,1.4vw,16px)/1.2 system-ui}
+.reviewedThemeBanner__credit{position:absolute;bottom:7px;left:5%;color:#e1edff;background:#0b1423d9;padding:2px 5px;border-radius:4px;font:500 10px/1.4 system-ui}
+html:is([data-page-art="lugia"],[data-page-art="hooh"],[data-page-art="suicune"],[data-page-art="kyogre"],[data-page-art="shinyprimalkyogre"],[data-page-art="lunala"],[data-page-art="zacian"],[data-page-art="eternatus"]) #pageAtmosphere{
+mask-image:linear-gradient(90deg,#000,#000c 19%,#0006 50%,#000c 81%,#000)}
+@media(max-width:660px){
+  #pageAtmosphere{opacity:.83;mask-image:linear-gradient(90deg,#000,#0008 15%,#0001 31%,#0001 69%,#0008 85%,#000)}
+  .reviewedThemeBanner{block-size:auto;aspect-ratio:2/1}
+  .reviewedThemeBanner canvas{position:absolute;inset:0}
+  .reviewedThemeBanner__copy{width:51%}
+  .reviewedThemeBanner__copy h2{font-size:clamp(15px,5.1vw,28px)}
+}
+
+.reviewedThemeBanner__motion{position:absolute;right:8px;bottom:7px;z-index:2;color:#f1f6ff;background:#0c1629e8;border:1px solid #7a91a8;border-radius:6px;padding:4px 8px}
+@media(max-width:660px){
+  html[data-reviewed-banner="blackwhitedsi"] .reviewedThemeBanner__copy{width:39%}
+  html[data-reviewed-banner="blackwhitedsi"] .reviewedThemeBanner__copy h2{font-size:clamp(14px,4.2vw,24px)}
+}

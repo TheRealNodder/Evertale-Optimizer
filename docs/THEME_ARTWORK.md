@@ -1,0 +1,57 @@
+# Theme artwork credits
+
+Evertale Optimizer is an unofficial fan project. Theme artworks and marks are not affiliated with or endorsed by Pokémon, Nintendo, or Evertale.
+
+- Pokémon artwork and game item references: [PokéAPI sprites](https://github.com/PokeAPI/sprites).
+- Nintendo DSi Black and White product photos: [Nintendo Japan](https://www.nintendo.co.jp/ds/irbj/information/index3.html).
+- Ultranecrozium Z item: [PokéAPI game sprite](https://github.com/PokeAPI/sprites/blob/master/sprites/items/ultranecrozium-z--bag.png).
+
+## Theme-specific references
+
+- Ho-Oh: [Ho-Oh Pokédex](https://www.pokemon.com/us/pokedex/0250)
+- Lugia: [Lugia Pokédex](https://www.pokemon.com/us/pokedex/0249)
+- Suicune: [Official Pokémon Pokédex: Suicune](https://sg.portal-pokemon.com/pokedex/0245/)
+- Groudon: [Groudon Pokédex](https://www.pokemon.com/us/pokedex/0383)
+- Kyogre: [Kyogre Pokédex](https://www.pokemon.com/us/pokedex/0382)
+- Rayquaza: [Rayquaza Pokédex](https://www.pokemon.com/us/pokedex/0384)
+- Shiny Primal Groudon: [Pokémon: XY Ancient Origins](https://www.pokemon.com/us/pokemon-tcg/xy-ancient-origins)
+- Shiny Primal Kyogre: [Pokémon: XY Ancient Origins](https://www.pokemon.com/us/pokemon-tcg/xy-ancient-origins)
+- Shiny Mega Rayquaza: [Pokémon: XY Ancient Origins](https://www.pokemon.com/us/pokemon-tcg/xy-ancient-origins)
+- Dialga: [Dialga Pokédex](https://www.pokemon.com/us/pokedex/0483)
+- Palkia: [Palkia Pokédex](https://www.pokemon.com/us/pokedex/0484)
+- Giratina: [Giratina Pokédex](https://www.pokemon.com/us/pokedex/0487)
+- Arceus: [Arceus Pokédex](https://www.pokemon.com/us/pokedex/0493)
+- Reshiram: [Reshiram Pokédex](https://www.pokemon.com/us/pokedex/0643)
+- Zekrom: [Zekrom Pokédex](https://www.pokemon.com/us/pokedex/0644)
+- Black Kyurem: [The Pokémon Company: Black Kyurem and White Kyurem](https://www.pokemon.com/uk/strategy/black-kyurem-and-white-kyurem-clash-in-the-pokemon-tcg/)
+- White Kyurem: [The Pokémon Company: Black Kyurem and White Kyurem](https://www.pokemon.com/uk/strategy/black-kyurem-and-white-kyurem-clash-in-the-pokemon-tcg/)
+- Xerneas: [Xerneas Pokédex](https://www.pokemon.com/us/pokedex/0716)
+- Yveltal: [Yveltal Pokédex](https://www.pokemon.com/us/pokedex/0717)
+- Zygarde: [Zygarde Pokédex](https://www.pokemon.com/us/pokedex/0718)
+- Solgaleo: [The Pokémon Company: Solgaleo Pokédex](https://www.pokemon.com/us/pokedex/solgaleo)
+- Lunala: [Lunala Pokédex](https://www.pokemon.com/us/pokedex/0792)
+- Ultra Necrozma: [Official Pokémon Pokédex: Ultra Necrozma](https://ph.portal-pokemon.com/pokedex/0800_3/)
+- Zacian: [Zacian official profile](https://swordshield.pokemon.com/en-us/pokemon-galar-region/zacian/)
+- Zamazenta: [Galar legendary Pokémon](https://swordshield.pokemon.com/en-us/pokemon-galar-region/legendary-pokemon/)
+- Eternatus: [Official Pokémon Pokédex: Eternatus](https://sg.portal-pokemon.com/pokedex/0890/)
+- Koraidon: [Koraidon and Miraidon announcement](https://press.pokemon.com/en/MEDIA-ALERT-DETAILS-REVEALED-ABOUT-THE-LEGENDARY-POKEMON-KORAIDON-AND-)
+- Miraidon: [Koraidon and Miraidon announcement](https://press.pokemon.com/en/MEDIA-ALERT-DETAILS-REVEALED-ABOUT-THE-LEGENDARY-POKEMON-KORAIDON-AND-)
+- Terapagos: [Official Pokémon Pokédex: Terapagos](https://sg.portal-pokemon.com/pokedex/1024/)
+- Platinum: [Original game opening reference](https://bulbapedia.bulbagarden.net/wiki/Game_intro)
+- Midnight: [NASA: Stargazing](https://science.nasa.gov/solar-system/how-to-find-good-places-to-stargaze/)
+- Aurora: [NASA: Auroras](https://science.nasa.gov/sun/auroras/)
+- Sakura: [NPS: Cherry blossom bloom watch](https://www.nps.gov/subjects/cherryblossom/bloom-watch.htm)
+- Ocean: [NOAA: Ocean waves](https://oceanservice.noaa.gov/facts/wavesinocean.html)
+- Ember: [NPS: Black Spruce Wildland Fire](https://www.nps.gov/articles/black-spruce-wildland-fire.htm)
+- Royal: [The Met: Historical decorative textile](https://www.metmuseum.org/art/collection/search/227220)
+- Cyber: [NIST: Zero Trust Architecture](https://www.nist.gov/publications/zero-trust-architecture)
+- Forest: [NPS: Woodland structure](https://www.nps.gov/articles/basic-mesic-hardwood-forest-in-rock-creek-park.htm)
+- Cosmic: [NASA: Decoding nebulae](https://science.nasa.gov/universe/stories/quick-reads/decoding-nebulae/)
+- DS Lite · Crimson/Black: [Nintendo Press Release: Cobalt/Black DS Lite](https://www.nintendoworldreport.com/pr/15216/cobalt-blueblack-ds-lite-in-february)
+- DS Lite · Cobalt/Black: [Nintendo Press Release: Cobalt/Black DS Lite](https://www.nintendoworldreport.com/pr/15216/cobalt-blueblack-ds-lite-in-february)
+- DSi XL · Metallic Rose: [Nintendo Press Release: Metallic Rose DSi XL](https://www.nintendoworldreport.com/pr/27744/newnnbspmetallicnnbsprose-nintendo-dsi-xl-set-to-bloom-sept-18)
+- DSi XL · Bronze: [Nintendo of America Launch Announcement](https://www.nintendoworldreport.com/news/22635/nintendo-reveals-upcoming-release-schedule)
+- DSi · Pokémon Black / White Editions: [Nintendo: Pokémon Black/White DSi editions](https://www.nintendo.com/en-gb/News/2011/Pokemon-Black-Version-and-Pokemon-White-Version-arrive-in-Europe-March-4th--253463.html)
+- New 3DS XL · Galaxy: [Nintendo Japan: Galaxy New Nintendo 3DS LL](https://www.nintendo.com/jp/topics/article/994f51d8-95cf-11e6-9b38-063b7ac45a6d)
+- New 3DS LL · Super Famicom: [Nintendo Japan: Super Famicom edition](https://www.nintendo.com/jp/topics/article/69765b61-fc9c-11e5-8360-063b7ac45a6d)
+- Sunrise: [NASA: Crepuscular rays and scattering](https://science.nasa.gov/earth/earth-observatory/crepuscular-rays-and-light-scattering-150090/)
