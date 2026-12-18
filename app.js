@@ -107,11 +107,14 @@ async function loadCharacters() {
   state.units = deduped;
 }
 
+// Escape values interpolated into HTML text and quoted attributes.
 function safeText(s) {
   return String(s ?? "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;");
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#39;");
 }
 
 
@@ -257,10 +260,10 @@ function renderUnitCard(u) {
 
         <div class="unitDetails">
   <div class="statLine">
-    <div class="stat"><strong>ATK</strong> ${atk}</div>
-    <div class="stat"><strong>HP</strong> ${hp}</div>
-    <div class="stat"><strong>SPD</strong> ${spd}</div>
-    <div class="stat"><strong>COST</strong> ${cost}</div>
+    <div class="stat"><strong>ATK</strong> ${safeText(atk)}</div>
+    <div class="stat"><strong>HP</strong> ${safeText(hp)}</div>
+    <div class="stat"><strong>SPD</strong> ${safeText(spd)}</div>
+    <div class="stat"><strong>COST</strong> ${safeText(cost)}</div>
   </div>
 
   <div class="leaderBlock">
@@ -564,7 +567,7 @@ function renderImageStateControls(u){
   const btns = u.imagesLarge
     .map((_, i) => `<button type="button" class="stateBtn ${i===0 ? 'active' : ''}" data-idx="${i}">${i+1}</button>`)
     .join("");
-  return `<div class="stateRow" data-imgs='${JSON.stringify(u.imagesLarge)}'>${btns}</div>`;
+  return `<div class="stateRow" data-imgs='${safeText(JSON.stringify(u.imagesLarge))}'>${btns}</div>`;
 }
 
 // Expose globally
