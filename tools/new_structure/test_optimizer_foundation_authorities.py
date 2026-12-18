@@ -488,6 +488,14 @@ class PassiveDefinitionRegistryTests(unittest.TestCase):
         self.assertEqual(PDS.canonical_text(parse(b'{"b":1,"a":2}')), '{"a":2,"b":1}')
         self.assertEqual(PDS.source_text(parse(b'{"b":1,"a":2}')), '{"b":1,"a":2}')
 
+    def test_fixed_point_number_budget(self) -> None:
+        self.assertEqual(PDS.canonical_number("1e4095"), "1" + "0" * 4095)
+        self.assertEqual(PDS.canonical_number("-1e-4093"), "-0." + "0" * 4092 + "1")
+        self.assertEqual(PDS.canonical_number("-0e-4096"), "0")
+        for token in ("1e4096", "-1e4095", "1e-4095", "-1e-4094", "1." + "0" * 4095):
+            with self.subTest(token=token[:20]), self.assertRaisesRegex(PDS.ExactJSONError, "fixed-point number exceeds 4096"):
+                PDS.canonical_number(token)
+
     def test_nonfinite_rejected_and_duplicate_keys_preserved(self) -> None:
         for bad in (b'{"x":NaN}', b'{"x":Infinity}', b'{"x":-Infinity}'):
             with self.assertRaises(PDS.ExactJSONError):
