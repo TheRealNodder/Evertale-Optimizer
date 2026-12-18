@@ -14,7 +14,7 @@
       try{
         const originalByKey=new Map();
         source.forEach(unit=>[unit?.id,unit?.sourceId,unit?.family].map(S.clean).filter(Boolean).forEach(key=>originalByKey.set(key,unit)));
-        source=g.OptimizerEngineV2.enrichOwnedUnits(source).map(unit=>{
+        source=g.OptimizerEngineV2.enrichOwnedUnits(source,profileState).map(unit=>{
           const original=[unit?.id,unit?.sourceId,unit?.family].map(S.clean).filter(Boolean).map(key=>originalByKey.get(key)).find(Boolean)||unit;
           const tags=[...new Set([...S.arr(original?.derivedTags),...S.arr(original?.tags)].map(S.txt).filter(Boolean))];
           return{...unit,derivedTags:tags,tags:tags,__runtimeV2:{...(unit.__runtimeV2||{}),tagText:tags.map(S.keyText).join(' '),aiTags:[],v5TagsSanitized:true}};

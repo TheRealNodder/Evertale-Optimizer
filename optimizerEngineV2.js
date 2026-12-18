@@ -48,13 +48,13 @@
     return global.OptimizerRuntime && global.OptimizerRuntime.loaded ? global.OptimizerRuntime : null;
   }
 
-  function getStats(unit){
+  function getStats(unit, profileState){
     if (!unit || typeof unit !== 'object') return { atk: 0, hp: 0, spd: 0, cost: 1 };
     if (unit.__runtimeV2?.stats) return unit.__runtimeV2.stats;
     let resolved = null;
     if (global.EvertaleRosterProfiles && typeof global.EvertaleRosterProfiles.estimateUnitStats === 'function') {
       try {
-        const estimated = global.EvertaleRosterProfiles.estimateUnitStats(unit);
+        const estimated = global.EvertaleRosterProfiles.estimateUnitStats(unit, undefined, profileState);
         resolved = {
           atk: num(estimated?.atk, 0),
           hp: num(estimated?.hp, 0),
@@ -327,7 +327,10 @@
     };
   }
 
-  function enrichOwnedUnits(ownedUnits){
+  function enrichOwnedUnits(ownedUnits, profileState){
+    if (profileState === undefined) {
+      try { profileState = global.EvertaleRosterProfiles?.loadState?.(); } catch (_) {}
+    }
     const runtime = getRuntime();
     const indexes = {
       tags: runtime ? indexRuntimeTags(runtime) : new Map(),
@@ -335,7 +338,11 @@
     };
 
     return (ownedUnits || [])
-      .map(u => enrichUnit(u, indexes, runtime))
+      .map(u => {
+        const enriched = enrichUnit(u, indexes, runtime);
+        getStats(enriched, profileState);
+        return enriched;
+      })
       .sort((a, b) => (nativeUnitScore(b, {}) - nativeUnitScore(a, {})));
   }
 

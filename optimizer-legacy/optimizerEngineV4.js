@@ -90,10 +90,10 @@
   }
   function enrich(units,options){
     let rows=arr(units);
-    if(g.OptimizerEngineV2&&typeof g.OptimizerEngineV2.enrichOwnedUnits==='function'){
-      try{rows=g.OptimizerEngineV2.enrichOwnedUnits(rows)}catch{}
-    }
     const profileState=g.EvertaleRosterProfiles&&typeof g.EvertaleRosterProfiles.loadState==='function'?g.EvertaleRosterProfiles.loadState():null;
+    if(g.OptimizerEngineV2&&typeof g.OptimizerEngineV2.enrichOwnedUnits==='function'){
+      try{rows=g.OptimizerEngineV2.enrichOwnedUnits(rows,profileState)}catch{}
+    }
     const orders=rows.map(metaOrder).filter(v=>v>0),minOrder=orders.length?Math.min(...orders):0,maxOrder=orders.length?Math.max(...orders):0,span=Math.max(1,maxOrder-minOrder);
     const base=rows.map(u=>{const clone={...u},order=metaOrder(u),newer=order>0?(order-minOrder)/span:0;clone.id=txt(u?.id||u?.sourceId||u?.family||u?.name);clone.__v4={stats:stats(u,profileState),blob:tagBlob(u),ident:ident(u),entry:entry(u),meta:{order,newer}};return clone;});
     const plan=planFor(options,base);

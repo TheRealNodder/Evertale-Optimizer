@@ -16,15 +16,11 @@
     }
     return map;
   }
-  function syncFromBackup(text){
-    let parsed=null;
-    try{parsed=JSON.parse(String(text||''));}catch{return 0;}
-    const profiles=parsed&&typeof parsed.profiles==='object'?parsed.profiles:null;
-    if(!profiles)return 0;
+  function syncFromBackup(profileIds){
     const aliases=buildAliasMap();
     const owned=[];
     const seen=new Set();
-    for(const key of Object.keys(profiles)){
+    for(const key of profileIds){
       const id=aliases.get(key)||key;
       if(!id||seen.has(id))continue;
       seen.add(id);owned.push(id);
@@ -34,18 +30,8 @@
     localStorage.setItem(legacyKey,JSON.stringify(owned));
     return owned.length;
   }
-  function bind(){
-    const input=document.getElementById('rosterImportProfilesFile');
-    if(!input||input.dataset.ownedSyncBound)return;
-    input.dataset.ownedSyncBound='1';
-    input.addEventListener('change',event=>{
-      const file=event.target.files&&event.target.files[0];
-      if(!file)return;
-      const reader=new FileReader();
-      reader.onload=()=>syncFromBackup(reader.result||'');
-      reader.readAsText(file);
-    },true);
-  }
-  function wait(){bind();setTimeout(bind,250);setTimeout(bind,900);}
-  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',wait,{once:true}):wait();
+  window.addEventListener('evertaleRosterProfilesChanged',event=>{
+    const ids=event.detail?.backupProfileIds;
+    if(Array.isArray(ids)&&ids.length)syncFromBackup(ids);
+  });
 })();
