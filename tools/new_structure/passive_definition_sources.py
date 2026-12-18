@@ -24,6 +24,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from bisect import bisect_right
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
@@ -342,7 +343,7 @@ class SourceSet:
         self.definitions: Dict[str, Dict[str, List[Candidate]]] = {}
         self.identities: Dict[str, set] = {}
         self.occurrence_rows: Dict[str, List[Tuple[Any, Node]]] = {}
-        self._roots: Dict[str, Tuple[Node, bytes, str]] = {}
+        self._roots: Dict[str, Optional[Tuple[Node, bytes, str, List[Tuple[int, str]]]]] = {}
         for ns, (fname, root_key) in DEFINITION_TABLES.items():
             self.definitions[ns] = self._load_definition_table(ns, fname, root_key)
         for cat, (fname, root_key) in OCCURRENCE_TABLES.items():
@@ -390,13 +391,13 @@ class SourceSet:
     def _find(self, fname: str) -> Optional[Path]:
         return find_source_file(self.input_dir, fname)
 
-    def _root(self, fname: str) -> Optional[Tuple[Node, bytes, str]]:
+    def _root(self, fname: str) -> Optional[Tuple[Node, bytes, str, List[Tuple[int, str]]]]:
         if fname in self._roots:
             return self._roots[fname]
         path = self._find(fname)
         if path is None:
             self.diagnostics.append({"kind": "missing_source_file", "file": fname})
-            self._roots[fname] = None  # type: ignore[assignment]
+            self._roots[fname] = None
             return None
         data = path.read_bytes()
         rel = self.rel(path)
@@ -404,12 +405,12 @@ class SourceSet:
             root, dups, bom = parse_exact(data)
         except (ExactJSONError, UnicodeError, json.JSONDecodeError) as exc:
             self.diagnostics.append({"kind": "source_parse_error", "file": rel, "error": str(exc)})
-            self._roots[fname] = None  # type: ignore[assignment]
+            self._roots[fname] = None
             return None
         self.files[rel] = {"sha256": sha256_bytes(data), "bytes": len(data), "utf8Bom": bom, "duplicateObjectKeys": len(dups)}
         for offset, key in dups:
             self.diagnostics.append({"kind": "duplicate_object_key", "file": rel, "objectByteOffset": offset, "key": key})
-        self._roots[fname] = (root, data, rel)
+        self._roots[fname] = (root, data, rel, dups)
         return self._roots[fname]
 
     def _load_definition_table(self, ns: str, fname: str, root_key: str) -> Dict[str, List[Candidate]]:
@@ -417,17 +418,25 @@ class SourceSet:
         loaded = self._root(fname)
         if not loaded:
             return out
-        root, data, rel = loaded
+        root, data, rel, dups = loaded
         table = root.get(root_key)
         if table is None or table.kind != "obj":
             self.diagnostics.append({"kind": "missing_root_key", "file": rel, "rootKey": root_key})
             return out
-        for key, node in table.pairs():
-            # Duplicate definition IDs are retained as candidates. Duplicate fields
-            # INSIDE a candidate have no unique value, even if no accessor reads them.
-            duplicate_fields = [d["key"] for d in self.diagnostics
-                                if d["kind"] == "duplicate_object_key" and d["file"] == rel
-                                and node.start <= d["objectByteOffset"] < node.end]
+        pairs = table.pairs()
+        # Candidate spans are disjoint and in source order. Assign each duplicate
+        # from this file once, preserving parser order within each candidate.
+        fields_by_candidate: Dict[int, List[str]] = {}
+        if dups:
+            starts = [node.start for _, node in pairs]
+            for offset, field in dups:
+                idx = bisect_right(starts, offset) - 1
+                if idx >= 0 and offset < pairs[idx][1].end:
+                    fields_by_candidate.setdefault(idx, []).append(field)
+        for idx, (key, node) in enumerate(pairs):
+            # Repeated definition IDs stay as separate candidates. Duplicate
+            # fields inside a candidate are fatal even if no accessor reads them.
+            duplicate_fields = fields_by_candidate.get(idx)
             if duplicate_fields:
                 self.diagnostics.append({"kind": "ambiguous_record_fields", "file": rel,
                                          "pointer": json_pointer(root_key, key), "keys": duplicate_fields})
@@ -439,7 +448,7 @@ class SourceSet:
         loaded = self._root(fname)
         if not loaded:
             return []
-        root, _, rel = loaded
+        root, _, rel, _ = loaded
         table = root.get(root_key)
         if table is None or table.kind not in ("arr", "obj"):
             self.diagnostics.append({"kind": "missing_root_key", "file": rel, "rootKey": root_key})
