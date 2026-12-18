@@ -257,10 +257,10 @@ function renderUnitCard(u) {
 
         <div class="unitDetails">
   <div class="statLine">
-    <div class="stat"><strong>ATK</strong> ${atk}</div>
-    <div class="stat"><strong>HP</strong> ${hp}</div>
-    <div class="stat"><strong>SPD</strong> ${spd}</div>
-    <div class="stat"><strong>COST</strong> ${cost}</div>
+    <div class="stat"><strong>ATK</strong> ${safeText(atk)}</div>
+    <div class="stat"><strong>HP</strong> ${safeText(hp)}</div>
+    <div class="stat"><strong>SPD</strong> ${safeText(spd)}</div>
+    <div class="stat"><strong>COST</strong> ${safeText(cost)}</div>
   </div>
 
   <div class="leaderBlock">
