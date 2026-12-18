@@ -24,9 +24,9 @@
   };
   const PLAN_ALIAS={auto:"",atkBuff:"offense",hpBuff:"guardian",defense:"guardian",cleanse:"heal",stealth:"turn",spirit:"turn",charge:"offense"};
 
-  function getStats(u){
+  function getStats(u,profileState){
     if(g.EvertaleRosterProfiles&&typeof g.EvertaleRosterProfiles.estimateUnitStats==="function"){
-      try{const s=g.EvertaleRosterProfiles.estimateUnitStats(u);return{atk:num(s?.atk),hp:num(s?.hp),spd:num(s?.spd),cost:Math.max(1,num(s?.cost,1)),power:num(s?.power||s?.unitPower)}}catch(_){ }
+      try{const s=g.EvertaleRosterProfiles.estimateUnitStats(u,undefined,profileState);return{atk:num(s?.atk),hp:num(s?.hp),spd:num(s?.spd),cost:Math.max(1,num(s?.cost,1)),power:num(s?.power||s?.unitPower)}}catch(_){ }
     }
     const s=u?.stats||{};
     return{atk:num(s.atk??u?.atk),hp:num(s.hp??u?.hp),spd:num(s.spd??u?.spd),cost:Math.max(1,num(s.cost??u?.cost,1)),power:num(u?.power||u?.unitPower)};
@@ -72,11 +72,12 @@
   function identity(u){return{entry:entryPrefix(u),family:familyKey(u),name:nameKey(u),id:text(u?.id||u?.sourceId||entryPrefix(u))};}
 
   function enrichUnits(units,options){
-    let rows=asArray(units);
+    let rows=asArray(units),profileState;
+    try{profileState=g.EvertaleRosterProfiles?.loadState?.()}catch(_){ }
     if(g.OptimizerEngineV2&&typeof g.OptimizerEngineV2.enrichOwnedUnits==="function"){
-      try{rows=g.OptimizerEngineV2.enrichOwnedUnits(rows)}catch(_){ }
+      try{rows=g.OptimizerEngineV2.enrichOwnedUnits(rows,profileState)}catch(_){ }
     }
-    return rows.map(u=>{const st=getStats(u);const id=identity(u);const tags=tagSet(u);const tagText=[...tags].join(" ");const clone={...u,__v3:{stats:st,id,tags,tagText}};clone.id=text(u?.id||u?.sourceId||id.entry);clone.__v3.base=unitScore(clone,options||{});return clone;}).sort((a,b)=>(b.__v3.base-a.__v3.base)||identity(a).entry.localeCompare(identity(b).entry));
+    return rows.map(u=>{const st=getStats(u,profileState);const id=identity(u);const tags=tagSet(u);const tagText=[...tags].join(" ");const clone={...u,__v3:{stats:st,id,tags,tagText}};clone.id=text(u?.id||u?.sourceId||id.entry);clone.__v3.base=unitScore(clone,options||{});return clone;}).sort((a,b)=>(b.__v3.base-a.__v3.base)||identity(a).entry.localeCompare(identity(b).entry));
   }
 
   function unitScore(u,options){

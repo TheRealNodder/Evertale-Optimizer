@@ -159,6 +159,13 @@
   function importProfiles(event) {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
+    event.target.value = "";
+    try {
+      Store.checkBackupSize(file.size);
+    } catch (err) {
+      alert(err.message);
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       try {

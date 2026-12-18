@@ -14,6 +14,9 @@
     fellowshipAtk: 750
   };
 
+  // Leaves room for a formatted full-catalog export while bounding import work.
+  const MAX_BACKUP_BYTES = 1024 * 1024;
+
   const AWAKENING = [1.00, 1.22, 1.44, 1.66, 1.88];
 
   function safeParse(raw, fallback) {
@@ -44,6 +47,32 @@
     };
   }
 
+  function isRecord(value) {
+    return value !== null && typeof value === "object" && !Array.isArray(value);
+  }
+
+  function normalizeAccount(account) {
+    const source = isRecord(account) ? account : {};
+    function integer(key, min, max) {
+      const value = source[key];
+      // Allow short numeric strings from older backups without coercing large
+      // strings or objects, including values already in localStorage.
+      if (typeof value !== "number" && !(typeof value === "string" && value.length <= 64)) {
+        return ACCOUNT_DEFAULTS[key];
+      }
+      return Math.round(clamp(value, min, max));
+    }
+    return {
+      playerLevel: integer("playerLevel", 1, 300),
+      fellowshipEnabled: typeof source.fellowshipEnabled === "boolean"
+        ? source.fellowshipEnabled : ACCOUNT_DEFAULTS.fellowshipEnabled,
+      fellowshipHp: integer("fellowshipHp", 0, 999999),
+      fellowshipAtk: integer("fellowshipAtk", 0, 999999),
+      // The runtime stat engine supports account-level equipment defaults.
+      ...(isRecord(source.gear) ? { gear: source.gear } : {})
+    };
+  }
+
   function loadState() {
     const parsed = safeParse(localStorage.getItem(PROFILE_KEY), null);
     if (!parsed || typeof parsed !== "object") {
@@ -51,7 +80,7 @@
     }
     return {
       version: 1,
-      account: { ...ACCOUNT_DEFAULTS, ...(parsed.account || {}) },
+      account: normalizeAccount(parsed.account),
       profiles: parsed.profiles && typeof parsed.profiles === "object" ? parsed.profiles : {}
     };
   }
@@ -71,11 +100,7 @@
 
   function saveAccount(patch) {
     const s = loadState();
-    s.account = { ...ACCOUNT_DEFAULTS, ...(s.account || {}), ...(patch || {}) };
-    s.account.playerLevel = Math.round(clamp(s.account.playerLevel, 1, 300));
-    s.account.fellowshipHp = Math.round(clamp(s.account.fellowshipHp, 0, 999999));
-    s.account.fellowshipAtk = Math.round(clamp(s.account.fellowshipAtk, 0, 999999));
-    s.account.fellowshipEnabled = !!s.account.fellowshipEnabled;
+    s.account = normalizeAccount({ ...s.account, ...(patch || {}) });
     saveState(s);
     return s.account;
   }
@@ -280,15 +305,25 @@
     return JSON.stringify(loadState(), null, 2);
   }
 
+  function checkBackupSize(bytes) {
+    if (bytes > MAX_BACKUP_BYTES) throw new Error("Roster profile backups must be 1 MiB or smaller.");
+  }
+
   function importText(text) {
+    if (typeof text !== "string") throw new Error("Import file is not valid roster profile JSON.");
+    checkBackupSize(text.length);
+    checkBackupSize(new Blob([text]).size);
     const parsed = safeParse(text, null);
-    if (!parsed || typeof parsed !== "object") throw new Error("Import file is not valid roster profile JSON.");
+    if (!isRecord(parsed) || (parsed.account != null && !isRecord(parsed.account))
+        || (parsed.profiles != null && !isRecord(parsed.profiles))) {
+      throw new Error("Import file is not valid roster profile JSON.");
+    }
     const next = {
       version: 1,
-      account: { ...ACCOUNT_DEFAULTS, ...(parsed.account || {}) },
-      profiles: parsed.profiles && typeof parsed.profiles === "object" ? parsed.profiles : {}
+      account: normalizeAccount(parsed.account),
+      profiles: parsed.profiles || {}
     };
-    saveState(next);
+    saveState(next, { backupProfileIds: Object.keys(next.profiles) });
     return next;
   }
 
@@ -363,6 +398,7 @@
     applyToUnit,
     exportText,
     importText,
+    checkBackupSize,
     applyReviewedImport,
     limitBreakMultiplier,
     boostFlat,
