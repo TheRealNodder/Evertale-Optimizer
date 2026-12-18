@@ -256,7 +256,19 @@
     const activeIdx=syncCardState(card,currentIndex(card),false);
     const img=q('.unitThumb img',card);const src=img?.getAttribute('src')||img?.src||'';
     const art=$('v2FeatureArt');
-    if(art&&src){const hero=q('img',art);if(hero){if(hero.getAttribute('src')!==src)hero.setAttribute('src',src);}else art.innerHTML=`<img src="${src}" alt="" loading="lazy" decoding="async">`;}
+    if(art&&src){
+      const hero=q('img',art);
+      if(hero){
+        if(hero.getAttribute('src')!==src)hero.setAttribute('src',src);
+      }else{
+        const nextHero=document.createElement('img');
+        nextHero.alt='';
+        nextHero.loading='lazy';
+        nextHero.decoding='async';
+        nextHero.setAttribute('src',src);
+        art.replaceChildren(nextHero);
+      }
+    }
     setText('v2Kind',card.getAttribute('data-kind')||'Catalog');
     setText('v2Name',text('.unitName',card)||'Unknown');
     setText('v2Title',text('.unitTitle',card)||'');
