@@ -832,6 +832,23 @@ class PassiveReviewRegressionTests(unittest.TestCase):
         with self.assertRaisesRegex(PDS.ExactJSONError, "ambiguous duplicate field"):
             node.get("stackName")
 
+    def test_duplicate_diagnostics_keep_candidate_boundaries_and_parser_order(self) -> None:
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            raw = Path(tmp)
+            self.fixtures(raw, b'{"Buff":{"A":{},"A":{"outer":0,"outer":[{"inner":1,"inner":2}]},'
+                          b'"Clean":{}},"outside":{"unrelated":0,"unrelated":1}}')
+            (raw / "AttackScalor.json").write_bytes(b'{"AttackScalor":{"Clean":{"value":0}}}')
+            sources = PDS.SourceSet(raw)
+            self.assertEqual([c.ordinal for c in sources.definitions["Buff"]["A"]], [0, 1])
+            self.assertEqual([d["key"] for d in sources.diagnostics if d["kind"] == "duplicate_object_key"],
+                             ["inner", "outer", "A", "unrelated"])
+            self.assertEqual([d for d in sources.diagnostics if d["kind"] == "ambiguous_record_fields"],
+                             [{"kind": "ambiguous_record_fields", "file": "external/Buff.json",
+                               "pointer": "/Buff/A", "keys": ["inner", "outer"]}])
+            with self.assertRaisesRegex(PDS.ExactJSONError, "ambiguous_record_fields"):
+                sources.ensure_valid()
+
     def test_fatal_sources_produce_no_digest_and_preserve_existing_output(self) -> None:
         import tempfile, subprocess, sys
         writer = Path(__file__).with_name("build_passive_definition_registry.py")
