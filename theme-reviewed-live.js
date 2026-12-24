@@ -2,7 +2,30 @@
 (function(w,d){
 'use strict';
 const root=d.documentElement;
+/* The seven Evertale element themes show their own scenery; elemental-themes.css supplies the picture. */
+const ELEMENT_ICON={cinderfall:'Fire',undertow:'Water',frostbite:'Water',thunderwake:'Storm',worldroot:'Earth',dawnspire:'Light',voidcrown:'Dark'};
+function elementBanner(main){
+ const make=(tag,name)=>{const node=d.createElement(tag);if(name)node.className=name;return node;};
+ const hero=make('section','reviewedThemeBanner elementBanner');hero.hidden=true;
+ const art=make('div','elementBanner__art'),light=make('div','elementBanner__light');
+ art.setAttribute('aria-hidden','true');light.setAttribute('aria-hidden','true');
+ const copy=make('div','reviewedThemeBanner__copy'),group=make('span'),icon=make('img'),element=make('b'),heading=make('h2');
+ icon.alt='';icon.width=icon.height=30;icon.onerror=()=>{icon.hidden=true;};
+ const toggle=make('button','themeMotionToggle reviewedThemeBanner__motion');toggle.type='button';
+ group.append(icon,element);copy.append(group,heading);hero.append(art,light,copy,toggle);
+ w.EvertaleTheme.bindMotionControl(toggle);main.prepend(hero);
+ const sync=()=>{
+  const theme=w.EvertaleTheme.getActiveTheme(),name=ELEMENT_ICON[theme?.key];
+  hero.hidden=!name;if(!name||hero.dataset.element===theme.key)return;
+  const [kind,title]=String(theme.label).split(' · ');
+  hero.dataset.element=theme.key;icon.hidden=false;icon.src='https://ik.imagekit.io/r8fsa98s9/UI/'+name+'.png';
+  element.textContent='Evertale · '+kind;heading.textContent=title||theme.label;hero.setAttribute('aria-label',heading.textContent+' scenery');
+ };
+ d.addEventListener('evertale:theme-applied',sync);sync();
+}
 function boot(){
+ const page=d.querySelector('main.page');
+ if(page&&w.EvertaleTheme)elementBanner(page);
  const effects=w.PageAtmosphere, renderer=w.EvertaleReviewedBanner, holidays=w.EvertaleHolidayArt, seasons=w.EvertaleSeasonArt;
  const main=d.querySelector('main.page');
  if(!main||!effects||!renderer||!w.EvertaleTheme)return;
@@ -11,6 +34,12 @@ function boot(){
  const backdrop=d.createElement('div');backdrop.id='reviewedHolidayBackdrop';backdrop.hidden=true;backdrop.setAttribute('aria-hidden','true');
  const hero=d.createElement('section');hero.className='reviewedThemeBanner';hero.hidden=true;
  const banner=d.createElement('canvas');banner.width=1200;banner.height=600;banner.setAttribute('aria-hidden','true');
+ // The banner is composed on a 1200x600 stage; only the number of drawn pixels follows the screen.
+ const sharpen=()=>{
+  const wanted=banner.clientWidth*(w.devicePixelRatio||1)/1200, k=W<700?1:Math.max(1,Math.min(1.75,Math.ceil(wanted*4)/4));
+  if(banner.width===1200*k)return;
+  banner.width=1200*k;banner.height=600*k;banner.getContext('2d').setTransform(k,0,0,k,0,0);
+ };
  const copy=d.createElement('div');copy.className='reviewedThemeBanner__copy';
  const group=d.createElement('span'),heading=d.createElement('h2'),caption=d.createElement('p');
  const credits=d.createElement('a');credits.className='reviewedThemeBanner__credit';
@@ -21,7 +50,7 @@ function boot(){
  main.prepend(hero);d.body.append(backdrop,canvas);
  const drawBanner=renderer.create(banner,(key)=>{
    if(key!==current?.key)return;
-   root.setAttribute('data-reviewed-banner',key);hero.hidden=false;
+   root.setAttribute('data-reviewed-banner',key);hero.hidden=false;sharpen();
    draw();
  });
  if(!drawBanner){hero.remove();backdrop.remove();canvas.remove();return;}
@@ -61,7 +90,7 @@ function boot(){
   if(current){
    root.setAttribute('data-page-art',current.key);
    const row=renderer.get(current.key);
-   if(row){group.textContent=row.group;heading.textContent=row.label;caption.textContent=row.title;hero.setAttribute('aria-label',row.label+' artwork');}
+   if(row){hero.style.setProperty('--banner-scene','url("'+(row.real||row.bg)+'")');group.textContent=row.group;heading.textContent=row.label;caption.textContent=row.title;hero.setAttribute('aria-label',row.label+' artwork');}
    t=current.season?3:2.7;bannerInView=true;drawBanner.select(current.key);
   }else{root.removeAttribute('data-page-art');drawBanner.select(null);}
   motion();
@@ -69,7 +98,7 @@ function boot(){
  function resize(){
    W=w.innerWidth;H=w.innerHeight;
    const scale=Math.min(w.devicePixelRatio||1,W<700?1.2:1.5);
-   canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);ctx.setTransform(scale,0,0,scale,0,0);draw();
+   canvas.width=Math.round(W*scale);canvas.height=Math.round(H*scale);ctx.setTransform(scale,0,0,scale,0,0);if(!hero.hidden)sharpen();draw();
  }
  if('IntersectionObserver' in w)new IntersectionObserver(([entry])=>{bannerInView=entry.isIntersecting;if(bannerInView)draw();}).observe(hero);
  d.addEventListener('evertale:theme-applied',sync);

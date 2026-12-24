@@ -8,6 +8,13 @@ html[data-reviewed-banner] main.page> :is(.pokemonEncounter,.gameAmbientEdition)
 .reviewedThemeBanner{position:relative;isolation:isolate;overflow:hidden;margin:0 0 16px;
   block-size:clamp(158px,32vw,390px);border:1px solid #7898b164;border-radius:16px;background:#0b1220;color:#fff}
 .reviewedThemeBanner canvas{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
+/* Wide screens: keep the whole 2:1 picture instead of cropping heads and feet; the same scenery fills the rest. */
+@media(min-width:861px){
+  .reviewedThemeBanner::before{content:"";position:absolute;inset:-28px;z-index:-1;filter:blur(16px) saturate(1.1);
+    background:linear-gradient(90deg,#07101bd9,#07101b9e 45%,#07101b59),var(--banner-scene) 100% 42%/cover}
+  .reviewedThemeBanner canvas{position:absolute;inset:0 0 0 auto;width:auto;aspect-ratio:2/1;object-fit:fill;
+    mask-image:linear-gradient(90deg,#0000 26%,#0005 38%,#000c 50%,#000 60%)}
+}
 .reviewedThemeBanner__copy{position:absolute;top:50%;left:5%;width:46%;transform:translateY(-50%);text-shadow:0 2px 8px #000}
 .reviewedThemeBanner__copy span{color:var(--site-theme-ink,#dcf3ff);text-transform:uppercase;font:800 clamp(8px,1.1vw,11px)/1.25 system-ui;letter-spacing:.16em}
 .reviewedThemeBanner__copy h2{margin:6px 0;font:900 clamp(22px,4vw,52px)/1 system-ui;letter-spacing:-.045em;text-wrap:balance}
@@ -38,3 +45,28 @@ html:is([data-reviewed-holiday],[data-reviewed-season]) #siteThemeFx{visibility:
 html:is([data-reviewed-holiday],[data-reviewed-season]) #pageAtmosphere{mask-image:none;opacity:1}
 @media(max-width:720px){html[data-reviewed-holiday="halloween"] #reviewedHolidayBackdrop{background-position:83% 50%}}
 @media(max-width:580px) and (orientation:portrait){html[data-reviewed-season] #reviewedHolidayBackdrop{background-image:var(--reviewed-portrait)}}
+
+/* Evertale element banners: the theme's own scene, one slow drift and one light matched to it. */
+.elementBanner::before{content:none}
+.elementBanner__art,.elementBanner__light{position:absolute;pointer-events:none}
+.elementBanner__art{inset:-1.5%;background:var(--elemental-art) 50% var(--scene-y,40%)/cover;filter:saturate(1.1) contrast(1.05) brightness(var(--scene-light,1.06));
+  animation:elementBannerDrift 48s linear infinite}
+.elementBanner__light{inset:0;mix-blend-mode:screen;background:radial-gradient(circle at var(--glow-at,80% 50%),color-mix(in srgb,var(--elemental-secondary,#fff) 62%,transparent),transparent var(--glow-size,26%));
+  opacity:.3;animation:elementBannerGlow 7s ease-in-out infinite}
+.elementBanner::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#060b14d9,#060b1480 30%,#060b1400 56%)}
+.elementBanner .reviewedThemeBanner__copy{z-index:1}
+.elementBanner .reviewedThemeBanner__copy span{display:flex;align-items:center;gap:9px;color:color-mix(in srgb,var(--elemental-secondary,#fff) 70%,#fff)}
+.elementBanner .reviewedThemeBanner__copy img{width:clamp(18px,2.4vw,32px);height:auto;object-fit:contain}
+.elementBanner[data-element="cinderfall"]{--scene-y:78%;--glow-at:88% 62%}
+.elementBanner[data-element="undertow"]{--scene-y:28%;--glow-at:58% 0%;--glow-size:34%}
+.elementBanner[data-element="frostbite"]{--scene-y:50%;--glow-at:66% 6%}
+.elementBanner[data-element="thunderwake"]{--scene-y:30%;--glow-at:85% 38%;--glow-size:22%}
+.elementBanner[data-element="worldroot"]{--scene-y:42%;--glow-at:66% 4%;--glow-size:32%}
+.elementBanner[data-element="dawnspire"]{--scene-y:40%;--scene-light:.86;--glow-at:69% 70%;--glow-size:20%}
+.elementBanner[data-element="voidcrown"]{--scene-y:1%;--scene-light:1.14;--glow-at:82% 66%}
+.elementBanner[data-element="thunderwake"] .elementBanner__light{animation:elementBannerFlash 9s linear infinite}
+@keyframes elementBannerDrift{0%,100%{transform:translate3d(.5%,0,0)}25%{transform:translate3d(0,.5%,0)}50%{transform:translate3d(-.5%,0,0)}75%{transform:translate3d(0,-.5%,0)}}
+@keyframes elementBannerGlow{0%,100%{opacity:.16}50%{opacity:.46}}
+@keyframes elementBannerFlash{0%,58%,100%{opacity:.1}63%{opacity:.5}70%{opacity:.2}76%{opacity:.42}90%{opacity:.12}}
+html[data-theme-motion="paused"] :is(.elementBanner__art,.elementBanner__light){animation-play-state:paused}
+@media(prefers-reduced-motion:reduce){.elementBanner__art,.elementBanner__light{animation:none}}

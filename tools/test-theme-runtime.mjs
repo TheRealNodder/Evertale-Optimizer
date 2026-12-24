@@ -198,7 +198,7 @@ check(!/\balternate\b/i.test(elementalCss),'Elemental CSS contains a rubberbandi
 check(/elementalArtOrbit/.test(elementalCss)&&/elementalSpin/.test(elementalCss),'Elemental CSS is missing its closed-loop motion authorities');
 check(/elementalRise/.test(elementalCss)&&/elementalRain/.test(elementalCss)&&/elementalSnow/.test(elementalCss),'Elemental CSS is missing an off-screen particle loop');
 check(/requestAnimationFrame/.test(elementalSource),'Elemental depth response is not frame-scheduled');
-check(/elemental-themes\.js\?v=3/.test(routeSource),'Theme route authority does not load the elemental compositor');
+check(/elemental-themes\.js\?v=4/.test(routeSource),'Theme route authority does not load the elemental compositor');
 for(const key of expectedElemental){
   const asset=path.join(root,'assets','themes','elemental',`${key}.png`);
   check(fs.existsSync(asset),`Missing elemental background: ${key}.png`);

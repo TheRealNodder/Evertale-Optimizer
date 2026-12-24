@@ -77,7 +77,7 @@
     }
 
     const script=document.createElement('script');
-    script.src='./elemental-themes.js?v=3';
+    script.src='./elemental-themes.js?v=4';
     script.defer=true;
     script.addEventListener('load',ready,{once:true});
     script.addEventListener('error',ready,{once:true});

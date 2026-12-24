@@ -29,7 +29,7 @@
     const link=d.createElement('link');
     link.id=CSS_ID;
     link.rel='stylesheet';
-    link.href='./elemental-themes.css?v=3';
+    link.href='./elemental-themes.css?v=4';
     d.head.appendChild(link);
   }
 
