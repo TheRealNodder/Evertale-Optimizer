@@ -31,6 +31,7 @@ FAST_POST_PIPELINE_STEPS = [
     "runtime_optimizer_trace.py",
     "validate_entries.py",
     "audit_master_field_contract.py",
+    "add_new_synergy_pairs.py",
 ]
 
 ORDER_REPORTS = {

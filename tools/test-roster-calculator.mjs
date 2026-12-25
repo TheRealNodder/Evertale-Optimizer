@@ -28,6 +28,22 @@ test("maxed Aria matches the published worked example", () => {
   assert.ok(Math.abs(hp - 277545) <= 1 && Math.abs(atk - 55733) <= 1, `${hp} / ${atk}`);
 });
 
+test("a level 80 five-star Odin matches the in-game screen", () => {
+  const r = engine.calculateUnit(unit("OdinDark01", "OdinDark02"), { level: 80, boost: 2, stateIndex: -1 }, account);
+  assert.deepEqual([r.hp, r.atk, r.power], [12279, 2600, 303348]);
+});
+
+test("the form follows the level unless one is chosen", () => {
+  const odin = unit("OdinDark01", "OdinDark02");
+  const form = profile => engine.calculateUnit(odin, profile, account).stateSourceId;
+  assert.deepEqual([80, 81, 200].map(level => form({ level })), ["OdinDark01", "OdinDark02", "OdinDark02"]);
+  assert.equal(form({ level: 80, stateIndex: 1 }), "OdinDark02");
+});
+
+test("a maxed R unit matches the published stats", () => {
+  assert.deepEqual(stats(unit("RedScarfFrog02"), { level: 160, awakening: 4, potential: 100, boost: 300, ascensionOverride: false }), [117649, 24018]);
+});
+
 test("Venus matches the saved formula check", () => {
   const build = { level: 120, awakening: 4, potential: 20.16, boost: 148, mastery: 21 };
   assert.deepEqual(stats(unit("VenusRegular01", "VenusRegular02"), build), [84952, 16054]);

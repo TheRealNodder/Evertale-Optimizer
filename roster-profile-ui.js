@@ -87,7 +87,7 @@
       </div>
 
       <div class="rosterDisclaimer">
-        Simple mode keeps fellowship and ownership controls visible. Advanced mode opens level, boost, and ascension editing.
+        Simple mode keeps fellowship and ownership controls visible. Advanced mode opens level, boost, and ascension editing. Unit estimates match the in-game unit screen, without fellowship.
       </div>
     `;
 
@@ -219,7 +219,7 @@
     const states = unitStates(unit);
     const highestSelected = selectedIndex < 0 || !states[selectedIndex];
     return [
-      `<option value="-1" ${highestSelected ? "selected" : ""}>Highest State</option>`,
+      `<option value="-1" ${highestSelected ? "selected" : ""}>Auto</option>`,
       ...states.map((row, index) => {
         const label = esc(row.label || fallbackStateLabel(row, index));
         return `<option value="${index}" ${selectedIndex === index ? "selected" : ""}>${label}</option>`;
@@ -351,12 +351,16 @@
     if (!preview) return;
     const estimated = Store.estimateUnitStats(unit);
     const stateText = estimated.stateLabel || (Number(estimated.stateIndex) >= 0 ? `State ${Number(estimated.stateIndex) + 1}` : "Highest");
+    // The in-game unit screen leaves fellowship buffs out, so show them separately.
+    const account = Store.getAccount();
+    const fellowship = account.fellowshipEnabled ? { hp: Number(account.fellowshipHp) || 0, atk: Number(account.fellowshipAtk) || 0 } : { hp: 0, atk: 0 };
     preview.innerHTML = `
       <span><strong>State</strong> ${esc(stateText)}</span>
-      <span><strong>Est. ATK</strong> ${Math.round(estimated.atk).toLocaleString()}</span>
-      <span><strong>Est. HP</strong> ${Math.round(estimated.hp).toLocaleString()}</span>
+      <span><strong>Est. ATK</strong> ${Math.round(estimated.atk - fellowship.atk).toLocaleString()}</span>
+      <span><strong>Est. HP</strong> ${Math.round(estimated.hp - fellowship.hp).toLocaleString()}</span>
       <span><strong>Power</strong> ${Math.round(estimated.power).toLocaleString()}</span>
       <span><strong>Asc.</strong> ${estimated.ascended ? "Yes" : "No"}</span>
+      ${fellowship.hp || fellowship.atk ? `<span><strong>With fellowship</strong> ATK ${Math.round(estimated.atk).toLocaleString()} / HP ${Math.round(estimated.hp).toLocaleString()}</span>` : ``}
       ${estimated.isEstimated ? `<span class="warn">Estimated seed</span>` : ``}
     `;
   }
