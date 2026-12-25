@@ -1,6 +1,6 @@
 {
 	"Version": 23,
-	"Time": 1796277987,
+	"Time": 1798006731,
 	"AbilityConfig": {
 		"StunSingle200A": {
 			"class": "AbilityConfig",
@@ -50285,6 +50285,465 @@
 			"abilityEffect": "MerlinModernFinalCrush1",
 			"recommendEffectWhenUsable": -2,
 			"useCondition": "2EnemiesIsBlackBurnAndNotInstantCooldown"
+		},
+		"SingleAttackAOdinDarkBoss": {
+			"class": "AbilityConfig",
+			"targetingData": "1Enemy",
+			"components": ["Damage","ApplyBuff","ApplyBuff","ApplyBuff"],
+			"componentOverrides": [{
+				"applyToTargetType": "Enemy",
+				"damageBoosts": ["RegularAttackDamageBoost"],
+				"damageFlags": ["IgnoreArmor","HardIgnoreBlockDeath"],
+				"drainPercent": 0.01,
+				"drainEffect": "MerlinSelfHeal1"
+			},{
+				"buffs": ["DontPickMeBuffOdinDark"],
+				"applyToTargetType": "Enemy",
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			},{
+				"buffs": ["GoodGirlBuffCounter"],
+				"buffBackMode": true,
+				"applyConditions": "IsPoisoned",
+				"applyToTargetOnly": true,
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			},{
+				"buffs": ["Steal1SpiritForEachPoisonedEnemyOdinDarkEBB"],
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true
+			}],
+			"enemyEventType": "Hit",
+			"sourceEventType": "Finish",
+			"abilityEffect": "OdinDarkAttack1",
+			"attackScalors": ["GoodIfGain1GoodBuff","GoodIfGain2GoodBuff","GoodIfGain3GoodBuff","GoodIfGain4GoodBuff","GoodIfGain5GoodBuff"],
+			"conditionedAbilityEffects": ["OdinDarkAttack1","OdinDarkAttack1","OdinDarkAttack1","OdinDarkAttack1","OdinDarkAttack1"],
+			"recommendEffectWhenUsable": -1
+		},
+		"SpecialAttackAOdinDarkBoss": {
+			"class": "AbilityConfig",
+			"targetingData": "AllEnemy",
+			"components": ["Damage","ApplyBuff","ApplyBuff","ApplyBuff"],
+			"componentOverrides": [{
+				"damageBoosts": ["RegularAttackDamageBoost"],
+				"damageFlags": ["IgnoreArmor","HardIgnoreBlockDeath"],
+				"applyToTargetType": "Enemy",
+				"drainPercent": 0.01,
+				"drainEffect": "MerlinSelfHeal1"
+			},{
+				"buffs": ["HypnotizeMultipleEnemy"],
+				"applyToTargetType": "Enemy",
+				"applyConditions": "IsPoisonedNoPloyingEnemy",
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			},{
+				"buffs": ["GoodGirlBuffCounter"],
+				"buffBackMode": true,
+				"applyConditions": "IsPoisoned",
+				"applyToTargetOnly": true,
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			},{
+				"buffs": ["HypnotizeSelf","UsedAbilityCounter","OdinDarkBossActive2Cooldown50"],
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			}],
+			"enemyEventType": "Hit",
+			"sourceEventType": "Finish",
+			"abilityEffect": "OdinDarkSp",
+			"attackScalors": ["GoodIfUsedOnce","GoodIfUsedTwice","GoodIfUsedThrice"],
+			"conditionedAbilityEffects": ["OdinDarkSp","OdinDarkSp","OdinDarkSp"],
+			"recommendEffectWhenUsable": 1,
+			"useCondition": "NotInstantCooldownAnd2EnemiesPoisoned"
+		},
+		"EnemyBuffAOdinDarkBoss": {
+			"class": "AbilityConfig",
+			"targetingData": "AllEnemy",
+			"components": ["ApplyBuff","ApplyBuff"],
+			"componentOverrides": [{
+				"buffs": ["RemovePoisonImmunityOnce","RemoveBurn","MegaPoison"],
+				"applyToTargetType": "Enemy"
+			},{
+				"buffs": ["OdinDarkBossActive3Cooldown25"],
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			}],
+			"enemyEventType": "Hit",
+			"sourceEventType": "Finish",
+			"abilityEffect": "OdinDarkBuff",
+			"flags": ["Poisoner","NoDamage"],
+			"useCondition": "NotInstantCooldown2"
+		},
+		"SingleAttackAFafnirRegularBoss": {
+			"class": "AbilityConfig",
+			"targetingData": "1Enemy",
+			"components": ["Damage","ApplyBuff"],
+			"componentOverrides": [{
+				"damageBoosts": ["RegularAttackDamageBoost"],
+				"damageFlags": ["HardIgnoreBlockDeath","IgnoreArmor"],
+				"applyToTargetType": "Enemy"
+			},{
+				"buffs": ["GrantTurnFafnirRegularBoss"],
+				"buffBackMode": true,
+				"applyConditions": "IsPoisoned",
+				"applyToTargetOnly": true,
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			}],
+			"enemyEventType": "Hit",
+			"sourceEventType": "Finish",
+			"abilityEffect": "FafnirAttack1",
+			"recommendEffectWhenUsable": -1
+		},
+		"AllyBuffAFafnirRegularBoss": {
+			"class": "AbilityConfig",
+			"targetingData": "AllAlly",
+			"components": ["ApplyBuff","ApplyBuff"],
+			"componentOverrides": [{
+				"buffs": ["SuperStealth","StealthShieldOnce"],
+				"applyToTargetType": "Friendly",
+				"showMissConditions": "ShowNoMiss"
+			},{
+				"buffs": ["FortifyFor3Attacks"],
+				"applyToTargetType": "Friendly",
+				"applyConditions": "Kills1",
+				"skipAbilityEffect": true,
+				"showMissConditions": "IsSleeping"
+			},{
+				"buffs": ["MoveJustUsed"],
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true
+			}],
+			"sourceEventType": "Finish",
+			"friendlyEventType": "Finish",
+			"recommendEffectWhenUsable": 1,
+			"abilityEffect": "FafnirBuff",
+			"flags": ["NoDamage"],
+			"useCondition": "2AlliesDontHaveStealth"
+		},
+		"SpecialAttackAFafnirRegularBoss": {
+			"class": "AbilityConfig",
+			"targetingData": "2RandomEnemy",
+			"components": ["Damage","ApplyBuff","ApplyBuff","ApplyBuff"],
+			"componentOverrides": [{
+				"damageBoosts": ["RegularAttackDamageBoost"],
+				"damageFlags": ["IgnoreArmor"],
+				"applyToTargetType": "Enemy"
+			},{
+				"buffs": ["RemoveBurn","MegaPoison","BurnImmunityTempForRevenge"],
+				"applyToTargetType": "Enemy",
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			},{
+				"buffs": ["HijikataCounter","HijikataCounterFuseAfterTime"],
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true
+			},{
+				"buffs": ["FafnirRegularBossActive3Cooldown50"],
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true,
+				"applyConditions": "IsHijikataCharged2",
+				"showMissConditions": "ShowNoMiss"
+			}],
+			"enemyEventType": "Hit",
+			"sourceEventType": "Finish",
+			"flags": ["Poisoner","PoisonChance"],
+			"abilityEffect": "FafnirSP",
+			"useCondition": "NotInstantCooldownAnd2EnemiesIsNotPoisoned"
+		},
+		"SingleAttackABrunhildRegularBoss": {
+			"class": "AbilityConfig",
+			"targetingData": "RandomEnemy",
+			"components": ["Damage","ApplyBuff","ApplyBuff"],
+			"componentOverrides": [{
+				"damageBoosts": ["RegularAttackDamageBoost"],
+				"damageFlags": ["IgnoreArmor"],
+				"applyToTargetType": "Enemy"
+			},{
+				"buffs": ["InstantKillAndCreditSource"],
+				"applyConditions": "On10PercentMaxHPIsNotBossAndNotMirage",
+				"applyToTargetType": "Enemy",
+				"showMissConditions": "ShowNoMiss",
+				"skipAbilityEffect": true,
+				"buffAppliedEffects": ["InstantdeathRed1"]
+			},{
+				"buffs": ["RemovePoison","RemoveBurn","SleepImmunityOnce","PoisonImmunityOnce","BurnImmunityOnce"],
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true
+			}],
+			"enemyEventType": "Hit",
+			"sourceEventType": "Finish",
+			"abilityEffect": "BrunhildAttack",
+			"recommendEffectWhenUsable": -1
+		},
+		"EnemyBuffABrunhildRegularBoss": {
+			"class": "AbilityConfig",
+			"targetingData": "AllEnemy",
+			"components": ["ApplyBuff", "ApplyBuff", "ApplyBuff","ApplyBuff", "ApplyBuff", "ApplyBuff"],
+			"componentOverrides": [{
+				"buffs": ["SpiritDrainD"],
+				"applyToTargetType": "Enemy"
+			},{
+				"buffs": ["InstantKillImmunityOnce"],
+				"buffBackMode": true,
+				"applyConditions": "IsInstantKillImmunityOnce",
+				"applyToTargetOnly": true,
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			},{
+				"buffs": ["StealthShieldOnce"],
+				"buffBackMode": true,
+				"applyConditions": "IsStealthShield",
+				"applyToTargetOnly": true,
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			},{
+				"buffs": ["PoisonImmunityOnce"],
+				"buffBackMode": true,
+				"applyConditions": "IsPoisonImmunityOnce",
+				"applyToTargetOnly": true,
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			},{
+				"buffs": ["RemoveInstantKillImmunityOnce","RemoveStealthShieldOnce","RemovePoisonImmunityOnce"],
+				"applyToTargetType": "Enemy",
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"	
+			},{
+				"buffs": ["MegaPoison2RandomEnemiesEBB","BrunhildRegularBossActive2Cooldown50"],
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true
+			}],
+			"enemyEventType": "Hit",
+			"sourceEventType": "Finish",
+			"abilityEffect": "BrunhildAbility1",
+			"flags": ["NoDamage","StealItem","Poisoner"],
+			"recommendEffectWhenUsable": 1,
+			"useCondition": "NotInstantCooldown"
+		},
+		"BigBuffABrunhildRegularBoss": {
+			"class": "AbilityConfig",
+			"targetingData": "AllAlly",
+			"components": ["ApplyBuff","ApplyBuff"],
+			"componentOverrides": [{
+				"buffs": ["EmptyPlaceholder"],
+				"applyToTargetType": "Friendly",
+				"showMissConditions": "ShowNoMiss"
+			},{
+				"buffs": ["StoreEnergy","StoreEnergy","StoreEnergy","Active3BigBuffBrunhildRegular"],
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true
+			}],
+			"flags": ["NoDamage"],
+			"sourceEventType": "Finish",
+			"friendlyEventType": "Finish",
+			"recommendEffectWhenUsable": 1,
+			"abilityEffect": "BrunhildBuff",
+			"useCondition": "NotCharged"
+		},
+		"SingleAttackAOdinDark": {
+			"class": "AbilityConfig",
+			"targetingData": "1Enemy",
+			"components": ["Damage","ApplyBuff","ApplyBuff","ApplyBuff"],
+			"componentOverrides": [{
+				"applyToTargetType": "Enemy",
+				"damageBoosts": ["RegularAttackDamageBoost"],
+				"damageFlags": ["IgnoreArmor","HardIgnoreBlockDeath"],
+				"drainPercent": 1.0,
+				"drainEffect": "MerlinSelfHeal1"
+			},{
+				"buffs": ["DontPickMeBuffOdinDark"],
+				"applyToTargetType": "Enemy",
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			},{
+				"buffs": ["GoodGirlBuffCounter"],
+				"buffBackMode": true,
+				"applyConditions": "IsPoisoned",
+				"applyToTargetOnly": true,
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			},{
+				"buffs": ["Steal1SpiritForEachPoisonedEnemyOdinDarkEBB"],
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true
+			}],
+			"enemyEventType": "Hit",
+			"sourceEventType": "Finish",
+			"abilityEffect": "OdinDarkAttack1",
+			"attackScalors": ["GoodIfGain1GoodBuff","GoodIfGain2GoodBuff","GoodIfGain3GoodBuff","GoodIfGain4GoodBuff","GoodIfGain5GoodBuff"],
+			"conditionedAbilityEffects": ["OdinDarkAttack1","OdinDarkAttack1","OdinDarkAttack1","OdinDarkAttack1","OdinDarkAttack1"],
+			"recommendEffectWhenUsable": -1
+		},
+		"SpecialAttackAOdinDark": {
+			"class": "AbilityConfig",
+			"targetingData": "AllEnemy",
+			"components": ["Damage","ApplyBuff","ApplyBuff","ApplyBuff","ApplyBuff"],
+			"componentOverrides": [{
+				"damageBoosts": ["RegularAttackDamageBoost"],
+				"damageFlags": ["IgnoreArmor","HardIgnoreBlockDeath"],
+				"applyToTargetType": "Enemy",
+				"drainPercent": 1.0,
+				"drainEffect": "MerlinSelfHeal1"
+			},{
+				"buffs": ["HypnotizeMultipleEnemy"],
+				"applyToTargetType": "Enemy",
+				"applyConditions": "IsPoisonedNoPloyingEnemy",
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			},{
+				"buffs": ["GoodGirlBuffCounter"],
+				"buffBackMode": true,
+				"applyConditions": "IsPoisoned",
+				"applyToTargetOnly": true,
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			},{
+				"buffs": ["HypnotizeSelf"],
+				"applyConditions": "NoPloyingEnemy",
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			},{
+				"buffs": ["UsedAbilityCounter","OdinDarkActive2Cooldown50"],
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			}],
+			"enemyEventType": "Hit",
+			"sourceEventType": "Finish",
+			"abilityEffect": "OdinDarkSp",
+			"attackScalors": ["GoodIfUsedOnce","GoodIfUsedTwice","GoodIfUsedThrice"],
+			"conditionedAbilityEffects": ["OdinDarkSp","OdinDarkSp","OdinDarkSp"],
+			"recommendEffectWhenUsable": 1,
+			"useCondition": "NotInstantCooldownAnd2EnemiesPoisoned"
+		},
+		"EnemyBuffAOdinDark": {
+			"class": "AbilityConfig",
+			"targetingData": "AllEnemy",
+			"components": ["ApplyBuff","ApplyBuff"],
+			"componentOverrides": [{
+				"buffs": ["RemovePoisonImmunityOnce","RemoveBurn","MegaPoison"],
+				"applyToTargetType": "Enemy"
+			},{
+				"buffs": ["OdinDarkActive3Cooldown25"],
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			}],
+			"enemyEventType": "Hit",
+			"sourceEventType": "Finish",
+			"abilityEffect": "OdinDarkBuff",
+			"flags": ["Poisoner","NoDamage"],
+			"useCondition": "NotInstantCooldown2"
+		},
+		"StrongBuffAOdinDark": {
+			"class": "AbilityConfig",
+			"targetingData": "SelfOnly",
+			"components": ["ApplyBuff"],
+			"componentOverrides": [{
+				"buffs": ["KillRandomEnemyEOTAndCreditKillOdinDark"],
+				"showMissConditions": "ShowNoMiss",
+				"applyToTargetType": "Source"
+			}],
+			"sourceEventType": "Finish",
+			"abilityEffect": "OdinDarkStun1",
+			"useCondition": "IsCharged3And1EnemyIsNotBossAndNotMirage"
+		},
+		"SingleAttackAFafnirRegular": {
+			"class": "AbilityConfig",
+			"targetingData": "1Enemy",
+			"components": ["Damage","ApplyBuff"],
+			"componentOverrides": [{
+				"damageBoosts": ["RegularAttackDamageBoost"],
+				"damageFlags": ["HardIgnoreBlockDeath","IgnoreArmor"],
+				"applyToTargetType": "Enemy",
+				"drainPercent": 1.0,
+				"drainEffect": "MerlinSelfHeal1"
+			},{
+				"buffs": ["Part1GrantTurnRemoveDisableFafnirRegular"],
+				"buffBackMode": true,
+				"applyConditions": "IsPoisoned",
+				"applyToTargetOnly": true,
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			}],
+			"enemyEventType": "Hit",
+			"sourceEventType": "Finish",
+			"abilityEffect": "FafnirAttack1",
+			"recommendEffectWhenUsable": -1
+		},
+		"AllyBuffAFafnirRegular": {
+			"class": "AbilityConfig",
+			"targetingData": "AllAlly",
+			"components": ["ApplyBuff","ApplyBuff"],
+			"componentOverrides": [{
+				"buffs": ["SuperStealth","StealthShieldOnce","InstantKillImmunityOnce"],
+				"applyToTargetType": "Friendly",
+				"showMissConditions": "ShowNoMiss"
+			},{
+				"buffs": ["FortifyFor3Attacks"],
+				"applyToTargetType": "Friendly",
+				"applyConditions": "Kills1",
+				"skipAbilityEffect": true,
+				"showMissConditions": "IsSleeping"
+			},{
+				"buffs": ["MoveJustUsed"],
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true
+			}],
+			"sourceEventType": "Finish",
+			"friendlyEventType": "Finish",
+			"recommendEffectWhenUsable": 1,
+			"abilityEffect": "FafnirBuff",
+			"flags": ["NoDamage","Stealth"],
+			"useCondition": "2AlliesDontHaveStealthOrInstantDeathWards"
+		},
+		"SpecialAttackAFafnirRegular": {
+			"class": "AbilityConfig",
+			"targetingData": "2RandomEnemy",
+			"components": ["Damage","ApplyBuff","ApplyBuff","ApplyBuff"],
+			"componentOverrides": [{
+				"damageBoosts": ["RegularAttackDamageBoost"],
+				"damageFlags": ["IgnoreArmor"],
+				"applyToTargetType": "Enemy"
+			},{
+				"buffs": ["RemoveBurn","MegaPoison","BurnImmunityTempForRevenge"],
+				"applyToTargetType": "Enemy",
+				"skipAbilityEffect": true,
+				"showMissConditions": "ShowNoMiss"
+			},{
+				"buffs": ["HijikataCounter","HijikataCounterFuseAfterTime"],
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true
+			},{
+				"buffs": ["FafnirRegularActive3Cooldown50"],
+				"applyToSourceOnly": true,
+				"skipAbilityEffect": true,
+				"applyConditions": "IsHijikataCharged2",
+				"showMissConditions": "ShowNoMiss"
+			}],
+			"enemyEventType": "Hit",
+			"sourceEventType": "Finish",
+			"flags": ["Poisoner","PoisonChance"],
+			"abilityEffect": "FafnirSP",
+			"useCondition": "NotInstantCooldownAnd2EnemiesIsNotPoisoned"
+		},
+		"EnemyBuffAFafnirRegular": {
+			"class": "AbilityConfig",
+			"targetingData": "SelfOnly",
+			"components": ["ApplyBuff"],
+			"componentOverrides": [{
+				"buffs": ["KillRandomEnemyEOTAndCreditKillFafnirRegular","KillRandomEnemyEOTAndCreditKillFafnirRegular","KillRandomEnemyEOTAndCreditKillFafnirRegular","KillRandomEnemyEOTAndCreditKillFafnirRegular"],
+				"applyToSourceOnly": true
+			}],
+			"sourceEventType": "Finish",
+			"hideTargetingInfo": true,
+			"abilityEffect": "FafnirRoar",
+			"flags": ["NoDamage"],
+			"useCondition": "IsWorldDeathCounter3"
 		}
 	}
 }

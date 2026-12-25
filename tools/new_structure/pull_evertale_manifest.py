@@ -3,15 +3,17 @@
 from __future__ import annotations
 
 import argparse
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager, suppress
 import hashlib
 from http.client import HTTPException
 import json
+import os
 from pathlib import Path
 import re
 import shutil
 import sys
-from tempfile import TemporaryDirectory
+from tempfile import TemporaryDirectory, gettempdir
 import time
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
@@ -112,6 +114,40 @@ def sha(data: bytes) -> str:
 def file_sha(path: Path) -> str:
     with path.open("rb") as handle:
         return hashlib.file_digest(handle, "sha256").hexdigest()
+
+
+def lock_path(folder: Path) -> Path:
+    key = sha(os.path.normcase(folder.resolve()).encode("utf-8"))[:16]
+    return Path(gettempdir()) / f"evertale-pull-{key}.lock"
+
+
+@contextmanager
+def exclusive(folder: Path) -> Iterator[None]:
+    """Allow one pull per folder at a time.
+
+    The operating system holds the lock and drops it when the process ends, even
+    after a crash, so the small file left in the temp folder never blocks a run.
+    It stays out of the download folder because OneDrive can mark items there
+    read-only, which stopped the old lock folder from being removed.
+    """
+    with lock_path(folder).open("a+b") as handle:
+        handle.seek(0)
+        try:
+            if os.name == "nt":
+                import msvcrt
+                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise RuntimeError("Another download is already running. Wait for it to finish, then try again.") from exc
+        try:
+            yield
+        finally:
+            if os.name == "nt":  # Closing the file also releases it.
+                with suppress(OSError):
+                    handle.seek(0)
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
 
 
 def previous_state(output: Path) -> dict:
@@ -220,12 +256,7 @@ def update_apkfiles(repo: Path, fetch=None, cache: Path | None = None) -> dict:
     if cache.is_relative_to(repo):
         raise ValueError("Download cache must be outside the repository")
     cache.mkdir(parents=True, exist_ok=True)
-    lock = cache / ".evertale-pull.lock"
-    try:
-        lock.mkdir()
-    except FileExistsError as exc:
-        raise RuntimeError(f"Download cache is locked: {lock}") from exc
-    try:
+    with exclusive(cache):
         result = sync(cache, fetch or make_fetcher())
         manifest = (cache / MANIFEST).read_bytes()
         targets = plan(manifest, (cache / "Localization-FileHashes.json").read_bytes())
@@ -248,8 +279,6 @@ def update_apkfiles(repo: Path, fetch=None, cache: Path | None = None) -> dict:
             promote(stage, output, written)
         result["apkfiles_written"] = written
         return result
-    finally:
-        lock.rmdir()
 
 
 def main() -> int:
@@ -260,7 +289,6 @@ def main() -> int:
     parser.add_argument("--force", action="store_true", help="fetch every data file even if already cached")
     args = parser.parse_args()
     output = args.output.resolve()
-    lock = output / ".evertale-pull.lock"
     try:
         if REPO and output.is_relative_to(REPO):
             raise ValueError("Use a review folder outside the repository")
@@ -268,14 +296,8 @@ def main() -> int:
             result = sync(output, make_fetcher(), dry_run=True, force=args.force)
         else:
             output.mkdir(parents=True, exist_ok=True)
-            try:
-                lock.mkdir()
-            except FileExistsError as exc:
-                raise RuntimeError(f"Output is locked; if no pull is running, remove {lock}") from exc
-            try:
+            with exclusive(output):
                 result = sync(output, make_fetcher(), force=args.force)
-            finally:
-                lock.rmdir()
         print(json.dumps(result, indent=2))
     except (ValueError, OSError, RuntimeError) as exc:
         print(f"Pull failed: {exc}", file=sys.stderr)

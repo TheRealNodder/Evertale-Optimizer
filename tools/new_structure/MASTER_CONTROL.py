@@ -24,6 +24,8 @@ from path_utils import configure_utf8_stdio, find_repo_root, resolve_repo_path
 MASTER_SCHEMA_VERSION = 4
 SAFE_INGEST_REL = "tools/new_structure/run_safe_new_data_ingest.py"
 REPORT_REL = "apkfiles/entries/reports/master_control_report.json"
+# The art puller is a separate local tool; it needs packages the pipeline does not.
+ART_TOOL_DEFAULT = "D:/Evertale_Art_Extract"
 
 
 def subprocess_env() -> Dict[str, str]:
@@ -182,6 +184,24 @@ def gui_args(parser: argparse.ArgumentParser, mode: str) -> argparse.Namespace:
     return parser.parse_args(choices[mode])
 
 
+def pull_new_art(tool: Path | None = None) -> str:
+    """Run the local art puller and return its one-line result."""
+    tool = tool or Path(os.environ.get("EVERTALE_ART_TOOL") or ART_TOOL_DEFAULT)
+    python, script = tool / "venv" / "Scripts" / "python.exe", tool / "scripts" / "get_new_art.py"
+    if not (python.is_file() and script.is_file()):
+        raise RuntimeError(f"The art tool was not found in {tool}")
+    result = subprocess.run(
+        [str(python), "-I", "-X", "utf8", str(script), "--open"],
+        stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace",
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+    )
+    lines = (result.stdout if result.returncode == 0 else result.stderr).strip().splitlines()
+    message = lines[-1] if lines else "The art tool gave no message."
+    if result.returncode:
+        raise RuntimeError(message)
+    return message
+
+
 def launch_gui(repo: Path, parser: argparse.ArgumentParser) -> int:
     try:
         import tkinter as tk
@@ -192,8 +212,8 @@ def launch_gui(repo: Path, parser: argparse.ArgumentParser) -> int:
 
     root = tk.Tk()
     root.title("Evertale Optimizer — Master Control")
-    root.geometry("560x445")
-    root.minsize(520, 420)
+    root.geometry("560x515")
+    root.minsize(520, 490)
     root.columnconfigure(0, weight=1)
 
     frame = ttk.Frame(root, padding=22)
@@ -241,6 +261,8 @@ def launch_gui(repo: Path, parser: argparse.ArgumentParser) -> int:
                            if written else "apkfiles is already up to date. ")
                         + "Press Extract when ready."
                     )
+                elif mode == "art":
+                    code, error = 0, pull_new_art()
                 else:
                     code = run_master_control(repo, gui_args(parser, mode))
                     error = ""
@@ -252,6 +274,7 @@ def launch_gui(repo: Path, parser: argparse.ArgumentParser) -> int:
 
     options = [
         ("Download Latest Game Files", "Update raw manifest files and English text in apkfiles. Does not extract.", "download"),
+        ("Download New Art", "Save new full-size pictures to your Downloads folder, ready to upload.", "art"),
         ("Safe Ingest", "Rebuild safely from the JSON already in apkfiles.", "safe"),
         ("Extract", "Extract fresh JSON, then run the safe ingest pipeline.", "extract"),
         ("Extract Force (Redo all)", "Force extraction and rebuild every output.", "force"),
@@ -262,8 +285,8 @@ def launch_gui(repo: Path, parser: argparse.ArgumentParser) -> int:
         ttk.Label(frame, text=description, wraplength=470).grid(row=row * 2 + 1, column=0, sticky="w", pady=(0, 9))
         buttons.append(button)
 
-    ttk.Separator(frame).grid(row=12, column=0, sticky="ew", pady=(4, 8))
-    ttk.Label(frame, textvariable=status, wraplength=470).grid(row=13, column=0, sticky="w")
+    ttk.Separator(frame).grid(row=14, column=0, sticky="ew", pady=(4, 8))
+    ttk.Label(frame, textvariable=status, wraplength=470).grid(row=15, column=0, sticky="w")
 
     def poll_results() -> None:
         try:
@@ -272,11 +295,11 @@ def launch_gui(repo: Path, parser: argparse.ArgumentParser) -> int:
             root.after(150, poll_results)
             return
         set_buttons(True)
-        if mode == "download":
+        if mode in ("download", "art"):
             if code == 0:
                 status.set(error)
             else:
-                status.set("Download failed. Extract was not started.")
+                status.set("Download failed. Extract was not started." if mode == "download" else "Art download failed.")
                 messagebox.showerror("Master Control", f"Download failed: {error}")
             root.after(150, poll_results)
             return

@@ -1,6 +1,6 @@
 {
 	"Version": 23,
-	"Time": 1796088564,
+	"Time": 1798006736,
 	"Buff": {
 	"RelationshipFlatAttack50": {
 		"class": "Buff",
@@ -91527,7 +91527,8 @@
 			}],
 			"duration": -1,
 			"iconSpriteName": "IconRedAmbushCounter01",
-			"showAsTimer": true
+			"showAsTimer": true,
+			"applyConditions": "IsNotBoss"
 		},
 		"AmbushCounterPart2":{
 			"class": "Buff",
@@ -97479,6 +97480,719 @@
 			"stackName": "InstantCooldown",
 			"duration": 50,
 			"isHiddenFromPlayers": false,
+			"showAsTimer": true,
+			"showAsPermanent": false,
+			"iconSpriteName": "IconBlueCountdownClock3"
+		},
+		"OdinDarkAsNightPassiveAOdinDarkBoss": {
+			"class": "Buff",
+			"stackName": "OdinDarkAsNightPassiveAOdinDark",
+			"behaviors": ["EnterBattleBuff","BuffWhenMonstersDie","BuffWhenMonstersDie","BuffOnMonsterTurnEnd","StunImmunityIfNotAloneFallback"],
+			"behaviorOverrides": [{
+				"sourceBuffs": ["KnockbackImmunity","HoldGroundBoss","StunImmunityIfNotAlone","DisableFallBackImmunity"]
+			},{
+				"sourceBuffs": ["GiveAllNonPoisonedEnemiesAmbushCountersEBB"],
+				"sameTeam": false,
+				"spreadCondition": "KillsMoreThanSkillUsed",
+				"deadMonsterConditions": "NotTransformingOrMirage"
+			},{
+				"sourceBuffs": ["FudgeUsedAtEndOfTurn"],
+				"sameTeam": false,
+				"spreadCondition": "KillsMoreThanSkillUsed"
+			},{
+				"randomEnemyBuffs": ["MegaPoison"],
+				"numRandomToBuff": 1,
+				"spreadCondition": "NotPoisonedAnd2AlliesIsNotPoisoned",
+				"activeMonsterConditions": "AlwaysTrue"
+			},{}],
+			"showAsTimer": false,
+			"showAsPermanent": false,
+			"duration": -1
+		},
+		"StunImmunityIfNotAlone": {
+			"class": "Buff",
+			"behaviors": ["Immunity","RemoveOnSourceDeath"],
+			"stackName": "StunImmunityIfNotAlone",
+			"behaviorOverrides": [{
+				"stackNamesToBlock": ["Stun","StunNoAbsorb"],
+				"activateCondition": "IsNotAlone"
+			},{}],
+			"duration": -1,
+			"showAsTimer": true,
+			"showAsPermanent": false,
+			"iconSpriteName": "IconRedStunInvalidLightning01",
+			"hideFromPlayerCondition": "IsAlone",
+			"tags": ["StunImmunityIfNotAlone"]
+		},
+		"GiveAllNonPoisonedEnemiesAmbushCountersEBB": {
+			"class": "Buff",
+			"stackName": "GiveAllNonPoisonedEnemiesAmbushCountersEBB",
+			"behaviors": ["EnterBattleBuff"],
+			"behaviorOverrides": [{
+				"randomEnemyBuffs": ["AmbushCounter"],
+				"numRandomToBuff": 4,
+				"spreadCondition": "NotPoisoned"
+			}],
+			"duration": 0,
+			"showAsTimer": false,
+			"isHiddenFromPlayers": true,
+			"noIconShownOnBattleStatus": true
+		},
+		"Steal1SpiritForEachPoisonedEnemyOdinDarkEBB": {
+			"class": "Buff",
+			"behaviors": ["EnterBattleBuff"],
+			"behaviorOverrides": [{
+				"randomEnemyBuffs": ["SpiritDrainD"],
+				"numRandomToBuff": 4,
+				"spreadCondition": "IsPoisonedNotDontPickMeBuffOdinDark"
+			}],
+			"duration": 0,
+			"showAsTimer": false
+		},
+		"DontPickMeBuffOdinDark":{
+			"class": "Buff",
+			"stackName": "DontPickMeBuffOdinDark",
+			"duration": 0,
+			"isHiddenFromPlayers": true,
+			"showAsPermanent": false,
+			"showAsTimer": false
+		},
+		"ThatIsSoRavenPassiveAOdinDarkBoss": {
+			"class": "Buff",
+			"stackName": "ThatIsSoRavenPassiveAOdinDark",
+			"behaviors": ["EnterBattleBuff","BuffOnMonsterTurn"],
+			"behaviorOverrides": [{
+				"sourceBuffs": ["BurnImmunityOnce","SleepImmunityOnce","PoisonImmunityOnce","50PercentDamageReductionFor50TU"]
+			},{
+				"selfBuffs": ["EnemyGrantOdinDarkBossTurnEOT"],
+				"sameTeam": false,
+				"activeMonsterConditions": "2AlliesPoisoned",
+				"spreadCondition": "IsNotOdinDarkPassiveTurnLock"
+			}],
+			"duration": -1,
+			"isHiddenFromPlayers": true,
+			"showAsPermanent": false,
+			"showAsTimer": false
+		},
+		"EnemyGrantOdinDarkBossTurnEOT":{
+			"class": "Buff",
+			"stackName": "EnemyGrantOdinDarkTurnEOT",
+			"behaviors": ["BuffOnMonsterTurnEnd"],
+			"behaviorOverrides": [{
+				"selfBuffs": ["PseudoGetTurn","OnExtraTurn","JustGivenTurn","HijikataCounterFuseAfterTime","HijikataCounter","OdinDarkBossPassiveTurnLock"],
+				"activeMonsterConditions": "AlwaysTrue"
+			}],
+			"duration": 0,
+			"isHiddenFromPlayers": true,
+			"showAsPermanent": false,
+			"showAsTimer": false
+		},
+		"OdinDarkBossPassiveTurnLock":{
+			"class": "Buff",
+			"duration": 50,
+			"stackName": "OdinDarkPassiveTurnLock",
+			"showAsTimer": true,
+			"showAsPermanent": false,
+			"iconSpriteName": "IconRedCountdownPassiveClock3",
+			"applyConditions": "IsHijikataCharged3"
+		},
+		"50PercentDamageReductionFor50TU": {
+			"class": "Buff",
+			"stackName": "50PercentDamageReduction",
+			"behaviors": ["ModifyDamage"],
+			"behaviorOverrides": [{
+				"percent": 0.50,
+				"cancelFromDamageTypes": ["BuffDamage", "Poison", "Burn"],
+				"cancelFromDamageFlags": ["Sneak", "IgnoreArmor"]
+			}],
+			"duration": 50,
+			"showAsPermanent": false,
+			"showAsTimer": true,
+			"tags": ["BigDamageMinus"],
+			"iconSpriteName": "IconPurpleDamageMinus01"
+		},
+		"OdinDarkBossActive2Cooldown50":{
+			"class": "Buff",
+			"duration": 50,
+			"stackName": "InstantCooldown",
+			"showAsTimer": true,
+			"showAsPermanent": false,
+			"iconSpriteName": "IconBlueCountdownClock3Numbered02"
+		},
+		"OdinDarkBossActive3Cooldown25":{
+			"class": "Buff",
+			"duration": 25,
+			"stackName": "InstantCooldown2",
+			"showAsTimer": true,
+			"showAsPermanent": false,
+			"iconSpriteName": "IconBlueCountdownClock3Numbered03"
+		},
+		"DragonUsDownPassiveAFafnirRegularBoss": {
+			"class": "Buff",
+			"stackName": "DragonUsDownPassiveAFafnirRegular",
+			"behaviors": ["EnterBattleBuff","BuffOnMonsterTurn","StunImmunityFallback"],
+			"behaviorOverrides": [{
+				"selfBuffs": ["BurnImmunityFor50TU","FortifySelfAfterUnitsNext3Turns","KnockbackImmunity","StunImmunity","DisableFallBackImmunity"]
+			},{
+				"selfBuffs": ["PleaseHitMeFafnirRegular"],
+				"spreadCondition": "IsNotFafnirRegularEnemyMarked3"
+			},{}],
+			"showAsTimer": false,
+			"showAsPermanent": false,
+			"duration": -1
+		},
+		"PleaseHitMeFafnirRegular":{
+			"class": "Buff",
+			"behaviors": ["EnterBattleBuff"],
+			"behaviorOverrides": [{
+				"randomEnemyBuffs": ["PleaseDefeatMeBuffFafnirRegular"],
+				"numRandomToBuff": 4,
+				"spreadCondition": "IsPoisoned"
+			}],
+			"showAsPermanent": false,
+			"showAsTimer": false,
+			"duration": 0,
+			"isHiddenFromPlayers": true
+		},
+		"PleaseDefeatMeBuffFafnirRegular":{
+			"class": "Buff",
+			"stackName": "PleaseDefeatMeBuffFafnirRegular",
+			"duration": 0,
+			"isHiddenFromPlayers": true
+		},
+		"FortifySelfAfterUnitsNext3Turns": {
+			"class": "Buff",
+			"stackName": "FortifySelfAfterUnitsNext3Turns",
+			"behaviors": ["RemoveAfterTurnsBehavior", "BuffOnMonsterTurnEnd"],
+			"behaviorOverrides": [{
+				"turnCount": 4
+			},{
+				"selfBuffs": ["FortifyFor3Attacks"]
+			}],
+			"duration": -1,
+			"showAsTimer": false,
+			"showAsPermanent": false,
+			"isHiddenFromPlayers": true
+		},
+		"GrantTurnFafnirRegularBoss":{
+			"class": "Buff",
+			"stackName": "GrantTurnFafnirRegularBoss",
+			"behaviors": ["EnterBattleBuff","EnterBattleBuff"],
+			"behaviorOverrides": [{
+				"selfBuffs": ["MARKEDSingleAttackAFafnirRegular","DontPickMeBuffFafnirRegular"]
+			},{
+				"randomEnemyBuffs": ["GiveTurn","OnExtraTurn","JustGivenTurn"],
+				"numRandomToBuff": 4,
+				"spreadCondition": "IsNotDontPickMeBuffFafnirRegular"
+			}],
+			"duration": 0,
+			"isHiddenFromPlayers": true,
+			"showAsPermanent": false,
+			"showAsTimer": false,
+			"applyConditions": "IsNotFafnirRegularEnemyMarked3"
+		},
+		"MARKEDSingleAttackAFafnirRegular":{
+			"class": "Buff",
+			"stackLimit": 3,
+			"stackName": "FafnirRegularEnemyMarked",
+			"duration": -1,
+			"isHiddenFromPlayers": true,
+			"showAsPermanent": false,
+			"showAsTimer": false
+		},
+		"DontPickMeBuffFafnirRegular":{
+			"class": "Buff",
+			"stackName": "DontPickMeBuffFafnirRegular",
+			"duration": 0,
+			"isHiddenFromPlayers": true,
+			"showAsPermanent": false,
+			"showAsTimer": false
+		},
+		"NorseToYouPassiveAFafnirRegularBoss": {
+			"class": "Buff",
+			"stackName": "NorseToYouPassiveAFafnirRegular",
+			"behaviors": ["EnterBattleBuff","EnterBattleBuff","BuffOnMonsterTurn","BuffOnMonsterTurn"],
+			"behaviorOverrides": [{
+				"sourceBuffs": ["HoldGroundBoss","Add1ImposterToRandomSpotInEnemyTeamIfFullPlatoon"]
+			},{
+				"allyBuffs": ["Add1ImposterToRandomSpotInEnemyTeamIfFullPlatoon"],
+				"spreadCondition": "IsDeathOrEarth"
+			},{
+				"enemyBuffs": ["PassiveActiveEnemyMarkedFafnirRegular"],
+				"spreadCondition": "IsActing",
+				"sameTeam": false,
+				"activeMonsterConditions": "AlwaysTrue"
+			},{
+				"allyBuffs": ["TriggerMegaPoisonWhenAllyNonGuardianHitFafnirRegular"],
+				"selfBuffs": ["TriggerMegaPoisonWhenAllyNonGuardianHitFafnirRegular"],
+				"spreadCondition": "NotProtecting",
+				"activeMonsterConditions": "AlwaysTrue"
+			}],
+			"duration": -1,
+			"showAsTimer": false,
+			"showAsPermanent": false,
+			"isHiddenFromPlayers": true
+		},
+		"Add1ImposterToRandomSpotInEnemyTeamIfFullPlatoon": {
+			"class": "Buff",
+			"behaviors": ["EnterBattleBuff"],
+			"behaviorOverrides": [{
+				"randomEnemyBuffs": ["Add1ImposterToRandomReinforcements"],
+				"numRandomToBuff": 1,
+				"spreadCondition": "AllyTeamIsFullPlatoon"
+			}],
+			"duration": 0,
+			"showAsTimer": false,
+			"isHiddenFromPlayers": true
+		},
+		"MegaPoison2RandomEnemiesEBB": {
+			"class": "Buff",
+			"behaviors": ["EnterBattleBuff"],
+			"behaviorOverrides": [{
+				"randomEnemyBuffs": ["MegaPoison"],
+				"numRandomToBuff": 2
+			}],
+			"duration": 0,
+			"showAsTimer": false,
+			"showAsPermanent": false,
+			"isHiddenFromPlayers": true
+		},
+		"PassiveActiveEnemyMarkedFafnirRegular":{
+			"class": "Buff",
+			"stackName": "PassiveActiveEnemyMarkedFafnirRegular",
+			"duration": 0,
+			"isHiddenFromPlayers": true
+		},
+		"TriggerMegaPoisonWhenAllyNonGuardianHitFafnirRegular": {
+			"class": "Buff",
+			"behaviors": ["BuffWhenMonsterHurt"],
+			"behaviorOverrides":[{
+				"enemyBuffs": ["MegaPoison","AttackMinus25Percent1TurnOnly"],
+				"cancelFromDamageTypes": ["BuffDamage"],
+				"spreadCondition": "IsPassiveActiveEnemyMarkedFafnirRegular",
+				"forwardSource": true
+			}],
+			"duration": 0,
+			"isHiddenFromPlayers": true
+		},
+		"MoveJustUsed":{
+			"class": "Buff",
+			"duration": 10,
+			"stackName": "MoveJustUsed",
+			"showAsTimer": false,
+			"showAsPermanent": false,
+			"isHiddenFromPlayers": true
+		},
+		"FafnirRegularBossActive3Cooldown50":{
+			"class": "Buff",
+			"duration": 50,
+			"stackName": "InstantCooldown",
+			"showAsTimer": true,
+			"showAsPermanent": false,
+			"iconSpriteName": "IconBlueCountdownClock3"
+		},
+		"StrongGermanicLadyPassiveABrunhildRegularBoss": {
+			"class": "Buff",
+			"stackName": "StrongGermanicLadyPassiveABrunhildRegular",
+			"behaviors": ["EnterBattleBuff","BuffWhenMonstersDie","BuffWhenMonstersDie","BuffWhenMonstersDie","BuffWhenMonstersDie"],
+			"behaviorOverrides": [{
+				"sourceBuffs": ["KnockbackImmunity","FortifyFor3Attacks","BurnImmunityOnce","PoisonImmunityOnce","SleepImmunityOnce","SuperStealth","StoreEnergy","Charged1Icon","Charged2Icon","Charged3Icon"]
+			},{
+				"sourceBuffs": ["RemoveBuffs","PseudoGetTurn","OnExtraTurn","JustGivenTurn","RemoveEnergyCount1"],
+				"sameTeam": false,
+				"deadMonsterConditions": "IsNotSummonedOrTransformingOrMirage",
+				"spreadCondition": "IsChargedAtAll"
+			},{
+				"sourceBuffs": ["RemoveInstantCooldown"],
+				"sameTeam": true,
+				"deadMonsterConditions": "IsNotSummonedOrTransformingOrMirage"
+			},{
+				"sourceBuffs": ["SpiritDrainDContra","SpiritDrainDContra","SpiritDrainDContra"],
+				"sameTeam": false,
+				"spreadCondition": "KillsMoreThanSkillUsed",
+				"deadMonsterConditions": "IsNotSummonedOrTransformingOrMirage"
+			},{
+				"sourceBuffs": ["FudgeUsedAtEndOfTurn"],
+				"sameTeam": false,
+				"spreadCondition": "KillsMoreThanSkillUsed"
+			}],
+			"showAsTimer": false,
+			"showAsPermanent": false,
+			"duration": -1
+		},
+		"PoeticFightingPassiveABrunhildRegularBoss": {
+			"class": "Buff",
+			"stackName": "PoeticFightingPassiveABrunhildRegular",
+			"behaviors": ["EnterBattleBuff","BuffWhenMonstersDie","BuffWhenMonsterHurt"],
+			"behaviorOverrides": [{
+				"sourceBuffs": ["HoldGroundBoss","StunImmunityIfEnemyIsPoisoned"]
+			},{
+				"sourceBuffs": ["FortifyFor3Attacks"],
+				"deadMonsterConditions": "IsNotSummonedOrTransformingOrMirage"
+			},{
+				"selfBuffs": ["Gain1SpiritEOT"],
+				"cancelFromDamageTypes": ["BuffDamage"]
+			}],
+			"duration": -1,
+			"isHiddenFromPlayers": true,
+			"showAsPermanent": false,
+			"showAsTimer": false
+		},
+		"Active3BigBuffBrunhildRegular": {
+			"class": "Buff",
+			"behaviors": ["EnterBattleBuff","EnterBattleBuff"],
+			"behaviorOverrides": [{
+				"allAlliesButSelfBuffs": ["GiveTurn","OnExtraTurn","JustGivenTurn"],
+				"spreadCondition": "Kills1"
+			},{
+				"allAlliesButSelfBuffs": ["SuperStealth","AttackPlus50Percent3TurnsOnly"],
+				"spreadCondition": "Kills0"
+			}],
+			"duration": 0,
+			"showAsTimer": false,
+			"showAsPermanent": false,
+			"isHiddenFromPlayers": true
+		},
+		"BrunhildRegularBossActive2Cooldown50":{
+			"class": "Buff",
+			"duration": 50,
+			"stackName": "InstantCooldown",
+			"showAsTimer": true,
+			"showAsPermanent": false,
+			"iconSpriteName": "IconBlueCountdownClock3"
+		},
+		"RemoveInstantCooldown": {
+			"class": "Buff",
+			"behaviors": ["RemoveBuffs"],
+			"behaviorOverrides": [{
+				"name": "InstantCooldown"
+			}],
+			"duration": 0,
+			"showAsTimer": false,
+			"isHiddenFromPlayers": true
+		},
+		"OdinDarkAsNightPassiveAOdinDark": {
+			"class": "Buff",
+			"stackName": "OdinDarkAsNightPassiveAOdinDark",
+			"behaviors": ["EnterBattleBuff","BuffWhenMonstersDie","BuffWhenMonstersDie","BuffOnMonsterTurnEnd","StunImmunityIfNotAloneFallback"],
+			"behaviorOverrides": [{
+				"sourceBuffs": ["KnockbackImmunity","HoldGround","StunImmunityIfNotAlone","Charged1Icon","Charged2Icon","Charged3Icon","DisableFallBackImmunity"]
+			},{
+				"sourceBuffs": ["GiveAllNonPoisonedEnemiesAmbushCountersEBB"],
+				"sameTeam": false,
+				"spreadCondition": "KillsMoreThanSkillUsed",
+				"deadMonsterConditions": "NotTransformingOrMirage"
+			},{
+				"sourceBuffs": ["FudgeUsedAtEndOfTurn"],
+				"sameTeam": false,
+				"spreadCondition": "KillsMoreThanSkillUsed"
+			},{
+				"randomEnemyBuffs": ["MegaPoison"],
+				"numRandomToBuff": 1,
+				"spreadCondition": "NotPoisonedAnd2AlliesIsNotPoisoned",
+				"activeMonsterConditions": "AlwaysTrue"
+			},{}],
+			"showAsTimer": false,
+			"showAsPermanent": false,
+			"duration": -1
+		},
+		"KillRandomEnemyEOTAndCreditKillOdinDark":{
+			"class": "Buff",
+			"behaviors": ["EnterBattleBuff"],
+			"behaviorOverrides": [{
+				"randomEnemyBuffs": ["RemoveInstantKillImmunityOnce","PT2InstantKillAndCreditKillOdinDark"],
+				"numRandomToBuff": 1,
+				"spreadCondition": "IsNotBossAndNotMirage"
+			}],
+			"showAsPermanent": false,
+			"showAsTimer": false,
+			"duration": 0,
+			"isHiddenFromPlayers": true
+		},
+		"PT2InstantKillAndCreditKillOdinDark": {
+			"class": "Buff",
+			"stackName": "InstantKill",
+			"behaviors": ["EnterBattleBuff","EnterBattleBuff","InstantDeath"],
+			"behaviorOverrides": [{
+				"selfBuffs": ["OdinDarkInstantDeathFXBuff"]
+			},{	
+				"sourceBuffs": ["Add1Kill"]
+			},{}],
+			"duration": 0,
+			"showAsTimer": false,
+			"isHiddenFromPlayers": true
+		},
+		"OdinDarkInstantDeathFXBuff": {
+			"class": "Buff",
+			"isHiddenFromPlayers": true,
+			"duration": 0,
+			"effectToShowWhenApplied": "OdinDarkInstantdeath",
+			"showAsTimer": false,
+			"showAsPermanent": false
+		},
+		"ThatIsSoRavenPassiveAOdinDark": {
+			"class": "Buff",
+			"stackName": "ThatIsSoRavenPassiveAOdinDark",
+			"behaviors": ["EnterBattleBuff","BuffOnMonsterTurn","BuffOnMonsterTurn"],
+			"behaviorOverrides": [{
+				"sourceBuffs": ["BurnImmunityOnce","SleepImmunityOnce","PoisonImmunityOnce","50PercentDamageReductionFor50TU","BlockInstantKillFor50TU"]
+			},{
+				"selfBuffs": ["HealHalf","StoreEnergy"],
+				"sameTeam": false,
+				"activeMonsterConditions": "IsPoisoned"
+			},{
+				"selfBuffs": ["EnemyGrantOdinDarkTurnEOT"],
+				"sameTeam": false,
+				"activeMonsterConditions": "2AlliesPoisoned",
+				"spreadCondition": "IsNotOdinDarkPassiveTurnLock"
+			}],
+			"duration": -1,
+			"isHiddenFromPlayers": true,
+			"showAsPermanent": false,
+			"showAsTimer": false
+		},
+		"EnemyGrantOdinDarkTurnEOT":{
+			"class": "Buff",
+			"stackName": "EnemyGrantOdinDarkTurnEOT",
+			"behaviors": ["BuffOnMonsterTurnEnd","BuffOnMonsterTurnEnd"],
+			"behaviorOverrides": [{
+				"selfBuffs": ["AwakeningLV1","AwakeningLV2","AwakeningLV3","AwakeningLV4","AwakeningLV5"],
+				"activeMonsterConditions": "AlwaysTrue"
+			},{
+				"selfBuffs": ["PseudoGetTurn","OnExtraTurn","JustGivenTurn","RemoveBlockGiveTurnGalahadRegular","HijikataCounterFuseAfterTime","HijikataCounter","OdinDarkPassiveTurnLock"],
+				"activeMonsterConditions": "AlwaysTrue",
+				"spreadCondition": "IsAwakeningCheckOKAY"
+			}],
+			"duration": 0,
+			"isHiddenFromPlayers": true,
+			"showAsPermanent": false,
+			"showAsTimer": false
+		},
+		"OdinDarkPassiveTurnLock":{
+			"class": "Buff",
+			"duration": 50,
+			"stackName": "OdinDarkPassiveTurnLock",
+			"showAsTimer": true,
+			"showAsPermanent": false,
+			"iconSpriteName": "IconRedCountdownPassiveClock3",
+			"applyConditions": "IsHijikataCharged3"
+		},
+		"BlockInstantKillFor50TU": {
+			"class": "Buff",
+			"behaviors": ["Immunity"],
+			"stackName": "BlockInstantKill",
+				"behaviorOverrides": [{
+					"stackNamesToBlock": ["InstantKill"]
+				}],
+			"duration": 50,
+			"showAsTimer": true,
+			"tags": ["InstantKillImmune"],
+			"iconSpriteName": "IconInstantDefeatInvalid01"
+		},
+		"OdinDarkActive2Cooldown50":{
+			"class": "Buff",
+			"duration": 50,
+			"stackName": "InstantCooldown",
+			"showAsTimer": true,
+			"showAsPermanent": false,
+			"iconSpriteName": "IconBlueCountdownClock3Numbered02"
+		},
+		"OdinDarkActive3Cooldown25":{
+			"class": "Buff",
+			"duration": 25,
+			"stackName": "InstantCooldown2",
+			"showAsTimer": true,
+			"showAsPermanent": false,
+			"iconSpriteName": "IconBlueCountdownClock3Numbered03"
+		},
+		"DragonUsDownPassiveAFafnirRegular": {
+			"class": "Buff",
+			"stackName": "DragonUsDownPassiveAFafnirRegular",
+			"behaviors": ["EnterBattleBuff","BuffOnMonsterTurnEnd","BuffWhenMonstersDie","BuffOnMonsterTurn","StunImmunityFallback"],
+			"behaviorOverrides": [{
+				"selfBuffs": ["BurnImmunityFor50TU","BlockInstantKillFor50TU","FortifySelfAfterUnitsNext3Turns","KnockbackImmunity","StunImmunity","DisableFallBackImmunity"]
+			},{
+				"selfBuffs": ["ProtecterAFafnirRegular"],
+				"spreadCondition": "NotProtected",
+				"activeMonsterConditions": "AlwaysTrue"
+			},{
+				"sourceBuffs": ["WorldDeathCounter"],
+				"deadMonsterConditions": "IsNotSummonedOrTransformingOrMirage"
+			},{
+				"selfBuffs": ["PleaseHitMeFafnirRegular"],
+				"spreadCondition": "IsNotFafnirRegularEnemyMarked3"
+			},{}],
+			"showAsTimer": false,
+			"showAsPermanent": false,
+			"duration": -1
+		},
+		"KillRandomEnemyEOTAndCreditKillFafnirRegular":{
+			"class": "Buff",
+			"behaviors": ["EnterBattleBuff"],
+			"behaviorOverrides": [{
+				"randomEnemyBuffs": ["PT2InstantKillAndCreditKillFafnirRegular"],
+				"numRandomToBuff": 1,
+				"spreadCondition": "IsNotSummonedAndNotBoss"
+			}],
+			"showAsPermanent": false,
+			"showAsTimer": false,
+			"duration": 0,
+			"isHiddenFromPlayers": true
+		},
+		"PT2InstantKillAndCreditKillFafnirRegular": {
+			"class": "Buff",
+			"stackName": "InstantKill",
+			"behaviors": ["EnterBattleBuff","EnterBattleBuff","InstantDeath"],
+			"behaviorOverrides": [{
+				"selfBuffs": ["FafnirRegularInstantDeathFXBuff"]
+			},{	
+				"sourceBuffs": ["Add1Kill"]
+			},{}],
+			"duration": 0,
+			"showAsTimer": false,
+			"isHiddenFromPlayers": true
+		},
+		"FafnirRegularInstantDeathFXBuff": {
+			"class": "Buff",
+			"isHiddenFromPlayers": true,
+			"duration": 0,
+			"effectToShowWhenApplied": "InstantdeathPurple1",
+			"showAsTimer": false,
+			"showAsPermanent": false
+		},
+		"ProtecterAFafnirRegular":{
+			"class": "Buff",
+			"stackName": "Protector",
+			"behaviors": ["ManipulateTargeting","RemoveOnSourceDeath"],
+			"behaviorOverrides": [{
+				"redirectToMe": true,
+				"redirectAlways": true,
+				"chanceToBlock": 1.0,
+				"consumeRedirectCountEvenOnSelf": true,
+				"failOnAllSkills": true,
+				"abilityFlagsToIgnore": ["Stun", "NoDamage"]
+			},{}],
+			"showAsPermanent": false,
+			"showAsTimer": true,
+			"duration": -1,
+			"iconSpriteName": "IconBlueDefenseShield01"
+		},
+		"Part1GrantTurnRemoveDisableFafnirRegular":{
+			"class": "Buff",
+			"stackName": "Part1GrantTurnRemoveDisableFafnirRegular",
+			"behaviors": ["EnterBattleBuff","EnterBattleBuff"],
+			"behaviorOverrides": [{
+				"selfBuffs": ["AwakeningLV1","AwakeningLV2","AwakeningLV3","AwakeningLV4","AwakeningLV5"]
+			},{
+				"selfBuffs": ["Part2GrantTurnRemoveDisableFafnirRegular"],
+				"spreadCondition": "IsAwakeningCheckOKAY"
+			}],
+			"duration": 0,
+			"isHiddenFromPlayers": true,
+			"showAsPermanent": false,
+			"showAsTimer": false,
+			"applyConditions": "IsNotFafnirRegularEnemyMarked3"
+		},
+		"Part2GrantTurnRemoveDisableFafnirRegular": {
+			"class": "Buff",
+			"behaviors": ["EnterBattleBuff","EnterBattleBuff"],
+			"behaviorOverrides": [{
+				"selfBuffs": ["MARKEDSingleAttackAFafnirRegular","DontPickMeBuffFafnirRegular"]
+			},{
+				"randomAllyBuffs": ["GiveTurn","OnExtraTurn","JustGivenTurn","RemoveBlockGiveTurn"],
+				"numRandomToBuff": 4,
+				"spreadCondition": "IsNotDontPickMeBuffFafnirRegular"
+			}],
+			"duration": 0,
+			"showAsTimer": false,
+			"showAsPermanent": false,
+			"isHiddenFromPlayers": true
+		},
+		"NorseToYouPassiveAFafnirRegular": {
+			"class": "Buff",
+			"stackName": "NorseToYouPassiveAFafnirRegular",
+			"behaviors": ["EnterBattleBuff","EnterBattleBuff","EnterBattleBuff","BuffOnMonsterTurn","BuffOnMonsterTurn","BuffWhenMonsterHurt","BuffOnMonsterTurnEnd"],
+			"behaviorOverrides": [{
+				"sourceBuffs": ["HoldGround","AttackUpIfNotProtectingOrEnraged","Add1ImposterToRandomSpotInEnemyTeamIfFullPlatoon"]
+			},{
+				"selfBuffs": ["Add1FafnirRegular02ToBack"],
+				"spreadCondition": "AllyTeamIsFullPlatoon"
+			},{
+				"allyBuffs": ["Add1ImposterToRandomSpotInEnemyTeamIfFullPlatoon"],
+				"spreadCondition": "IsDeathOrEarth"
+			},{
+				"enemyBuffs": ["PassiveActiveEnemyMarkedFafnirRegular"],
+				"spreadCondition": "IsActing",
+				"sameTeam": false,
+				"activeMonsterConditions": "AlwaysTrue"
+			},{
+				"allyBuffs": ["TriggerMegaPoisonWhenAllyNonGuardianHitFafnirRegular"],
+				"selfBuffs": ["TriggerMegaPoisonWhenAllyNonGuardianHitFafnirRegular"],
+				"spreadCondition": "NotProtecting",
+				"activeMonsterConditions": "AlwaysTrue"
+			},{
+				"selfBuffs": ["BrideHealOK"],
+				"cancelFromDamageTypes": ["BuffDamage"]
+			},{
+				"selfBuffs": ["SuperStealth","NormalBrideHealFafnirRegular"],
+				"activeMonsterConditions": "NotAlwaysMyTurn",
+				"spreadCondition": "BrideHealReady"
+			}],
+			"duration": -1,
+			"showAsTimer": false,
+			"showAsPermanent": false,
+			"isHiddenFromPlayers": true
+		},
+		"Add1FafnirRegular02ToBack": {
+			"class": "Buff",
+			"behaviors": ["SummonMonster"],
+			"behaviorOverrides": [{
+				"monsterType": "FafnirRegular02",
+				"cloneSource": true,
+				"cloneSourceStats": true,
+				"cloneSourceWeapon": true,
+				"cloneSourceEquipment": true
+			}],
+			"duration": 0,
+			"showAsTimer": false,
+			"allowBuffOnDeadTarget": true,
+			"isHiddenFromPlayers": true
+		},
+		"AttackUpIfNotProtectingOrEnraged": {
+			"class": "Buff",
+			"behaviors": ["StatOnly"],
+			"behaviorOverrides": [{
+				"conditions": "NotProtectingNotEnraged",
+				"scalorStatBonuses": {
+					"Attack": 0.50
+				}
+			}],
+			"duration": -1,
+			"showAsTimer": false,
+			"showAsPermanent": false,
+			"isHiddenFromPlayers": true
+		},
+		"NormalBrideHealFafnirRegular": {
+			"class": "Buff",
+				"behaviors": ["AdjustHp", "RemoveBuffs"],
+			"behaviorOverrides": [{
+				"percent": 0.5,
+				"abilityEffect": "Blank",
+				"hpboosts": [
+					"HealBoost"
+				]
+				}, {
+				"name": "BrideHealOK"
+			}],
+			"duration": 0,
+			"effectToShowWhenApplied": "SmallHeal1",
+			"showAsTimer": false,
+			"isHiddenFromPlayers": true
+		},
+		"FafnirRegularActive3Cooldown50":{
+			"class": "Buff",
+			"duration": 50,
+			"stackName": "InstantCooldown",
 			"showAsTimer": true,
 			"showAsPermanent": false,
 			"iconSpriteName": "IconBlueCountdownClock3"

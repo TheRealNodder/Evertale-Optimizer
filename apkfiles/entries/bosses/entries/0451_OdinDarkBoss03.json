@@ -1,0 +1,1107 @@
+{
+  "schemaVersion": 3,
+  "order": 451,
+  "id": "mega-odin",
+  "sourceId": "OdinDarkBoss03",
+  "name": "Mega Odin",
+  "title": "",
+  "secondName": "",
+  "description": "",
+  "category": "bosse",
+  "rarity": "SSR",
+  "fieldSources": {
+    "rarity": {
+      "source": "raw.stars",
+      "transform": "frontend_base_star_display_mapping"
+    }
+  },
+  "stars": 6,
+  "evolvedStars": 6,
+  "element": "Dark",
+  "weaponType": "Spear",
+  "stats": {
+    "atk": 2900,
+    "hp": 232000,
+    "spd": 610,
+    "cost": 999
+  },
+  "hp": 232000,
+  "atk": 2900,
+  "spd": 610,
+  "cost": 999,
+  "image": "https://ik.imagekit.io/r8fsa98s9/characters/OdinDark03.png",
+  "imageVariants": [],
+  "forms": [],
+  "activeSkills": [
+    "SingleAttackAOdinDarkBoss",
+    "SpecialAttackAOdinDarkBoss",
+    "EnemyBuffAOdinDarkBoss"
+  ],
+  "passiveSkills": [
+    "OdinDarkAsNightPassiveAOdinDarkBoss",
+    "ThatIsSoRavenPassiveAOdinDarkBoss"
+  ],
+  "leaderSkills": [],
+  "refs": {
+    "activeSkills": [
+      "SingleAttackAOdinDarkBoss",
+      "SpecialAttackAOdinDarkBoss",
+      "EnemyBuffAOdinDarkBoss"
+    ],
+    "passives": [
+      "OdinDarkAsNightPassiveAOdinDarkBoss",
+      "ThatIsSoRavenPassiveAOdinDarkBoss"
+    ],
+    "activeSkillsAI": {},
+    "aiSequence": null,
+    "leaderBuff": null,
+    "leaderBuffCondition": null,
+    "summonableMonsters": null
+  },
+  "resolved": {
+    "activeSkills": {
+      "SingleAttackAOdinDarkBoss": {
+        "id": "SingleAttackAOdinDarkBoss",
+        "found": true,
+        "localization": {
+          "name": "Raven Strike",
+          "description": "200% damage to 1 enemy, plus 200% for each time the user has hit a poisoned enemy with an attack while on the battlefield (max of 1000% total after hitting 4 poisoned enemies with attacks).\n\nThen steals up to 1 Spirit from the enemy team for each Poisoned enemy on the battlefield other than the target.",
+          "selected": "200%+ damage and may steal Spirit"
+        },
+        "ability": {
+          "name": "SingleAttackAOdinDarkBoss",
+          "class": "Ability",
+          "abilityScalor": 1,
+          "conditionalAbilityScalors": [
+            3,
+            5,
+            7,
+            9,
+            9
+          ],
+          "config": "SingleAttackAOdinDarkBoss",
+          "tuCost": 50,
+          "useLimit": 0,
+          "spiritGain": 1,
+          "blockTargetManipulation": 0,
+          "showConfirmation": 0
+        },
+        "config": {
+          "class": "AbilityConfig",
+          "targetingData": "1Enemy",
+          "components": [
+            "Damage",
+            "ApplyBuff",
+            "ApplyBuff",
+            "ApplyBuff"
+          ],
+          "componentOverrides": [
+            {
+              "applyToTargetType": "Enemy",
+              "damageBoosts": [
+                "RegularAttackDamageBoost"
+              ],
+              "damageFlags": [
+                "IgnoreArmor",
+                "HardIgnoreBlockDeath"
+              ],
+              "drainPercent": 0.01,
+              "drainEffect": "MerlinSelfHeal1"
+            },
+            {
+              "buffs": [
+                "DontPickMeBuffOdinDark"
+              ],
+              "applyToTargetType": "Enemy",
+              "skipAbilityEffect": true,
+              "showMissConditions": "ShowNoMiss"
+            },
+            {
+              "buffs": [
+                "GoodGirlBuffCounter"
+              ],
+              "buffBackMode": true,
+              "applyConditions": "IsPoisoned",
+              "applyToTargetOnly": true,
+              "skipAbilityEffect": true,
+              "showMissConditions": "ShowNoMiss"
+            },
+            {
+              "buffs": [
+                "Steal1SpiritForEachPoisonedEnemyOdinDarkEBB"
+              ],
+              "applyToSourceOnly": true,
+              "skipAbilityEffect": true
+            }
+          ],
+          "enemyEventType": "Hit",
+          "sourceEventType": "Finish",
+          "abilityEffect": "OdinDarkAttack1",
+          "attackScalors": [
+            "GoodIfGain1GoodBuff",
+            "GoodIfGain2GoodBuff",
+            "GoodIfGain3GoodBuff",
+            "GoodIfGain4GoodBuff",
+            "GoodIfGain5GoodBuff"
+          ],
+          "conditionedAbilityEffects": [
+            "OdinDarkAttack1",
+            "OdinDarkAttack1",
+            "OdinDarkAttack1",
+            "OdinDarkAttack1",
+            "OdinDarkAttack1"
+          ],
+          "recommendEffectWhenUsable": -1
+        },
+        "targetingData": {
+          "class": "TargetingData",
+          "enemyTargets": 1
+        },
+        "abilityEffect": {
+          "class": "AbilityEffect",
+          "delays": [
+            0.7,
+            0,
+            0,
+            0.1,
+            0
+          ],
+          "prefabs": [
+            "batfx_OdinDark/batfx_vswooshPurple1",
+            "batsfx_prefab/batsfx_swordslash",
+            "batfx_Murasaki/batfx_footJumpDash",
+            "batfx_OdinDark/batfx_VerticalSlashPurple1",
+            "batsfx_prefab/batsfx_slash1"
+          ],
+          "sortOrderOffset": [
+            2,
+            0,
+            2,
+            10,
+            0
+          ],
+          "assetBundles": [
+            "BattleEffectsBundle3",
+            "audiobundle1",
+            "BattleEffectsBundle2",
+            "BattleEffectsBundle3",
+            "audiobundle1"
+          ],
+          "damagePercents": [
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          "damageHitReactions": [
+            false,
+            false,
+            false,
+            true,
+            false
+          ],
+          "forceHitReactions": [
+            false,
+            false,
+            false,
+            true,
+            false
+          ],
+          "useEffectFinishedTimeDelay": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "isAbilityUserEffect": [
+            false,
+            true,
+            true,
+            false,
+            true
+          ],
+          "positionInBattlefieldCenter": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "components": {
+          "Damage": {
+            "class": "DamageAbilityComponent"
+          },
+          "ApplyBuff": {
+            "class": "ApplyBuffAbilityComponent"
+          }
+        },
+        "buffs": {
+          "DontPickMeBuffOdinDark": {
+            "class": "Buff",
+            "stackName": "DontPickMeBuffOdinDark",
+            "duration": 0,
+            "isHiddenFromPlayers": true,
+            "showAsPermanent": false,
+            "showAsTimer": false
+          },
+          "GoodGirlBuffCounter": {
+            "class": "Buff",
+            "stackName": "GoodGirlBuffCounter",
+            "stackLimit": 5,
+            "duration": -1,
+            "showAsTimer": false,
+            "showAsPermanent": false,
+            "noIconShownOnBattleStatus": true,
+            "isHiddenFromPlayers": true
+          },
+          "Steal1SpiritForEachPoisonedEnemyOdinDarkEBB": {
+            "class": "Buff",
+            "behaviors": [
+              "EnterBattleBuff"
+            ],
+            "behaviorOverrides": [
+              {
+                "randomEnemyBuffs": [
+                  "SpiritDrainD"
+                ],
+                "numRandomToBuff": 4,
+                "spreadCondition": "IsPoisonedNotDontPickMeBuffOdinDark"
+              }
+            ],
+            "duration": 0,
+            "showAsTimer": false
+          }
+        },
+        "attackScalors": {
+          "GoodIfGain1GoodBuff": {
+            "class": "AttackScalor",
+            "sourceCondition": "Has1GoodGirlBuffExactly"
+          },
+          "GoodIfGain2GoodBuff": {
+            "class": "AttackScalor",
+            "sourceCondition": "Has2GoodGirlBuffExactly"
+          },
+          "GoodIfGain3GoodBuff": {
+            "class": "AttackScalor",
+            "sourceCondition": "Has3GoodGirlBuffExactly"
+          },
+          "GoodIfGain4GoodBuff": {
+            "class": "AttackScalor",
+            "sourceCondition": "Has4GoodGirlBuffExactly"
+          },
+          "GoodIfGain5GoodBuff": {
+            "class": "AttackScalor",
+            "sourceCondition": "Has5GoodGirlBuff"
+          }
+        },
+        "conditions": {
+          "IsPoisoned": {
+            "class": "MonsterConditions",
+            "buffStackNames": [
+              "Poison"
+            ]
+          }
+        }
+      },
+      "SpecialAttackAOdinDarkBoss": {
+        "id": "SpecialAttackAOdinDarkBoss",
+        "found": true,
+        "localization": {
+          "name": "Hypnotic Tempest",
+          "description": "250% damage to all enemies, plus 250% for each time this skill has already been used while on the battlefield (max of 1000% total damage).\n\nIf there were no Hypnotized enemies on the battlefield at the start of the turn, all poisoned enemies hit are Hypnotized. A Hypnotized enemy will use its next turn to grant the turn to and Purify the hypnotizer (the turn will be lost as if it were sleeping), and then that unit's hypnosis will end. Hypnosis is not a status effect and cannot be removed by Purify skills, but will be canceled if the hypnotizer is defeated or leaves the battlefield. Hypnosis will fail against Boss units.\n\nUsable if 2+ enemies on the battlefield are Poisoned. This skill becomes locked for 50TU after use.",
+          "selected": "250%+ damage, may Hypnotize enemies"
+        },
+        "ability": {
+          "name": "SpecialAttackAOdinDarkBoss",
+          "class": "Ability",
+          "abilityScalor": 1.5,
+          "conditionalAbilityScalors": [
+            4,
+            6.5,
+            9
+          ],
+          "config": "SpecialAttackAOdinDarkBoss",
+          "tuCost": 100,
+          "useLimit": 0,
+          "spiritGain": 0,
+          "blockTargetManipulation": 0,
+          "showConfirmation": 0
+        },
+        "config": {
+          "class": "AbilityConfig",
+          "targetingData": "AllEnemy",
+          "components": [
+            "Damage",
+            "ApplyBuff",
+            "ApplyBuff",
+            "ApplyBuff"
+          ],
+          "componentOverrides": [
+            {
+              "damageBoosts": [
+                "RegularAttackDamageBoost"
+              ],
+              "damageFlags": [
+                "IgnoreArmor",
+                "HardIgnoreBlockDeath"
+              ],
+              "applyToTargetType": "Enemy",
+              "drainPercent": 0.01,
+              "drainEffect": "MerlinSelfHeal1"
+            },
+            {
+              "buffs": [
+                "HypnotizeMultipleEnemy"
+              ],
+              "applyToTargetType": "Enemy",
+              "applyConditions": "IsPoisonedNoPloyingEnemy",
+              "skipAbilityEffect": true,
+              "showMissConditions": "ShowNoMiss"
+            },
+            {
+              "buffs": [
+                "GoodGirlBuffCounter"
+              ],
+              "buffBackMode": true,
+              "applyConditions": "IsPoisoned",
+              "applyToTargetOnly": true,
+              "skipAbilityEffect": true,
+              "showMissConditions": "ShowNoMiss"
+            },
+            {
+              "buffs": [
+                "HypnotizeSelf",
+                "UsedAbilityCounter",
+                "OdinDarkBossActive2Cooldown50"
+              ],
+              "applyToSourceOnly": true,
+              "skipAbilityEffect": true,
+              "showMissConditions": "ShowNoMiss"
+            }
+          ],
+          "enemyEventType": "Hit",
+          "sourceEventType": "Finish",
+          "abilityEffect": "OdinDarkSp",
+          "attackScalors": [
+            "GoodIfUsedOnce",
+            "GoodIfUsedTwice",
+            "GoodIfUsedThrice"
+          ],
+          "conditionedAbilityEffects": [
+            "OdinDarkSp",
+            "OdinDarkSp",
+            "OdinDarkSp"
+          ],
+          "recommendEffectWhenUsable": 1,
+          "useCondition": "NotInstantCooldownAnd2EnemiesPoisoned"
+        },
+        "targetingData": {
+          "class": "TargetingData",
+          "allEnemies": true
+        },
+        "abilityEffect": {
+          "class": "AbilityEffect",
+          "delays": [
+            0,
+            0,
+            2.3,
+            0,
+            0,
+            0,
+            0.2,
+            0.2,
+            0.2,
+            0,
+            0.8,
+            0.1,
+            0.1,
+            0,
+            0
+          ],
+          "prefabs": [
+            "batsfx_prefab/batsfx_timestrike1",
+            "batfx_odinregular1/batfx_warning1",
+            "batfx_MusashiDark/batfx_chargeboomPurple1",
+            "batsfx_prefab/batsfx_bomb1",
+            "batsfx_prefab/batsfx_earth1",
+            "batfx_rolotianew1/batfx_distortion1",
+            "batfx_roundtableknightDark/batfx_missilesPurple",
+            "batfx_OdinDark/batfx_novaimpact2-1",
+            "batsfx_prefab/batsfx_electric2",
+            "batfx_odinregular1/batfx_tailwindrocks3",
+            "batfx_magicnuke5/batfx_magicnuke5",
+            "batfx_odinregular1/batfx_stormlarge2",
+            "batfx_common/batfx_whiteout1",
+            "batsfx_prefab/batsfx_air1",
+            "batfx_deadlyvampire1/batfx_camerashake1"
+          ],
+          "sortOrderOffset": [
+            -2,
+            10,
+            4,
+            0,
+            5,
+            -2,
+            5,
+            10,
+            5,
+            150,
+            -2,
+            50,
+            37,
+            -2,
+            2
+          ],
+          "assetBundles": [
+            "audiobundle1",
+            "BattleEffectsBundle2",
+            "BattleEffectsBundle3",
+            "audiobundle1",
+            "audiobundle1",
+            "BattleEffectsBundle2",
+            "BattleEffectsBundle2",
+            "BattleEffectsBundle3",
+            "audiobundle1",
+            "BattleEffectsBundle2",
+            "BattleEffectsBundle1",
+            "BattleEffectsBundle2",
+            "BattleEffectsBundle2",
+            "audiobundle1",
+            "BattleEffectsBundle2"
+          ],
+          "damagePercents": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1
+          ],
+          "damageHitReactions": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false
+          ],
+          "forceHitReactions": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false
+          ],
+          "useEffectFinishedTimeDelay": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "isAbilityUserEffect": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "positionInBattlefieldCenter": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            false,
+            true,
+            false,
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "components": {
+          "Damage": {
+            "class": "DamageAbilityComponent"
+          },
+          "ApplyBuff": {
+            "class": "ApplyBuffAbilityComponent"
+          }
+        },
+        "buffs": {
+          "GoodGirlBuffCounter": {
+            "class": "Buff",
+            "stackName": "GoodGirlBuffCounter",
+            "stackLimit": 5,
+            "duration": -1,
+            "showAsTimer": false,
+            "showAsPermanent": false,
+            "noIconShownOnBattleStatus": true,
+            "isHiddenFromPlayers": true
+          },
+          "HypnotizeMultipleEnemy": {
+            "class": "Buff",
+            "stackName": "Ploy",
+            "behaviors": [
+              "BuffOnMonsterTurn",
+              "LoseTurn",
+              "RemoveOnSourceDeath",
+              "RemoveAfterTurnsBehavior",
+              "BuffOnMonsterTurnEnd"
+            ],
+            "behaviorOverrides": [
+              {
+                "selfBuffs": [
+                  "GiveTurnUserFX"
+                ],
+                "sourceBuffs": [
+                  "RemoveBuffs",
+                  "GiveTurn",
+                  "GiveTurnTargetFX"
+                ]
+              },
+              {},
+              {},
+              {
+                "turnCount": 1
+              },
+              {
+                "selfBuffs": [
+                  "RemovePloy"
+                ],
+                "spreadCondition": "NoPloyingEnemy",
+                "activeMonsterConditions": "AlwaysTrue"
+              }
+            ],
+            "duration": -1,
+            "iconSpriteName": "IconBlueHypnotized01",
+            "showAsTimer": true,
+            "applyConditions": "IsNotBoss"
+          },
+          "HypnotizeSelf": {
+            "class": "Buff",
+            "duration": -1,
+            "stackName": "Ploying",
+            "behaviors": [
+              "BuffOnMonsterTurnEnd",
+              "BuffWhenMonstersDie"
+            ],
+            "behaviorOverrides": [
+              {
+                "selfBuffs": [
+                  "RemovePloying"
+                ],
+                "spreadCondition": "NoPloyedEnemy",
+                "activeMonsterConditions": "AlwaysTrue"
+              },
+              {
+                "selfBuffs": [
+                  "RemovePloying"
+                ],
+                "spreadCondition": "NoPloyedEnemy"
+              }
+            ],
+            "showAsTimer": true,
+            "showAsPermanent": false,
+            "iconSpriteName": "IconBlueHypnotizer01",
+            "applyConditions": "NoPloyingAlly"
+          },
+          "OdinDarkBossActive2Cooldown50": {
+            "class": "Buff",
+            "duration": 50,
+            "stackName": "InstantCooldown",
+            "showAsTimer": true,
+            "showAsPermanent": false,
+            "iconSpriteName": "IconBlueCountdownClock3Numbered02"
+          },
+          "UsedAbilityCounter": {
+            "class": "Buff",
+            "stackName": "MoveUsedCounter",
+            "stackLimit": 3,
+            "duration": -1,
+            "showAsTimer": false,
+            "showAsPermanent": false,
+            "noIconShownOnBattleStatus": true,
+            "isHiddenFromPlayers": true
+          }
+        },
+        "attackScalors": {
+          "GoodIfUsedOnce": {
+            "class": "AttackScalor",
+            "sourceCondition": "UsedAbilityCounter1Exact"
+          },
+          "GoodIfUsedThrice": {
+            "class": "AttackScalor",
+            "sourceCondition": "UsedAbilityCounter3"
+          },
+          "GoodIfUsedTwice": {
+            "class": "AttackScalor",
+            "sourceCondition": "UsedAbilityCounter2Exact"
+          }
+        },
+        "conditions": {
+          "IsPoisoned": {
+            "class": "MonsterConditions",
+            "buffStackNames": [
+              "Poison"
+            ]
+          },
+          "IsPoisonedNoPloyingEnemy": {
+            "class": "MonsterConditions",
+            "buffStackNames": [
+              "Poison"
+            ],
+            "not": {
+              "class": "MonsterConditions",
+              "checkEnemyTeamOfMonster": true,
+              "enemyTeamMonsterConditionMatchesNeeded": {
+                "IsPloying": 1
+              }
+            }
+          },
+          "NotInstantCooldownAnd2EnemiesPoisoned": {
+            "class": "MonsterConditions",
+            "not": {
+              "class": "MonsterConditions",
+              "buffStackNames": [
+                "InstantCooldown"
+              ]
+            },
+            "and": {
+              "class": "MonsterConditions",
+              "checkEnemyTeamOfMonster": true,
+              "enemyTeamMonsterConditionMatchesNeeded": {
+                "IsPoisoned": 2
+              }
+            }
+          }
+        }
+      },
+      "EnemyBuffAOdinDarkBoss": {
+        "id": "EnemyBuffAOdinDarkBoss",
+        "found": true,
+        "localization": {
+          "name": "Corrupting Feathers",
+          "description": "Removes all Poison Wards, and Burn status effects (including Mega Healing Burn) from enemy units on the battlefield.\n\nThen grants all enemies the Mega Poison status effect for 200TU. This will overwrite other status effects on those units. Mega Poison deals 20 times the damage of normal Poison and cannot be overwritten by normal Poison or Super Poison.\n\nThis skill becomes locked for 25TU after use.",
+          "selected": "Removes Burn & Wards, Grants Poison\n(Will overwrite other status effects)"
+        },
+        "ability": {
+          "name": "EnemyBuffAOdinDarkBoss",
+          "class": "Ability",
+          "config": "EnemyBuffAOdinDarkBoss",
+          "tuCost": 1,
+          "useLimit": 0,
+          "spiritCost": 2,
+          "blockTargetManipulation": 0,
+          "showConfirmation": 0
+        },
+        "config": {
+          "class": "AbilityConfig",
+          "targetingData": "AllEnemy",
+          "components": [
+            "ApplyBuff",
+            "ApplyBuff"
+          ],
+          "componentOverrides": [
+            {
+              "buffs": [
+                "RemovePoisonImmunityOnce",
+                "RemoveBurn",
+                "MegaPoison"
+              ],
+              "applyToTargetType": "Enemy"
+            },
+            {
+              "buffs": [
+                "OdinDarkBossActive3Cooldown25"
+              ],
+              "applyToSourceOnly": true,
+              "skipAbilityEffect": true,
+              "showMissConditions": "ShowNoMiss"
+            }
+          ],
+          "enemyEventType": "Hit",
+          "sourceEventType": "Finish",
+          "abilityEffect": "OdinDarkBuff",
+          "flags": [
+            "Poisoner",
+            "NoDamage"
+          ],
+          "useCondition": "NotInstantCooldown2"
+        },
+        "targetingData": {
+          "class": "TargetingData",
+          "allEnemies": true
+        },
+        "abilityEffect": {
+          "class": "AbilityEffect",
+          "delays": [
+            0,
+            0,
+            0.8,
+            0,
+            0.1
+          ],
+          "prefabs": [
+            "batfx_OdinDark/batfx_chargeboomPurple2",
+            "batsfx_prefab/batsfx_magic1",
+            "batsfx_prefab/batsfx_spiritgain1",
+            "batfx_MusashiDark/batfx_chargeboomPurple1",
+            "batfx_OdinDark/batfx_feathertrail2-1"
+          ],
+          "sortOrderOffset": [
+            -1,
+            0,
+            0,
+            4,
+            4
+          ],
+          "assetBundles": [
+            "BattleEffectsBundle3",
+            "audiobundle1",
+            "audiobundle1",
+            "BattleEffectsBundle3",
+            "BattleEffectsBundle3"
+          ],
+          "damagePercents": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damageHitReactions": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "forceHitReactions": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "useEffectFinishedTimeDelay": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "isAbilityUserEffect": [
+            true,
+            true,
+            true,
+            false,
+            false
+          ],
+          "positionInBattlefieldCenter": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "components": {
+          "ApplyBuff": {
+            "class": "ApplyBuffAbilityComponent"
+          }
+        },
+        "buffs": {
+          "MegaPoison": {
+            "class": "Buff",
+            "stackName": "Poison",
+            "behaviors": [
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "RemoveBuffs",
+              "DamageOverTime"
+            ],
+            "behaviorOverrides": [
+              {
+                "name": "ActiveStealthJustGained"
+              },
+              {
+                "name": "Sleep"
+              },
+              {
+                "name": "Armor"
+              },
+              {
+                "name": "Burn"
+              },
+              {
+                "name": "Stealth"
+              },
+              {
+                "name": "SuperStealthPT2"
+              },
+              {
+                "name": "SuperStealthPT3"
+              },
+              {
+                "name": "Stance"
+              },
+              {
+                "name": "SpiritLeaking"
+              },
+              {
+                "name": "SpiritLeakReady"
+              },
+              {
+                "name": "Condemn"
+              },
+              {
+                "name": "Slowed"
+              },
+              {
+                "name": "StunSkinStatus"
+              },
+              {
+                "name": "Decay"
+              },
+              {
+                "percentOfAttack": 0.05,
+                "damageColor": "Green",
+                "abilityEffect": "MidDeath1MegaPoison",
+                "extraDamageFlag": "MegaPoison"
+              }
+            ],
+            "tags": [
+              "Poison",
+              "MegaPoison"
+            ],
+            "canBePurified": true,
+            "duration": 200,
+            "showAsTimer": true,
+            "statusEffect": "MegaPoisonStatus",
+            "statusEffectOffset": 0.1,
+            "damageType": "Poison",
+            "iconSpriteName": "IconPurplePoison01"
+          },
+          "OdinDarkBossActive3Cooldown25": {
+            "class": "Buff",
+            "duration": 25,
+            "stackName": "InstantCooldown2",
+            "showAsTimer": true,
+            "showAsPermanent": false,
+            "iconSpriteName": "IconBlueCountdownClock3Numbered03"
+          },
+          "RemoveBurn": {
+            "class": "Buff",
+            "behaviors": [
+              "RemoveBuffs",
+              "RemoveBuffs"
+            ],
+            "behaviorOverrides": [
+              {
+                "name": "Burn"
+              },
+              {
+                "name": "RemoveMegaHealingBurnApplyHealingBurn"
+              }
+            ],
+            "duration": 0,
+            "showAsTimer": false,
+            "isHiddenFromPlayers": true
+          },
+          "RemovePoisonImmunityOnce": {
+            "class": "Buff",
+            "behaviors": [
+              "RemoveBuffs"
+            ],
+            "behaviorOverrides": [
+              {
+                "name": "PoisonImmunityOnce"
+              }
+            ],
+            "duration": 0,
+            "showAsTimer": false,
+            "isHiddenFromPlayers": true
+          }
+        },
+        "attackScalors": {},
+        "conditions": {
+          "NotInstantCooldown2": {
+            "class": "MonsterConditions",
+            "not": {
+              "class": "MonsterConditions",
+              "buffStackNames": [
+                "InstantCooldown2"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "passives": {
+      "OdinDarkAsNightPassiveAOdinDarkBoss": {
+        "id": "OdinDarkAsNightPassiveAOdinDarkBoss",
+        "found": true,
+        "localization": {
+          "name": "Odin Eclipsed",
+          "description": "If this unit would be defeated by an enemy attack or a status effect while having more than 1 HP, it instead survives with 1 HP.\n\nThis unit cannot be sent to the reinforcements from the battlefield. This unit cannot be Stunned if there is another ally on the battlefield.\n\nAfter the end of each turn, if less than 2 enemies on the battlefield are Poisoned,  this unit grants a random non-poisoned enemy on the battlefield the Mega Poison status effect for 200TU.\n\nThis unit's attacks heal this unit for 1% of total damage dealt, ignore damage reduction effects, and any effects of non-boss enemies that would prevent targets from being defeated.\n\nWhen this unit defeats any number of enemies with an attack while on the battlefield, all non-poisoned enemies on the battlefield are granted an Ambush Counter. When a unit with an Ambush Counter takes a turn, and survives until after the end of the turn, 2 random units on their opposing team will be given the next turns by reducing their current TU, then the Ambush Counter is removed. These TU reductions may trigger before or after other effects that adjust the turn order. Ambush counters are not a status effect. Ambush counters cannot stack, cannot apply to boss units, and cannot be purified. An ambush counter is removed from a unit that is defeated or leaves the battlefield."
+        }
+      },
+      "ThatIsSoRavenPassiveAOdinDarkBoss": {
+        "id": "ThatIsSoRavenPassiveAOdinDarkBoss",
+        "found": true,
+        "localization": {
+          "name": "Celestial Wisdom",
+          "description": "This unit enters battle with a Sleep Ward, Burn Ward, and Poison Ward. Each Ward prevents their named effect from being applied once, then is removed. Identical Wards cannot stack.\n\nAfter entering battle, for 50TU, this unit has 50% damage reduction from attacks.\n\nWhenever an enemy gets the turn while there are 2+ poisoned enemies, after the end of that turn,  this unit will have its TU reduced to 0. If this TU reduction is triggered 3 times within 10TU, it cannot trigger again for 50TU. This TU reduction may trigger before or after other effects that adjust the turn order."
+        }
+      }
+    },
+    "activeSkillsAI": {},
+    "aiSequence": null,
+    "leaderCondition": null
+  },
+  "effect": null,
+  "profile": null,
+  "internal": {
+    "sourceId": "OdinDarkBoss03",
+    "family": "OdinDarkBoss",
+    "source": "apk_extract",
+    "treatAsDuplicateOf": null
+  },
+  "raw": {
+    "name": "OdinDarkBoss03",
+    "class": "Monster",
+    "family": "OdinDarkBoss",
+    "activeSkills": {
+      "0": "SingleAttackAOdinDarkBoss",
+      "1": "SpecialAttackAOdinDarkBoss",
+      "2": "EnemyBuffAOdinDarkBoss"
+    },
+    "passives": {
+      "0": "OdinDarkAsNightPassiveAOdinDarkBoss",
+      "1": "ThatIsSoRavenPassiveAOdinDarkBoss"
+    },
+    "cost": 999,
+    "baseAttack": 2900,
+    "baseMaxHp": 232000,
+    "speed": 610,
+    "element": "Death",
+    "weaponPref": "Spear",
+    "weaponPivotIndex": 0,
+    "walkSound": "TestSound",
+    "secure": 1,
+    "aiTargetPickWeight": 1,
+    "stars": 6,
+    "evolvedStars": 6,
+    "goldMultiplier": 1,
+    "consolationMultiplier": 1,
+    "battleOrbImageFlip": 0,
+    "skillVoices": {
+      "0": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "1": [
+        13,
+        14,
+        16
+      ],
+      "2": [
+        9,
+        10,
+        11,
+        12
+      ],
+      "3": [
+        6,
+        15
+      ]
+    },
+    "damageVoices": [
+      17,
+      18,
+      19,
+      20
+    ],
+    "deathVoices": [
+      21,
+      22,
+      23,
+      24
+    ]
+  },
+  "_build": {
+    "scriptVersion": "8-generated-display-authority",
+    "sourceHash": "e401e1ced50675148ca24d9c68330818a83536987f85ab9a03bbe6e6be4b7ed5",
+    "dependencyHash": "5c556ff744a6570696589f24c8e5570c2db303ad9778c88b0f1b87be1abf75cd",
+    "generatedAt": 1798173624
+  }
+}

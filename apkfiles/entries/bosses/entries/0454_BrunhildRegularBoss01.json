@@ -1,0 +1,1212 @@
+{
+  "schemaVersion": 3,
+  "order": 454,
+  "id": "berserk-brunhild",
+  "sourceId": "BrunhildRegularBoss01",
+  "name": "Berserk Brunhild",
+  "title": "",
+  "secondName": "",
+  "description": "",
+  "category": "bosse",
+  "rarity": "SSR",
+  "fieldSources": {
+    "rarity": {
+      "source": "raw.stars",
+      "transform": "frontend_base_star_display_mapping"
+    }
+  },
+  "stars": 6,
+  "evolvedStars": 6,
+  "element": "Dark",
+  "weaponType": "GreatSword",
+  "stats": {
+    "atk": 1400,
+    "hp": 20100,
+    "spd": 628,
+    "cost": 999
+  },
+  "hp": 20100,
+  "atk": 1400,
+  "spd": 628,
+  "cost": 999,
+  "image": "https://ik.imagekit.io/r8fsa98s9/characters/BrunhildRegular01.png",
+  "imageVariants": [],
+  "forms": [],
+  "activeSkills": [
+    "SingleAttackABrunhildRegularBoss",
+    "EnemyBuffABrunhildRegularBoss",
+    "BigBuffABrunhildRegularBoss"
+  ],
+  "passiveSkills": [
+    "StrongGermanicLadyPassiveABrunhildRegularBoss"
+  ],
+  "leaderSkills": [],
+  "refs": {
+    "activeSkills": [
+      "SingleAttackABrunhildRegularBoss",
+      "EnemyBuffABrunhildRegularBoss",
+      "BigBuffABrunhildRegularBoss"
+    ],
+    "passives": [
+      "StrongGermanicLadyPassiveABrunhildRegularBoss"
+    ],
+    "activeSkillsAI": {},
+    "aiSequence": null,
+    "leaderBuff": null,
+    "leaderBuffCondition": null,
+    "summonableMonsters": null
+  },
+  "resolved": {
+    "activeSkills": {
+      "SingleAttackABrunhildRegularBoss": {
+        "id": "SingleAttackABrunhildRegularBoss",
+        "found": true,
+        "localization": {
+          "name": "Vorpal Edge",
+          "description": "1000% damage to 1 random enemy. Removes any Burn and Poison status effects (including Searing Burn, and Lethal Poison) from the user. Then the user is granted a Burn Ward, Sleep Ward and Poison Ward. Each Ward prevents their named effect from being applied once, then is removed. Identical Wards cannot stack.\n\nWhen this attack hits a non-boss, non-Ephemeral target and that target has 10% or less of max HP remaining after damage, that target is immediately defeated (the user is considered to have defeated the target with an attack if successful). This effect ignores Revenge passive skills, Revival passive skills, and any passive skills or effects of active skills that would prevent the enemy from being defeated.",
+          "selected": "1000% damage, may immediately defeat"
+        },
+        "ability": {
+          "name": "SingleAttackABrunhildRegularBoss",
+          "class": "Ability",
+          "abilityScalor": 9,
+          "config": "SingleAttackABrunhildRegularBoss",
+          "tuCost": 75,
+          "useLimit": 0,
+          "spiritGain": 2,
+          "blockTargetManipulation": 1,
+          "showConfirmation": 0
+        },
+        "config": {
+          "class": "AbilityConfig",
+          "targetingData": "RandomEnemy",
+          "components": [
+            "Damage",
+            "ApplyBuff",
+            "ApplyBuff"
+          ],
+          "componentOverrides": [
+            {
+              "damageBoosts": [
+                "RegularAttackDamageBoost"
+              ],
+              "damageFlags": [
+                "IgnoreArmor"
+              ],
+              "applyToTargetType": "Enemy"
+            },
+            {
+              "buffs": [
+                "InstantKillAndCreditSource"
+              ],
+              "applyConditions": "On10PercentMaxHPIsNotBossAndNotMirage",
+              "applyToTargetType": "Enemy",
+              "showMissConditions": "ShowNoMiss",
+              "skipAbilityEffect": true,
+              "buffAppliedEffects": [
+                "InstantdeathRed1"
+              ]
+            },
+            {
+              "buffs": [
+                "RemovePoison",
+                "RemoveBurn",
+                "SleepImmunityOnce",
+                "PoisonImmunityOnce",
+                "BurnImmunityOnce"
+              ],
+              "applyToSourceOnly": true,
+              "skipAbilityEffect": true
+            }
+          ],
+          "enemyEventType": "Hit",
+          "sourceEventType": "Finish",
+          "abilityEffect": "BrunhildAttack",
+          "recommendEffectWhenUsable": -1
+        },
+        "targetingData": {
+          "class": "TargetingData",
+          "randomEnemy": true
+        },
+        "abilityEffect": {
+          "class": "AbilityEffect",
+          "delays": [
+            0,
+            0,
+            0,
+            1.35,
+            0,
+            0
+          ],
+          "prefabs": [
+            "batfx_inugamiregular1/batfx_tailwindred3",
+            "batsfx_prefab/batsfx_timestrike1",
+            "batfx_gilgamesh1/batfx_chargefire1",
+            "batfx_BahamutGirl/batfx_Redslash1",
+            "batfx_groundimpact/batfx_groundimpact",
+            "batsfx_prefab/batsfx_slash1"
+          ],
+          "sortOrderOffset": [
+            -100,
+            2,
+            -2,
+            1,
+            -2,
+            2
+          ],
+          "assetBundles": [
+            "BattleEffectsBundle2",
+            "audiobundle1",
+            "BattleEffectsBundle2",
+            "BattleEffectsBundle3",
+            "BattleEffectsBundle1",
+            "audiobundle1"
+          ],
+          "damagePercents": [
+            0,
+            0,
+            0,
+            1,
+            0,
+            0
+          ],
+          "damageHitReactions": [
+            false,
+            false,
+            false,
+            true,
+            false,
+            false
+          ],
+          "forceHitReactions": [
+            false,
+            false,
+            false,
+            false,
+            true,
+            false
+          ],
+          "useEffectFinishedTimeDelay": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "isAbilityUserEffect": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            true
+          ],
+          "positionInBattlefieldCenter": [
+            true,
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "components": {
+          "Damage": {
+            "class": "DamageAbilityComponent"
+          },
+          "ApplyBuff": {
+            "class": "ApplyBuffAbilityComponent"
+          }
+        },
+        "buffs": {
+          "BurnImmunityOnce": {
+            "class": "Buff",
+            "behaviors": [
+              "Immunity"
+            ],
+            "stackName": "BurnImmunityOnce",
+            "behaviorOverrides": [
+              {
+                "stackNamesToBlock": [
+                  "Burn"
+                ],
+                "useLimit": 1
+              }
+            ],
+            "duration": -1,
+            "showAsTimer": true,
+            "tags": [
+              "BurnImmuneTemp",
+              "ThisIsAWard"
+            ],
+            "iconSpriteName": "IconRedBurnInvalid01"
+          },
+          "InstantKillAndCreditSource": {
+            "class": "Buff",
+            "stackName": "InstantKill",
+            "behaviors": [
+              "InstantDeath",
+              "EnterBattleBuff"
+            ],
+            "behaviorOverrides": [
+              {},
+              {
+                "sourceBuffs": [
+                  "Add1Kill"
+                ]
+              }
+            ],
+            "duration": 0,
+            "showAsTimer": false,
+            "isHiddenFromPlayers": true
+          },
+          "PoisonImmunityOnce": {
+            "class": "Buff",
+            "behaviors": [
+              "Immunity"
+            ],
+            "stackName": "PoisonImmunityOnce",
+            "behaviorOverrides": [
+              {
+                "stackNamesToBlock": [
+                  "Poison"
+                ],
+                "useLimit": 1
+              }
+            ],
+            "duration": -1,
+            "showAsTimer": true,
+            "tags": [
+              "PoisonImmuneTemp",
+              "ThisIsAWard"
+            ],
+            "iconSpriteName": "IconRedPoisonInvalid01"
+          },
+          "RemoveBurn": {
+            "class": "Buff",
+            "behaviors": [
+              "RemoveBuffs",
+              "RemoveBuffs"
+            ],
+            "behaviorOverrides": [
+              {
+                "name": "Burn"
+              },
+              {
+                "name": "RemoveMegaHealingBurnApplyHealingBurn"
+              }
+            ],
+            "duration": 0,
+            "showAsTimer": false,
+            "isHiddenFromPlayers": true
+          },
+          "RemovePoison": {
+            "class": "Buff",
+            "behaviors": [
+              "RemoveBuffs"
+            ],
+            "behaviorOverrides": [
+              {
+                "name": "Poison"
+              }
+            ],
+            "duration": 0,
+            "showAsTimer": false,
+            "isHiddenFromPlayers": true
+          },
+          "SleepImmunityOnce": {
+            "class": "Buff",
+            "behaviors": [
+              "Immunity"
+            ],
+            "stackName": "SleepImmunityOnce",
+            "behaviorOverrides": [
+              {
+                "stackNamesToBlock": [
+                  "Sleep"
+                ],
+                "useLimit": 1
+              }
+            ],
+            "duration": -1,
+            "showAsTimer": true,
+            "tags": [
+              "SleepImmuneTemp",
+              "ThisIsAWard"
+            ],
+            "iconSpriteName": "IconRedSleepInvalidZs01"
+          }
+        },
+        "attackScalors": {},
+        "conditions": {
+          "On10PercentMaxHPIsNotBossAndNotMirage": {
+            "class": "MonsterConditions",
+            "hpLessThanPercent": 0.1000001,
+            "not": {
+              "class": "MonsterConditions",
+              "families": [
+                "Mibone",
+                "RedMinotaur",
+                "Eternal",
+                "Norza",
+                "Gyurelle",
+                "Druke",
+                "Luther",
+                "Cetus",
+                "GyurelleInDisguise",
+                "FloatingMageBoss",
+                "MetalDragonBoss",
+                "MaskViola",
+                "DrukeSmall",
+                "FireDragonBoss",
+                "FireLizardLancer",
+                "Gyurelle0",
+                "GyurelleInDisguise0",
+                "AstridBoss",
+                "DeathKnightBoss",
+                "TaotieBoss",
+                "AirCloakKnight",
+                "UndeadMinotaur",
+                "Darna",
+                "NorzaRegularBoss",
+                "GolemBoss",
+                "MechanicalTitan",
+                "DarkRizetteBoss",
+                "FireLich",
+                "NovaBlastDragonBoss",
+                "EarthKaijuBoss",
+                "WindDragonBoss",
+                "BabyDarkDragonBoss",
+                "MetalDragonDemon",
+                "MaskElfWarrior",
+                "DarkLudmillaBoss",
+                "LifeEyeballEX",
+                "GoldAngelEX",
+                "DarkAstridBoss",
+                "LudmillaRegularBoss",
+                "YandereMaidBoss",
+                "BunnySamuraiBoss",
+                "SchoolGirlWarriorBoss",
+                "OniSchoolGirlBoss",
+                "Orcanix",
+                "DarkFinnBoss",
+                "CyrusBoss",
+                "BahamutBoss",
+                "RoundTableKnightBoss",
+                "CrossSwordKnightBoss",
+                "MerlinRegularBoss",
+                "GyurelleRegularBoss",
+                "OssiaDarkBoss",
+                "AstridNewBoss",
+                "IbarahimeRegularBoss",
+                "CinderellaRegularBoss",
+                "SnowWhiteBoss",
+                "DarkRizetteSwimsuitBoss",
+                "LudmillaSchoolGirlBoss",
+                "RolotiaNewBoss",
+                "SnowWhiteBrideBoss",
+                "SnowBlackBrideBoss",
+                "NobunagaRegularBoss",
+                "BurnedGirlRegularBoss",
+                "DeerGirlBoss",
+                "KingArthurRegularBoss",
+                "YandereMaidRaceQueenBoss",
+                "LudmillaRacequeenBoss",
+                "LifeMinionBoss",
+                "JeanneDarkSwimsuitBoss",
+                "JeanneDarkBoss",
+                "JeanneDarkAngelBoss",
+                "HimikoRegularBoss",
+                "KaguyahimeRegularBoss",
+                "OdinRegularBoss",
+                "OdinRavenBoss",
+                "LokiRegularBoss",
+                "FreyaRegularBoss",
+                "AstridBrideBoss",
+                "MechaSisterBrideBoss",
+                "HorseIdolGirlBoss",
+                "AntaresModernBoss",
+                "CatIdolGirlBoss",
+                "MyshaIdolGirlBoss",
+                "CleopatraRegularBoss",
+                "GilgameshRegularBoss",
+                "GokuDarkBoss",
+                "GokuDarkBossClone",
+                "OtohimeRegularBoss",
+                "CinderellaDarkBoss",
+                "CerberusRegularBoss",
+                "LudmillaYukataBoss",
+                "PercivalRegularBoss",
+                "MordredRegularBoss",
+                "IbarahimeSwimsuitBoss",
+                "RapunzelRegularBoss",
+                "LuBuRegularBoss",
+                "MusashiRegularBoss",
+                "KingArthurSwimsuitBoss",
+                "FrankensteinRegularBoss",
+                "FrankensteinRegularDollBoss",
+                "GenieRegularBoss",
+                "CinderellaSwimsuitBoss",
+                "CthulhuGirlRegularBoss",
+                "NapoleonRegularBoss",
+                "CleopatraDarkBoss",
+                "HijikataRegularBoss",
+                "OkitaRegularBoss",
+                "KaguyahimeSwimsuitBoss",
+                "ExcaliburRegularBoss",
+                "TristanRegularBoss",
+                "RoundTableKnightDarkBoss",
+                "LuciferRegularBoss",
+                "CrossSwordKnightDarkBoss",
+                "SnowWhiteMaidBoss",
+                "MurasakiRegularBoss",
+                "MermaidRegularBoss",
+                "GokuBrideBoss",
+                "GoemonRegularBoss",
+                "KojiroRegularBoss",
+                "DaVinciRegularBoss",
+                "SatanRegularBoss",
+                "DragonGirlRegularBoss",
+                "HokusaiRegularBoss",
+                "MechaSisterNewBoss",
+                "YamatoRegularBoss",
+                "ZoroRegularBoss",
+                "KaguyahimeDarkBoss",
+                "KirinGirlRegularBoss",
+                "LudmillaDarkNewBoss",
+                "ElizabethRegularBoss",
+                "YandereMaidDarkBoss",
+                "NikeRegularBoss",
+                "ChronosRegularBoss",
+                "RolotiaDarkBoss",
+                "RizKouhaiRegularBoss",
+                "KongmingRegularBoss",
+                "PinocchioRegularBoss",
+                "MasamuneRegularBoss",
+                "RyomaRegularBoss",
+                "PerryRegularBoss",
+                "OniSchoolDarkBoss",
+                "ElminaModernBoss",
+                "PeachGirlRegularBoss",
+                "KingArthurEvilBoss",
+                "DonQuixoteRegularBoss",
+                "AnastasiaRegularBoss",
+                "BahamutGirlRegularBoss",
+                "ElmKouhaiRegularBoss",
+                "SiegfriedRegularBoss",
+                "ZeusRegularBoss",
+                "RizetteBraveBoss",
+                "VenusRegularBoss",
+                "MusashiDarkBoss",
+                "KenshinRegularBoss",
+                "MyshaKnightBoss",
+                "ThorRegularBoss",
+                "CalKouhaiRegularBoss",
+                "FreyaNewBoss",
+                "MechaSisterBandBoss",
+                "ChopinRegularBoss",
+                "WashingtonRegularBoss",
+                "SnowWhiteNewBoss",
+                "BeautyBeastRegularBoss",
+                "BeautyRegularBoss",
+                "BeastRegularBoss",
+                "KintaroRegularBoss",
+                "LudmillaBalletBoss",
+                "YandereMaidBalletBoss",
+                "VictoriaRegularBoss",
+                "LupinRegularBoss",
+                "JeanneFusionBoss",
+                "BasiliskRegularBoss",
+                "ManchesterRegularBoss",
+                "LuBuDarkBoss",
+                "WhiteSnakeGirlDarkBoss",
+                "XiaoLiRegularBoss",
+                "DraculaRegularBoss",
+                "VanHelsingRegularBoss",
+                "SherlockRegularBoss",
+                "AliceNewBoss",
+                "QueenHeartsRegularBoss",
+                "CupidRegularBoss",
+                "MarieAntoinetteBoss",
+                "GalahadRegularBoss",
+                "ArsenalRegularBoss",
+                "KingArthurModernBoss",
+                "RoundTableModernBoss",
+                "MerlinModernBoss",
+                "OdinDarkBoss",
+                "FafnirRegularBoss",
+                "BrunhildRegularBoss"
+              ],
+              "or": {
+                "class": "MonsterConditions",
+                "buffStackNames": [
+                  "MirageMonster"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "EnemyBuffABrunhildRegularBoss": {
+        "id": "EnemyBuffABrunhildRegularBoss",
+        "found": true,
+        "localization": {
+          "name": "Valhalla's Embrace",
+          "description": "The user steals all Stealth Shields, Poison Wards, and Instant Death Wards from all enemies on the battlefield. Then Steals up to 1 Spirit from the enemy team for each enemy on the battlefield. Stolen effects will still be removed from the targets even if the user already had them.\n\nThen grants 2 random enemies the Mega Poison status effect for 200TU. This will overwrite other status effects on those units. Mega Poison deals 20 times the damage of normal Poison and cannot be overwritten by normal Poison or Super Poison.\n\nThis skill becomes locked for 50TU after use. This lock is removed each time a non-conjured ally on the battlefield is defeated or sacrificed by any source.",
+          "selected": "Steals Stealth Shields, Wards & Spirit"
+        },
+        "ability": {
+          "name": "EnemyBuffABrunhildRegularBoss",
+          "class": "Ability",
+          "config": "EnemyBuffABrunhildRegularBoss",
+          "tuCost": 1,
+          "useLimit": 0,
+          "spiritGain": 2,
+          "blockTargetManipulation": 0,
+          "showConfirmation": 0
+        },
+        "config": {
+          "class": "AbilityConfig",
+          "targetingData": "AllEnemy",
+          "components": [
+            "ApplyBuff",
+            "ApplyBuff",
+            "ApplyBuff",
+            "ApplyBuff",
+            "ApplyBuff",
+            "ApplyBuff"
+          ],
+          "componentOverrides": [
+            {
+              "buffs": [
+                "SpiritDrainD"
+              ],
+              "applyToTargetType": "Enemy"
+            },
+            {
+              "buffs": [
+                "InstantKillImmunityOnce"
+              ],
+              "buffBackMode": true,
+              "applyConditions": "IsInstantKillImmunityOnce",
+              "applyToTargetOnly": true,
+              "skipAbilityEffect": true,
+              "showMissConditions": "ShowNoMiss"
+            },
+            {
+              "buffs": [
+                "StealthShieldOnce"
+              ],
+              "buffBackMode": true,
+              "applyConditions": "IsStealthShield",
+              "applyToTargetOnly": true,
+              "skipAbilityEffect": true,
+              "showMissConditions": "ShowNoMiss"
+            },
+            {
+              "buffs": [
+                "PoisonImmunityOnce"
+              ],
+              "buffBackMode": true,
+              "applyConditions": "IsPoisonImmunityOnce",
+              "applyToTargetOnly": true,
+              "skipAbilityEffect": true,
+              "showMissConditions": "ShowNoMiss"
+            },
+            {
+              "buffs": [
+                "RemoveInstantKillImmunityOnce",
+                "RemoveStealthShieldOnce",
+                "RemovePoisonImmunityOnce"
+              ],
+              "applyToTargetType": "Enemy",
+              "skipAbilityEffect": true,
+              "showMissConditions": "ShowNoMiss"
+            },
+            {
+              "buffs": [
+                "MegaPoison2RandomEnemiesEBB",
+                "BrunhildRegularBossActive2Cooldown50"
+              ],
+              "applyToSourceOnly": true,
+              "skipAbilityEffect": true
+            }
+          ],
+          "enemyEventType": "Hit",
+          "sourceEventType": "Finish",
+          "abilityEffect": "BrunhildAbility1",
+          "flags": [
+            "NoDamage",
+            "StealItem",
+            "Poisoner"
+          ],
+          "recommendEffectWhenUsable": 1,
+          "useCondition": "NotInstantCooldown"
+        },
+        "targetingData": {
+          "class": "TargetingData",
+          "allEnemies": true
+        },
+        "abilityEffect": {
+          "class": "AbilityEffect",
+          "delays": [
+            0,
+            0,
+            0.5,
+            0,
+            0.3,
+            0.35,
+            0
+          ],
+          "prefabs": [
+            "batfx_common/batfx_redbase1",
+            "batsfx_prefab/batsfx_casting2",
+            "batsfx_prefab/batsfx_gravityball",
+            "batfx_LudmillaDark/batfx_spiritdrainRed",
+            "batfx_LudmillaDark/batfx_deathmidRed",
+            "batsfx_prefab/batsfx_death1",
+            "batfx_rippleredlow/batfx_rippleredlow"
+          ],
+          "sortOrderOffset": [
+            -2,
+            0,
+            0,
+            2,
+            1,
+            -2,
+            -2
+          ],
+          "assetBundles": [
+            "BattleEffectsBundle2",
+            "audiobundle1",
+            "audiobundle1",
+            "BattleEffectsBundle3",
+            "BattleEffectsBundle3",
+            "audiobundle1",
+            "BattleEffectsBundle1"
+          ],
+          "damagePercents": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damageHitReactions": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "forceHitReactions": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "useEffectFinishedTimeDelay": [
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "isAbilityUserEffect": [
+            true,
+            true,
+            true,
+            false,
+            false,
+            true,
+            false
+          ]
+        },
+        "components": {
+          "ApplyBuff": {
+            "class": "ApplyBuffAbilityComponent"
+          }
+        },
+        "buffs": {
+          "BrunhildRegularBossActive2Cooldown50": {
+            "class": "Buff",
+            "duration": 50,
+            "stackName": "InstantCooldown",
+            "showAsTimer": true,
+            "showAsPermanent": false,
+            "iconSpriteName": "IconBlueCountdownClock3"
+          },
+          "InstantKillImmunityOnce": {
+            "class": "Buff",
+            "behaviors": [
+              "Immunity"
+            ],
+            "stackName": "InstantKillImmunityOnce",
+            "behaviorOverrides": [
+              {
+                "stackNamesToBlock": [
+                  "InstantKill"
+                ],
+                "useLimit": 1
+              }
+            ],
+            "duration": -1,
+            "showAsTimer": true,
+            "tags": [
+              "InstantKillImmuneTemp",
+              "ThisIsAWard"
+            ],
+            "iconSpriteName": "IconInstantDefeatInvalid01"
+          },
+          "MegaPoison2RandomEnemiesEBB": {
+            "class": "Buff",
+            "behaviors": [
+              "EnterBattleBuff"
+            ],
+            "behaviorOverrides": [
+              {
+                "randomEnemyBuffs": [
+                  "MegaPoison"
+                ],
+                "numRandomToBuff": 2
+              }
+            ],
+            "duration": 0,
+            "showAsTimer": false,
+            "showAsPermanent": false,
+            "isHiddenFromPlayers": true
+          },
+          "PoisonImmunityOnce": {
+            "class": "Buff",
+            "behaviors": [
+              "Immunity"
+            ],
+            "stackName": "PoisonImmunityOnce",
+            "behaviorOverrides": [
+              {
+                "stackNamesToBlock": [
+                  "Poison"
+                ],
+                "useLimit": 1
+              }
+            ],
+            "duration": -1,
+            "showAsTimer": true,
+            "tags": [
+              "PoisonImmuneTemp",
+              "ThisIsAWard"
+            ],
+            "iconSpriteName": "IconRedPoisonInvalid01"
+          },
+          "RemoveInstantKillImmunityOnce": {
+            "class": "Buff",
+            "behaviors": [
+              "RemoveBuffs"
+            ],
+            "behaviorOverrides": [
+              {
+                "name": "InstantKillImmunityOnce"
+              }
+            ],
+            "duration": 0,
+            "showAsTimer": false,
+            "isHiddenFromPlayers": true
+          },
+          "RemovePoisonImmunityOnce": {
+            "class": "Buff",
+            "behaviors": [
+              "RemoveBuffs"
+            ],
+            "behaviorOverrides": [
+              {
+                "name": "PoisonImmunityOnce"
+              }
+            ],
+            "duration": 0,
+            "showAsTimer": false,
+            "isHiddenFromPlayers": true
+          },
+          "RemoveStealthShieldOnce": {
+            "class": "Buff",
+            "behaviors": [
+              "RemoveBuffs"
+            ],
+            "behaviorOverrides": [
+              {
+                "name": "StealthShieldOnce"
+              }
+            ],
+            "duration": 0,
+            "showAsTimer": false,
+            "isHiddenFromPlayers": true
+          },
+          "SpiritDrainD": {
+            "class": "Buff",
+            "behaviors": [
+              "AddSpirit",
+              "AddSpirit"
+            ],
+            "behaviorOverrides": [
+              {
+                "percentOfMax": -0.1
+              },
+              {
+                "percentOfMax": 0.1,
+                "toEnemyTeam": true
+              }
+            ],
+            "duration": 0,
+            "applyConditions": "AllySpirit1OrMore",
+            "showAsTimer": false,
+            "isHiddenFromPlayers": true
+          },
+          "StealthShieldOnce": {
+            "class": "Buff",
+            "stackName": "StealthShieldOnce",
+            "behaviors": [
+              "Immunity"
+            ],
+            "behaviorOverrides": [
+              {
+                "stackNamesToBlock": [
+                  "Sleep",
+                  "Armor",
+                  "Poison",
+                  "Burn",
+                  "Stance",
+                  "SpiritLeaking",
+                  "SpiritLeakReady",
+                  "Condemn",
+                  "Slowed",
+                  "StunSkinStatus",
+                  "Decay"
+                ],
+                "activateCondition": "IsStealth",
+                "useLimit": 1
+              }
+            ],
+            "duration": -1,
+            "showAsTimer": true,
+            "iconSpriteName": "IconBlackStealthShield01"
+          }
+        },
+        "attackScalors": {},
+        "conditions": {
+          "IsInstantKillImmunityOnce": {
+            "class": "MonsterConditions",
+            "buffStackNames": [
+              "InstantKillImmunityOnce"
+            ]
+          },
+          "IsPoisonImmunityOnce": {
+            "class": "MonsterConditions",
+            "buffStackNames": [
+              "PoisonImmunityOnce"
+            ]
+          },
+          "IsStealthShield": {
+            "class": "MonsterConditions",
+            "buffStackNames": [
+              "StealthShieldOnce"
+            ]
+          },
+          "NotInstantCooldown": {
+            "class": "MonsterConditions",
+            "not": {
+              "class": "MonsterConditions",
+              "buffStackNames": [
+                "InstantCooldown"
+              ]
+            }
+          }
+        }
+      },
+      "BigBuffABrunhildRegularBoss": {
+        "id": "BigBuffABrunhildRegularBoss",
+        "found": true,
+        "localization": {
+          "name": "Valhalla's Kindness",
+          "description": "The user is granted 3 Charges. Certain skills are affected by and may consume charges. A unit can store a maximum of 3 charges, and all charges are removed from a unit that leaves the battlefield.\n\nThen immediately give all other allies that have defeated 1+ enemies with attacks the next turns by reducing their current TU. Active skills that grant turns cannot be used by any affected allies until after they have had the turn, this skill can be used on such turns. All other allies on the battlefield that have defeated 0 enemies with attacks are granted Super Stealth and Intense Rage. Intense Rage increases a units Attack to 1.5x for their next 3 turns, and will overwrite existing Weak or Enrage effects. It cannot be overwritten by other Enrage effects but can be by Weak effects.\n\nUsable only if the user has no Charges stored. Usable once per battle.",
+          "selected": "Grants 3 Charge to the user"
+        },
+        "ability": {
+          "name": "BigBuffABrunhildRegularBoss",
+          "class": "Ability",
+          "config": "BigBuffABrunhildRegularBoss",
+          "tuCost": 1,
+          "useLimit": 1,
+          "spiritCost": 2,
+          "blockTargetManipulation": 0,
+          "showConfirmation": 0
+        },
+        "config": {
+          "class": "AbilityConfig",
+          "targetingData": "AllAlly",
+          "components": [
+            "ApplyBuff",
+            "ApplyBuff"
+          ],
+          "componentOverrides": [
+            {
+              "buffs": [
+                "EmptyPlaceholder"
+              ],
+              "applyToTargetType": "Friendly",
+              "showMissConditions": "ShowNoMiss"
+            },
+            {
+              "buffs": [
+                "StoreEnergy",
+                "StoreEnergy",
+                "StoreEnergy",
+                "Active3BigBuffBrunhildRegular"
+              ],
+              "applyToSourceOnly": true,
+              "skipAbilityEffect": true
+            }
+          ],
+          "flags": [
+            "NoDamage"
+          ],
+          "sourceEventType": "Finish",
+          "friendlyEventType": "Finish",
+          "recommendEffectWhenUsable": 1,
+          "abilityEffect": "BrunhildBuff",
+          "useCondition": "NotCharged"
+        },
+        "targetingData": {
+          "class": "TargetingData",
+          "allFriends": true
+        },
+        "abilityEffect": {
+          "class": "AbilityEffect",
+          "delays": [
+            0.1,
+            0,
+            0.7,
+            0.1,
+            0.1
+          ],
+          "prefabs": [
+            "batfx_Brunhild/batfx_chargeboomRed1",
+            "batsfx_prefab/batsfx_gravityball",
+            "batsfx_prefab/batsfx_magic1",
+            "batfx_Brunhild/batfx_chargeboomRed2",
+            "batfx_Brunhild/batfx_BrunhildBuff1"
+          ],
+          "sortOrderOffset": [
+            -1,
+            0,
+            0,
+            4,
+            4
+          ],
+          "assetBundles": [
+            "BattleEffectsBundle3",
+            "audiobundle1",
+            "audiobundle1",
+            "BattleEffectsBundle3",
+            "BattleEffectsBundle3"
+          ],
+          "damagePercents": [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          "damageHitReactions": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "forceHitReactions": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ],
+          "useEffectFinishedTimeDelay": [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "isAbilityUserEffect": [
+            true,
+            true,
+            true,
+            false,
+            false
+          ],
+          "positionInBattlefieldCenter": [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        },
+        "components": {
+          "ApplyBuff": {
+            "class": "ApplyBuffAbilityComponent"
+          }
+        },
+        "buffs": {
+          "Active3BigBuffBrunhildRegular": {
+            "class": "Buff",
+            "behaviors": [
+              "EnterBattleBuff",
+              "EnterBattleBuff"
+            ],
+            "behaviorOverrides": [
+              {
+                "allAlliesButSelfBuffs": [
+                  "GiveTurn",
+                  "OnExtraTurn",
+                  "JustGivenTurn"
+                ],
+                "spreadCondition": "Kills1"
+              },
+              {
+                "allAlliesButSelfBuffs": [
+                  "SuperStealth",
+                  "AttackPlus50Percent3TurnsOnly"
+                ],
+                "spreadCondition": "Kills0"
+              }
+            ],
+            "duration": 0,
+            "showAsTimer": false,
+            "showAsPermanent": false,
+            "isHiddenFromPlayers": true
+          },
+          "EmptyPlaceholder": {
+            "class": "Buff",
+            "isHiddenFromPlayers": true,
+            "duration": 0,
+            "showAsTimer": false,
+            "showAsPermanent": false
+          },
+          "StoreEnergy": {
+            "class": "Buff",
+            "stackLimit": 3,
+            "duration": -1,
+            "showAsTimer": false,
+            "stackName": "StoreEnergy",
+            "noIconShownOnBattleStatus": true,
+            "usesStackCountDescription": true,
+            "iconSpriteName": "IconPinkCharge01"
+          }
+        },
+        "attackScalors": {},
+        "conditions": {
+          "NotCharged": {
+            "class": "MonsterConditions",
+            "not": {
+              "class": "MonsterConditions",
+              "buffStackNames": [
+                "StoreEnergy"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "passives": {
+      "StrongGermanicLadyPassiveABrunhildRegularBoss": {
+        "id": "StrongGermanicLadyPassiveABrunhildRegularBoss",
+        "found": true,
+        "localization": {
+          "name": "Supreme Valkyrie",
+          "description": "This unit cannot be sent to the reinforcements from the battlefield.\n\nThis unit's attacks ignore damage reduction effects.\n\nThis unit enters battle Fortified, with 1 Charge, a Burn Ward, Sleep Ward, Poison Ward, and Super Stealth. Super Stealth will overwrite other Status effects. Super Stealthed units ignore enemy attacks that would damage more than 1 target. Super Stealth will be removed after ignoring 3 enemy attacks since applying, and can be overwritten by other status effects, except normal Stealth. Damage will not remove Super Stealth.\n\nWhen this unit defeats a non-conjured enemy with an attack, this unit steals up to 3 Spirit from the enemy team.\n\nWhenever a non-conjured enemy on the battlefield is defeated or sacrificed by any source while this unit is Charged, this unit will immediately spend a charge to have its TU reduced to 0. Effects that influence TU order may interrupt the extra turn (e.g. Stuns targeting the lowest TU target)."
+        }
+      }
+    },
+    "activeSkillsAI": {},
+    "aiSequence": null,
+    "leaderCondition": null
+  },
+  "effect": null,
+  "profile": null,
+  "internal": {
+    "sourceId": "BrunhildRegularBoss01",
+    "family": "BrunhildRegularBoss",
+    "source": "apk_extract",
+    "treatAsDuplicateOf": null
+  },
+  "raw": {
+    "name": "BrunhildRegularBoss01",
+    "class": "Monster",
+    "family": "BrunhildRegularBoss",
+    "activeSkills": {
+      "0": "SingleAttackABrunhildRegularBoss",
+      "1": "EnemyBuffABrunhildRegularBoss",
+      "2": "BigBuffABrunhildRegularBoss"
+    },
+    "passives": {
+      "0": "StrongGermanicLadyPassiveABrunhildRegularBoss"
+    },
+    "cost": 999,
+    "baseAttack": 1400,
+    "baseMaxHp": 20100,
+    "speed": 628,
+    "element": "Death",
+    "weaponPref": "GreatSword",
+    "weaponPivotIndex": 0,
+    "walkSound": "TestSound",
+    "secure": 1,
+    "aiTargetPickWeight": 1,
+    "stars": 6,
+    "evolvedStars": 6,
+    "goldMultiplier": 1,
+    "consolationMultiplier": 1,
+    "battleOrbImageFlip": 0,
+    "skillVoices": {
+      "0": [
+        1,
+        2
+      ],
+      "1": [
+        5,
+        6
+      ],
+      "2": [
+        9,
+        10
+      ],
+      "3": [
+        13,
+        14
+      ]
+    },
+    "damageVoices": [
+      17,
+      18
+    ],
+    "deathVoices": [
+      21,
+      22
+    ]
+  },
+  "_build": {
+    "scriptVersion": "8-generated-display-authority",
+    "sourceHash": "b70995aaedbbb2b5ae1f517b8f8ef149fe2ca278b7644ca028fd03a5d004428a",
+    "dependencyHash": "59b9af8f5e78fea190fd6c99e3ad4865eb108e240aae14621dd604ce9d599a18",
+    "generatedAt": 1798173624
+  }
+}
