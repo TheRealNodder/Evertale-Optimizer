@@ -1,10 +1,14 @@
 import asyncio
 import importlib.util
+import io
 import json
 import os
+import socket
+import ssl
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import Mock, patch
 
 
 MODULE_PATH = Path(__file__).parents[1] / "app.py"
@@ -89,6 +93,59 @@ class SecurityTests(unittest.TestCase):
     def test_accepts_public_resolved_address(self):
         resolver = lambda *_args, **_kwargs: [(2, 1, 6, "", ("93.184.216.34", 0))]
         self.assertEqual(MODULE.validate_resolved_addresses("example.com", resolver), ["93.184.216.34"])
+
+    def test_fetch_pins_tcp_and_preserves_https_identity_on_each_hop(self):
+        seed = "https://example.com/news"
+        redirect = "https://updates.example.com:443/latest"
+        hosts = {"example.com", "updates.example.com"}
+        for redirect_address in ("2606:4700::1111", "127.0.0.1"):
+            with self.subTest(redirect_address=redirect_address):
+                seed_socket, redirected_socket = Mock(), Mock()
+                seed_socket.makefile.return_value = io.BytesIO(
+                    f"HTTP/1.1 302 Found\r\nLocation: {redirect}\r\nContent-Length: 0\r\n\r\n".encode()
+                )
+                redirected_socket.makefile.return_value = io.BytesIO(
+                    b"HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 2\r\n\r\nOK"
+                )
+                lookups = []
+                tls_names = []
+                getaddrinfo = socket.getaddrinfo
+
+                def resolve(host, port, *args, **kwargs):
+                    if kwargs.get("flags") == socket.AI_NUMERICHOST:
+                        return getaddrinfo(host, port, *args, **kwargs)
+                    self.assertIsNone(port, "Only validation may resolve a hostname")
+                    lookups.append(host)
+                    address = {"example.com": "93.184.216.34", "updates.example.com": redirect_address}[host]
+                    return getaddrinfo(address, port, flags=socket.AI_NUMERICHOST, **kwargs)
+
+                def wrap(context, sock, *, server_hostname):
+                    self.assertTrue(context.check_hostname)
+                    self.assertEqual(context.verify_mode, ssl.CERT_REQUIRED)
+                    tls_names.append(server_hostname)
+                    return sock
+
+                with (
+                    patch.dict(os.environ, {"https_proxy": "http://proxy.example.com:8080", "no_proxy": ""}),
+                    patch.object(socket, "getaddrinfo", side_effect=resolve),
+                    patch.object(socket, "socket", side_effect=[seed_socket, redirected_socket]) as sockets,
+                    patch.object(ssl.SSLContext, "wrap_socket", autospec=True, side_effect=wrap),
+                ):
+                    if redirect_address == "127.0.0.1":
+                        with self.assertRaisesRegex(ValueError, "forbidden address"):
+                            MODULE.fetch_public(seed, hosts)
+                        self.assertEqual(sockets.call_count, 1)
+                        self.assertEqual(tls_names, ["example.com"])
+                    else:
+                        self.assertEqual(MODULE.fetch_public(seed, hosts), (b"OK", "text/plain", redirect))
+                        self.assertEqual(tls_names, ["example.com", "updates.example.com"])
+                        redirected_socket.connect.assert_called_once_with((redirect_address, 443, 0, 0))
+                        self.assertIn(
+                            b"\r\nHost: updates.example.com:443\r\n", redirected_socket.sendall.call_args.args[0]
+                        )
+                self.assertEqual(lookups, ["example.com", "updates.example.com"])
+                seed_socket.connect.assert_called_once_with(("93.184.216.34", 443))
+                self.assertIn(b"\r\nHost: example.com\r\n", seed_socket.sendall.call_args.args[0])
 
     def test_registry_blocks_reddit_and_fandom_and_refuses_enabling_them(self):
         self.assertEqual(MODULE.REGISTRY["community-reddit"]["policyState"], "blocked")

@@ -20,12 +20,14 @@ import threading
 import time
 import uuid
 from collections import defaultdict, deque
+from functools import partial
 from html.parser import HTMLParser
+from http.client import HTTPSConnection
 from pathlib import Path
 from typing import Any, Callable
 from urllib.error import HTTPError
 from urllib.parse import urldefrag, urljoin, urlsplit, urlunsplit
-from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.request import HTTPSHandler, HTTPRedirectHandler, ProxyHandler, Request as FetchRequest, build_opener
 
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 FETCH_TIMEOUT_SECONDS = 10
@@ -134,7 +136,8 @@ def validate_url_syntax(url: str, hosts: set[str], *, require_https: bool = Fals
     return clean, hostname
 
 
-def validate_resolved_addresses(hostname: str, resolver=socket.getaddrinfo) -> list[str]:
+def validate_resolved_addresses(hostname: str, resolver=None) -> list[str]:
+    resolver = resolver or socket.getaddrinfo
     addresses = sorted({row[4][0] for row in resolver(hostname, None, type=socket.SOCK_STREAM)})
     if not addresses:
         raise ValueError("Source host did not resolve")
@@ -157,12 +160,49 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+class PinnedHTTPSConnection(HTTPSConnection):
+    def __init__(self, host: str, *, addresses: list[str], **kwargs: Any) -> None:
+        super().__init__(host, **kwargs)
+        self.addresses = addresses
+        # Keep HTTPSConnection's Host header and verified TLS hostname.
+        self._create_connection = self._connect_to_validated_address
+
+    def _connect_to_validated_address(self, endpoint, timeout, _source_address):
+        last_error = None
+        for address in self.addresses:
+            try:
+                for family, kind, protocol, _, target in socket.getaddrinfo(
+                    address, endpoint[1], type=socket.SOCK_STREAM, flags=socket.AI_NUMERICHOST
+                ):
+                    sock = socket.socket(family, kind, protocol)
+                    try:
+                        sock.settimeout(timeout)
+                        sock.connect(target)
+                        return sock
+                    except OSError as exc:
+                        sock.close()
+                        last_error = exc
+            except OSError as exc:
+                last_error = exc
+        raise last_error or OSError("No validated address could be connected")
+
+
+class PinnedHTTPSHandler(HTTPSHandler):
+    def __init__(self, addresses: list[str]) -> None:
+        super().__init__()
+        self.connection = partial(PinnedHTTPSConnection, addresses=addresses)
+
+    def https_open(self, request: FetchRequest):
+        return self.do_open(self.connection, request)
+
+
 def fetch_public(url: str, hosts: set[str]) -> tuple[bytes, str, str]:
     current, hostname = validate_url_syntax(url, hosts, require_https=True)
-    opener = build_opener(NoRedirect)
     for _ in range(MAX_REDIRECTS + 1):
-        validate_resolved_addresses(hostname)
-        request = Request(
+        addresses = validate_resolved_addresses(hostname)
+        # A proxy could resolve the hostname itself, bypassing the checked addresses.
+        opener = build_opener(NoRedirect, ProxyHandler({}), PinnedHTTPSHandler(addresses))
+        request = FetchRequest(
             current,
             headers={
                 "User-Agent": "EvertaleOptimizerStrategyResearch/2.0 (+advisory-only)",
@@ -172,23 +212,25 @@ def fetch_public(url: str, hosts: set[str]) -> tuple[bytes, str, str]:
         try:
             response = opener.open(request, timeout=FETCH_TIMEOUT_SECONDS)
         except HTTPError as exc:
-            if exc.code not in {301, 302, 303, 307, 308}:
-                raise
-            location = exc.headers.get("Location")
-            if not location:
-                raise ValueError("Redirect response omitted Location") from exc
-            current, hostname = validate_url_syntax(urljoin(current, location), hosts, require_https=True)
+            with exc:
+                if exc.code not in {301, 302, 303, 307, 308}:
+                    raise
+                location = exc.headers.get("Location")
+                if not location:
+                    raise ValueError("Redirect response omitted Location") from exc
+                current, hostname = validate_url_syntax(urljoin(current, location), hosts, require_https=True)
             continue
-        content_type = response.headers.get_content_type().lower()
-        if not any(content_type.startswith(item) for item in ALLOWED_CONTENT_TYPES):
-            raise ValueError(f"Unsupported response content type: {content_type}")
-        advertised = int(response.headers.get("Content-Length") or 0)
-        if advertised > MAX_RESPONSE_BYTES:
-            raise ValueError("Response exceeds size limit")
-        body = response.read(MAX_RESPONSE_BYTES + 1)
-        if len(body) > MAX_RESPONSE_BYTES:
-            raise ValueError("Response exceeds size limit")
-        return body, content_type, current
+        with response:
+            content_type = response.headers.get_content_type().lower()
+            if not any(content_type.startswith(item) for item in ALLOWED_CONTENT_TYPES):
+                raise ValueError(f"Unsupported response content type: {content_type}")
+            advertised = int(response.headers.get("Content-Length") or 0)
+            if advertised > MAX_RESPONSE_BYTES:
+                raise ValueError("Response exceeds size limit")
+            body = response.read(MAX_RESPONSE_BYTES + 1)
+            if len(body) > MAX_RESPONSE_BYTES:
+                raise ValueError("Response exceeds size limit")
+            return body, content_type, current
     raise ValueError("Too many redirects")
 
 
