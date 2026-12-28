@@ -1313,6 +1313,50 @@ window.refreshOptimizerFromOwned = function refreshOptimizerFromOwned() {
   state.ownedUnits = state.all.filter(u => state.ownedIds.has(normId(u.id)));
   window.__optimizerOwnedUnits = state.ownedUnits;
   renderAll();
+  window.EvertaleSynergyScan?.refresh(state.ownedUnits);
+};
+
+// Used by the synergy scan: lock two owned units into the main team, then build.
+window.buildOptimizerAroundPair = function buildOptimizerAroundPair(ids) {
+  if (document.body?.dataset.optimizerSearching === "true") return undefined;
+  const pair = ids.map(normId);
+  if (!pair.every(id => state.ownedUnits.some(u => normId(u.id) === id))) return undefined;
+  const main = state.layout.storyMain;
+  const slots = [];
+  // Picking another pair replaces the last one; locks you set yourself stay.
+  for (const { slot, id } of state.pairLocks || []) if (main[slot] === id) state.locks.storyMain[slot] = false;
+  state.pairLocks = [];
+  for (const id of pair) {
+    const open = i => !slots.includes(i) && !pair.includes(main[i]);
+    let slot = main.indexOf(id);
+    if (slot < 0) slot = main.findIndex((value, i) => open(i) && !value);
+    if (slot < 0) slot = main.findIndex((value, i) => open(i) && !state.locks.storyMain[i]);
+    if (slot < 0) {
+      const message = "Unlock a main team slot first, then build around this pair.";
+      showOptimizerNotice(message);
+      if (el("synergyScanStatus")) el("synergyScanStatus").textContent = message;
+      saveLocks();
+      renderAll();
+      return undefined;
+    }
+    slots.push(slot);
+  }
+  // A unit can only be in one place.
+  const clear = (row, locks) => row.forEach((id, i) => { if (pair.includes(id)) { row[i] = ""; locks[i] = false; } });
+  clear(state.layout.storyBack, state.locks.storyBack);
+  state.layout.platoons.forEach((row, p) => clear(row, state.locks.platoons[p]));
+  slots.forEach((slot, i) => {
+    if (!(main[slot] === pair[i] && state.locks.storyMain[slot])) state.pairLocks.push({ slot, id: pair[i] });
+    main[slot] = pair[i];
+    state.locks.storyMain[slot] = true;
+  });
+  state.mode = "story";
+  syncModeButtons();
+  saveLocks();
+  saveLayout();
+  renderAll();
+  el("storySection")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  return runEngine();
 };
 
 window.runOptimizer = function runOptimizer() {
@@ -1345,6 +1389,7 @@ async function init() {
   installModeButtons();
   updateOptimizerRuntimeStatus();
   renderAll();
+  window.EvertaleSynergyScan?.refresh(state.ownedUnits);
 }
 
 document.addEventListener("DOMContentLoaded", () => {

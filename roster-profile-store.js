@@ -276,8 +276,19 @@
     };
   }
 
+  // Kept by the roster page and the optimizer's synergy scan; included in backups.
+  const OWNED_KEYS = ["evertale_owned_units_v1", "evertale_owned"];
+  const FINDINGS_KEY = "evertale_synergy_findings_v1";
+
+  function savedOwned() {
+    const [current, legacy] = OWNED_KEYS.map(key => safeParse(localStorage.getItem(key), null));
+    const list = Array.isArray(current) && current.length ? current : legacy;
+    return Array.isArray(list) ? list.map(String) : [];
+  }
+
   function exportText() {
-    return JSON.stringify(loadState(), null, 2);
+    const findings = safeParse(localStorage.getItem(FINDINGS_KEY), null);
+    return JSON.stringify({ ...loadState(), owned: savedOwned(), ...(findings ? { synergyFindings: findings } : {}) }, null, 2);
   }
 
   function importText(text) {
@@ -289,6 +300,15 @@
       profiles: parsed.profiles && typeof parsed.profiles === "object" ? parsed.profiles : {}
     };
     saveState(next);
+    // Backups made before these were included leave the current ones alone.
+    if (Array.isArray(parsed.owned)) {
+      const owned = JSON.stringify([...new Set(parsed.owned.filter(id => typeof id === "string" && id))]);
+      for (const key of OWNED_KEYS) localStorage.setItem(key, owned);
+    }
+    if (parsed.synergyFindings && typeof parsed.synergyFindings === "object") {
+      // The scan checks these before showing them, and rescans if they do not fit.
+      localStorage.setItem(FINDINGS_KEY, JSON.stringify(parsed.synergyFindings));
+    }
     return next;
   }
 
