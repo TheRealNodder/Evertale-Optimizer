@@ -26,7 +26,7 @@ from typing import Any, Dict, Optional, Set, Tuple
 from path_utils import find_repo_root, resolve_repo_path
 
 # Supports Unity .strings style: "Key" = "Value"; and compact: "Key"="Value"
-KEY_RE = re.compile(r'^\s*"(?P<key>(?:\\.|[^"])*)"\s*=\s*"(?P<value>(?:\\.|[^"])*)"\s*;?\s*$')
+KEY_RE = re.compile(r'^\s*"(?P<key>(?:\\.|[^"\\])*)"\s*=\s*"(?P<value>(?:\\.|[^"\\])*)"\s*(?:;\s*)?$')
 KNOWN_SUFFIXES = [
     "SecondNameKey",
     "DescriptionKey",
