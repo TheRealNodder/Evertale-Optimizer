@@ -5,7 +5,17 @@
   const URL='./apkfiles/entries/localization/leader_skill_localization.json';
   let cache=null;
   const q=(s,r=document)=>r.querySelector(s);
-  const clean=v=>String(v||'').toLowerCase().replace(/\d+$/,'').replace(/[^a-z0-9]+/g,'');
+  const clean=v=>{
+    const value=String(v||'').toLowerCase();
+    // Scan backward once to strip the trailing ASCII digits.
+    let end=value.length;
+    while(end>0){
+      const code=value.charCodeAt(end-1);
+      if(code<48||code>57)break;
+      end--;
+    }
+    return value.slice(0,end).replace(/[^a-z0-9]+/g,'');
+  };
   function cardById(id){
     if(!id)return null;
     const esc=window.CSS&&window.CSS.escape?window.CSS.escape(String(id)):String(id).replace(/"/g,'\\"');
