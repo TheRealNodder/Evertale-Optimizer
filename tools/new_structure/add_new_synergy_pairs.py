@@ -21,26 +21,8 @@ SEEN_REL = "data/synergy_seen_characters.json"
 CHARACTERS_REL = "apkfiles/entries/bundles/characters.live.bundle.json"
 SOURCE = "https://github.com/TheRealNodder/Evertale-Optimizer/tree/main/apkfiles/entries/characters"
 CONDITION = "Added automatically by the entry build; not reviewed yet, so it does not affect ranking."
-STATUSES = {"poison": "Poison", "sleep": "Sleep", "burn": "Burn", "stun": "Stun"}
-GRADE = r"(?:(?:Super|Mega|Lethal|Ultra|Cursed|Deep|Searing) )?"
-WHO = r"(?:all|them|that|the|each|random|an?|up to|\d+)\b"
-# How the game's skill text says a unit causes each status, and gains from it.
-# Burn teams set themselves and their allies alight, so units count there, not only enemies.
-INFLICT = {
-    "poison": rf"\b{GRADE}Poisons {WHO}|\b(?:be|becomes?|get) {GRADE}Poisoned\b|\bGrants? (?:the )?{GRADE}Poison status effect to|\bgranted (?:the )?{GRADE}Poison\b(?! Wards?)|\b(?:Super|Mega|Lethal) Poison (?:status effect )?for \d+TU",
-    "sleep": rf"\bputs? [^.\n]{{0,40}}\b(?:to sleep|asleep)\b|\bGrants? (?:the )?{GRADE}Sleep status effect to|\bgranted (?:the )?{GRADE}Sleep\b(?! Wards?)|\b(?:Cursed|Deep) Sleep for \d+TU|\bSleeps {WHO}",
-    "burn": rf"\b(?:granted|gains?|grants?) (?:the )?{GRADE}Burn\b(?! Wards?)|\bBurns {WHO}|\b(?:be|becomes?|get) burned\b",
-    "stun": rf"\bStuns {WHO}|\b(?:be|becomes?|get) stunned\b",
-}
-GAIN = {
-    "poison": r"\bpoisoned (?:enem|target)|\bif they are poisoned\b|\benem(?:y|ies)\b[^.\n]{0,40}\b(?:is|are) poisoned\b",
-    "sleep": r"\bsleeping (?:enem|target)|\bif they are (?:asleep|sleeping)\b|\benem(?:y|ies)\b[^.\n]{0,40}\b(?:is|are) (?:asleep|sleeping)\b",
-    "burn": r"\bburning (?:enem|target|all|unit)|\b(?:units?|allies|ally|enem(?:y|ies)) (?:that (?:have|has) |with )(?:the )?burn\b",
-    "stun": r"\bstunned (?:enem|target)|\bif they are stunned\b|\benem(?:y|ies)\b[^.\n]{0,40}\b(?:is|are) stunned\b",
-}
-NOT_CAUSING = r"\b(?:cannot|removes?|prevents?|ignores?)\b"
-# Every burning unit's text repeats this rule, so it says nothing about the unit itself.
-COMMON_RULE = r"Any unit that deals damage to or is dealt damage by a unit with burn will also become burned\."
+RULES = json.loads((Path(__file__).resolve().parents[2] / "data/synergy_rules.json").read_text(encoding="utf-8"))
+STATUSES = {status: rule["label"] for status, rule in RULES["statuses"].items()}
 
 
 def read_json(path: Path) -> Any:
@@ -61,13 +43,22 @@ def skill_text(entry: Dict[str, Any]) -> str:
     )
 
 
+def own_text(text: str) -> str:
+    for phrase in RULES["ignore"]:
+        text = re.sub(phrase, "", text, flags=re.I)
+    return text
+
+
 def inflicts(text: str, status: str) -> bool:
-    sentences = re.split(r"(?<=\.)\s+|\n+", re.sub(COMMON_RULE, "", text, flags=re.I))
-    return any(re.search(INFLICT[status], sentence, re.I) and not re.search(NOT_CAUSING, sentence, re.I) for sentence in sentences)
+    sentences = re.split(r"\n+", re.sub(r"\.\s+", ".\n", own_text(text)))
+    return any(
+        re.search(RULES["statuses"][status]["inflict"], sentence, re.I) and not re.search(RULES["notCausing"], sentence, re.I)
+        for sentence in sentences
+    )
 
 
 def gains_from(text: str, status: str) -> bool:
-    return bool(re.search(GAIN[status], re.sub(COMMON_RULE, "", text, flags=re.I), re.I))
+    return bool(re.search(RULES["statuses"][status]["gain"], own_text(text), re.I))
 
 
 def shared_statuses(first: str, second: str) -> List[str]:
@@ -112,7 +103,7 @@ def add_pairs(repo: Path) -> List[str]:
             data["links"].append({
                 "families": list(pair), "kind": "synergy", "status": "source-supported",
                 "note": f"Released together: one inflicts {words} and the other gains from it.",
-                "conditions": CONDITION, "keywords": [*shared, "setup-payoff"], "sources": [SOURCE],
+                "conditions": CONDITION, "keywords": [*dict.fromkeys(RULES["statuses"][status]["keyword"] for status in shared), "setup-payoff"], "sources": [SOURCE],
             })
             changed = True
             lines.append(f"Synergy list: added {label} ({words}). Not reviewed, so rankings do not change.")

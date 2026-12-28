@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "version": 2,
+  "about": "How the game's skill text says a unit causes each status, and gains from it. Used by the entry build and by the roster synergy scan, so patterns must work in both Python and JavaScript (no lookbehind). Phrases in ignore are removed first: they mention a status without causing or using it. Burning enemies and burning your own team are different plans, so they are separate.",
+  "ignore": [
+    "Any unit that deals damage to or is dealt damage by a unit with burn will also become burned\\.",
+    "When a unit has Frostburn[^.\\n]*\\.",
+    "\\bnon-\\w+",
+    "\\b(?:not|without) (?:wake|waking)(?: up)? (?:any )?sleeping (?:enem(?:y|ies)|targets?|units?)",
+    "\\bcannot (?:apply to|affect|hit|target)[^.\\n]*",
+    "\\bMinus \\d+% damage for each[^.\\n]*"
+  ],
+  "notCausing": "\\b(?:cannot|removes?|prevents?|ignores?)\\b(?![^.\\n]*\\bthen\\b)",
+  "statuses": {
+    "poison": {
+      "label": "Poison",
+      "keyword": "poison",
+      "inflict": "\\b(?:(?:Super|Mega|Lethal|Ultra|Cursed|Deep|Searing) )?Poisons (?:all|them|that|the|each|random|an?|up to|\\d+)\\b|\\b(?:be|becomes?|get|are|is) (?:(?:Super|Mega|Lethal|Ultra|Cursed|Deep|Searing) )?Poisoned for\\b|\\b(?:becomes?|be) (?:also )?(?:(?:Super|Mega|Lethal|Ultra|Cursed|Deep|Searing) )?Poisoned\\b|\\bGrants? (?:[^.\\n]{0,60}\\b(?:enem(?:y|ies)|targets?|them|they)\\b )?(?:the )?(?:(?:Super|Mega|Lethal|Ultra|Cursed|Deep|Searing) )?Poison (?:status effect|for)|\\bgranted (?:either )?(?:the )?(?:(?:Super|Mega|Lethal|Ultra|Cursed|Deep|Searing) )?Poison\\b(?! (?:Wards?|Thorns|Immunity|Shields?|Blast|Drive))|\\b(?:Super|Mega|Lethal) Poison (?:status effect )?for \\d+TU",
+      "gain": "\\bpoisoned (?:enem|target|unit)|\\bpoisoned(?:, \\w+)* or \\w+ enem|\\bif they are poisoned\\b|\\benem(?:y|ies)\\b[^.\\n]{0,40}\\b(?:is|are) poisoned\\b(?! for)"
+    },
+    "sleep": {
+      "label": "Sleep",
+      "keyword": "sleep",
+      "inflict": "\\bputs? [^.\\n]{0,40}\\b(?:to sleep|asleep)\\b|\\bGrants? (?:[^.\\n]{0,60}\\b(?:enem(?:y|ies)|targets?|them|they)\\b )?(?:the )?(?:(?:Super|Mega|Lethal|Ultra|Cursed|Deep|Searing) )?Sleep status effect|\\bgranted (?:either )?(?:the )?(?:(?:Super|Mega|Lethal|Ultra|Cursed|Deep|Searing) )?Sleep\\b(?! (?:Wards?|Thorns|Immunity|Shields?|Blast|Drive))|\\b(?:Cursed|Deep) Sleep (?:status effect )?for \\d+TU|\\b(?:(?:Super|Mega|Lethal|Ultra|Cursed|Deep|Searing) )?Sleeps (?:all|them|that|the|each|random|an?|up to|\\d+)\\b",
+      "gain": "\\bsleeping (?:enem|target|unit)|\\bsleeping(?:, \\w+)* or \\w+ enem|\\bif they are (?:asleep|sleeping)\\b|\\benem(?:y|ies)\\b[^.\\n]{0,40}\\b(?:is|are) (?:asleep|sleeping)\\b"
+    },
+    "burn": {
+      "label": "Burn on enemies",
+      "keyword": "burn",
+      "inflict": "\\bBurns (?:all|them|that|the|each|random|an?|up to|\\d+)\\b|\\b(?:enem(?:y|ies)|targets?)\\b[^.\\n]{0,80}\\bgranted (?:the )?(?:(?:Super|Mega|Lethal|Ultra|Cursed|Deep|Searing) )?Burn\\b(?! (?:Wards?|Thorns|Immunity|Shields?|Blast|Drive))|\\bGrants? [^.\\n]{0,60}\\b(?:enem(?:y|ies)|targets?)\\b[^.\\n]{0,20}\\b(?:(?:Super|Mega|Lethal|Ultra|Cursed|Deep|Searing) )?Burn\\b(?! (?:Wards?|Thorns|Immunity|Shields?|Blast|Drive))|\\bGrants? (?:the )?(?:(?:Super|Mega|Lethal|Ultra|Cursed|Deep|Searing) )?Burn status effect to [^.\\n]{0,30}\\b(?:enem(?:y|ies)|targets?)\\b|\\btarget also gains the Burn status effect",
+      "gain": "\\bburning (?:enem|target|unit)|\\bburning(?:, \\w+)* or \\w+ enem|\\benem(?:y|ies) (?:that (?:have|has) |with )(?:the )?burn\\b|\\benem(?:y|ies)\\b[^.\\n]{0,40}\\b(?:is|are) burning\\b"
+    },
+    "allyBurn": {
+      "label": "Burn on your own team",
+      "keyword": "burn",
+      "inflict": "\\ballies\\b[^.\\n]{0,60}\\b(?:granted|gain) (?:the )?(?:(?:Super|Mega|Lethal|Ultra|Cursed|Deep|Searing) )?Burn\\b(?! (?:Wards?|Thorns|Immunity|Shields?|Blast|Drive))|\\bGrants? (?:the )?(?:(?:Super|Mega|Lethal|Ultra|Cursed|Deep|Searing) )?Burn status effect to [^.\\n]{0,30}\\ball(?:y|ies)\\b|\\ballies\\b[^.\\n]{0,80}\\bgrants? them (?:the )?Burn\\b",
+      "gain": "\\bif (?:the user|this unit) (?:has (?:the )?burn|is burning)|\\bburning (?:all(?:y|ies)|unit)|\\b(?:units?|ally|allies) (?:that (?:have|has) |with )(?:the )?burn\\b"
+    },
+    "stun": {
+      "label": "Stun",
+      "keyword": "stun",
+      "inflict": "\\bStuns? (?:all|them|that|the|each|random|an?|up to|\\d+)\\b|\\b(?:be|becomes?|get) stunned\\b|\\b(?:is|are) stunned for\\b",
+      "gain": "\\bstunned (?:enem|target|unit)|\\bif they are stunned\\b|\\benem(?:y|ies)\\b[^.\\n]{0,40}\\b(?:is|are) stunned\\b(?! for)"
+    }
+  }
+}
