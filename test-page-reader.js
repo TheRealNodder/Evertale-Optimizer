@@ -9,8 +9,11 @@
   function parseLocale(text) {
     const out = new Map();
     for (const line of text.replace(/^\uFEFF/,'').split(/\r?\n/)) {
-      const m = /^"(.*?)"="(.*)"$/.exec(line);
-      if (m) out.set(m[1], m[2].replace(/\\n/g,'\n').replace(/\\"/g,'"'));
+      if (!line.startsWith('"') || !line.endsWith('"') || /[\r\u2028\u2029]/.test(line)) continue;
+      // Use the first separator and final quote without backtracking through the value.
+      const separator = line.indexOf('"="', 1);
+      if (separator === -1 || separator + 3 >= line.length) continue;
+      out.set(line.slice(1, separator), line.slice(separator + 3, -1).replace(/\\n/g,'\n').replace(/\\"/g,'"'));
     }
     return out;
   }
