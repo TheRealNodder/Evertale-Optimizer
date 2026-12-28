@@ -199,6 +199,10 @@ def parse_exact(data: bytes) -> Tuple[Node, List[Tuple[int, str]], bool]:
 # Canonicalization and hashes
 # --------------------------------------------------------------------------
 
+# Maximum fixed-point length per number, before trimming fractional zeros.
+_MAX_FIXED_POINT_CHARS = 4096
+
+
 def canonical_number(token: str) -> str:
     try:
         d = Decimal(token)
@@ -208,6 +212,13 @@ def canonical_number(token: str) -> str:
         raise ExactJSONError(f"non-finite number {token!r}")
     if d.is_zero():
         return "0"
+    sign, digits, exponent = d.as_tuple()
+    # Count the integer part (at least "0"), decimal point, and fractional digits.
+    size = sign + max(1, len(digits) + exponent)
+    if exponent < 0:
+        size += 1 - exponent
+    if size > _MAX_FIXED_POINT_CHARS:
+        raise ExactJSONError(f"fixed-point number exceeds {_MAX_FIXED_POINT_CHARS} characters")
     text = format(d, "f")
     if "." in text:
         text = text.rstrip("0").rstrip(".")
